@@ -1,0 +1,310 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f5f0eb 0%, #ede4d8 100%);
+  padding: 20px;
+}
+
+.auth-wrapper {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.18);
+  position: relative;
+  width: 900px;
+  max-width: 100%;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex;
+}
+
+.form-container {
+  width: 50%;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.5s;
+  overflow-y: auto;
+}
+
+/* PANEL DE LA IMAGEN */
+.overlay-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: all 0.6s ease-in-out;
+  z-index: 10;
+}
+
+.overlay-container.login,
+.overlay-container.register,
+.overlay-container.forgot {
+  left: 50%;
+  width: 50%;
+}
+
+.overlay {
+  background-image: url('/people.png');
+  background-size: cover;
+  background-position: center;
+  height: 100%;
+  width: 100%;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.overlay::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.initial-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── BOTÓN PRINCIPAL ─────────────────────────────────────────────────────── */
+.btn-main {
+  background: linear-gradient(135deg, #c69c6d, #d4a96a);
+  color: white;
+  border: none;
+  padding: 12px 40px;
+  border-radius: 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 14px;
+  width: 100%;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(198,156,109,0.3);
+}
+.btn-main:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(198,156,109,0.45);
+}
+
+/* NF1: contraste diferente cuando todos los campos están completos */
+.btn-main.btn-ready {
+  background: linear-gradient(135deg, #a0763e, #c69c6d);
+  box-shadow: 0 6px 20px rgba(160,118,62,0.5);
+}
+
+.btn-outline {
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  border: 2px solid white;
+  color: white;
+  cursor: pointer;
+  padding: 10px 20px;
+  margin: 5px;
+  font-weight: bold;
+  border-radius: 10px;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.btn-outline:hover {
+  background-color: rgba(255,255,255,0.35);
+  box-shadow: 0 0 14px rgba(255,255,255,0.5);
+}
+
+/* ── F4: BOTÓN "¿OLVIDASTE TU CONTRASEÑA?" ───────────────────────────────── */
+/* NF1: se ilumina al pasar por encima del mismo */
+.btn-forgot {
+  background: none;
+  border: none;
+  color: #a07840;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn-forgot:hover {
+  color: #c69c6d;
+  background: rgba(198,156,109,0.1);
+  box-shadow: 0 0 12px rgba(198,156,109,0.4);  /* NF1: iluminación en hover */
+}
+
+/* ── MENSAJES ─────────────────────────────────────────────────────────────── */
+.error-msg {
+  width: 100%;
+  background: rgba(220, 53, 69, 0.08);
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  color: #c0392b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.success-msg {
+  width: 100%;
+  background: rgba(40, 167, 69, 0.08);
+  border: 1px solid rgba(40, 167, 69, 0.35);
+  color: #1e7e34;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+  margin-top: 6px;
+}
+
+/* ── BOTÓN DESHABILITADO ─────────────────────────────────────────────────── */
+.btn-main:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ── INPUTS ──────────────────────────────────────────────────────────────── */
+.form-container input,
+.input-group input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid rgba(198,156,109,0.25);
+  border-radius: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: #3d2b1f;
+  background: #fdfaf7;
+  outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.form-container input:focus,
+.input-group input:focus {
+  border-color: #c69c6d;
+  box-shadow: 0 0 0 3px rgba(198,156,109,0.12);
+  background: white;
+}
+
+/* ── F2: WRAPPER CONTRASEÑA (ojo ver/ocultar) ────────────────────────────── */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+.password-wrapper input {
+  padding-right: 42px; /* espacio para el botón ojo */
+  margin-bottom: 10px;
+}
+.btn-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-60%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #a07840;
+  padding: 0;
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+.btn-eye:hover { opacity: 0.7; }
+
+/* ── REGISTRO ─────────────────────────────────────────────────────────────── */
+.register-form-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.input-group { width: 100%; }
+
+/* ── RECUPERAR CONTRASEÑA ─────────────────────────────────────────────────── */
+.forgot-form {
+  text-align: center;
+}
+.forgot-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+  animation: fadeIn 0.4s;
+}
+.forgot-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: #7a6252;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.forgot-subtitle small {
+  color: #a09080;
+}
+.forgot-form form {
+  width: 100%;
+}
+
+/* ── PANEL OVERLAY ────────────────────────────────────────────────────────── */
+.overlay-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.login-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.initial-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+}
+
+/* ── LINKS DE NAVEGACIÓN ─────────────────────────────────────────────────── */
+.form-container > p {
+  margin-top: 16px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: #7a6252;
+  cursor: pointer;
+}
+.form-container > p span {
+  color: #c69c6d;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-container > p span:hover { color: #a07840; }
+
+/* ── ANIMACIÓN ────────────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}

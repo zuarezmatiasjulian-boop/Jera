@@ -1,0 +1,126 @@
+<div class="dashboard-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-emoji">🍦</span>
+      <span class="logo-text">Jera</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="sidebar-link active" href="#">
+        <span class="sidebar-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="sidebar-link" href="#">
+        <span class="sidebar-icon">🛒</span>
+        <span>Ventas</span>
+      </a>
+      <a class="sidebar-link" href="#">
+        <span class="sidebar-icon">📦</span>
+        <span>Productos</span>
+      </a>
+      <a class="sidebar-link" href="#">
+        <span class="sidebar-icon">👥</span>
+        <span>Clientes</span>
+      </a>
+      <a class="sidebar-link" href="#">
+        <span class="sidebar-icon">📈</span>
+        <span>Reportes</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ usernameInitial }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ username }}</span>
+          <span class="user-role">Administrador</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()" title="Cerrar sesión">⬅️</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-greeting">
+        <h1>¡Bienvenido, <span class="greeting-name">{{ username }}</span>! 👋</h1>
+        <p class="topbar-date">{{ currentDate }}</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-nueva-venta">+ Nueva Venta</button>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-icon">💰</span>
+          <span class="metric-trend positive">+12%</span>
+        </div>
+        <div class="metric-value">$148.320</div>
+        <div class="metric-label">Ventas del mes</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-icon">🛒</span>
+          <span class="metric-trend positive">+5%</span>
+        </div>
+        <div class="metric-value">34</div>
+        <div class="metric-label">Pedidos hoy</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-icon">👥</span>
+          <span class="metric-trend positive">+3</span>
+        </div>
+        <div class="metric-value">127</div>
+        <div class="metric-label">Clientes activos</div>
+      </div>
+      <div class="metric-card warning">
+        <div class="metric-header">
+          <span class="metric-icon">⚠️</span>
+          <span class="metric-trend negative">-18%</span>
+        </div>
+        <div class="metric-value">8</div>
+        <div class="metric-label">Productos stock bajo</div>
+      </div>
+    </div>
+
+    <!-- TABLA ÚLTIMAS VENTAS -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <h2 class="section-card-title">Últimas Ventas</h2>
+        <button class="btn-ver-todas">Ver todas →</button>
+      </div>
+      <table class="ventas-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Productos</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let v of ultimasVentas">
+            <td class="id-cell">#{{ v.id }}</td>
+            <td class="cliente-cell">{{ v.cliente }}</td>
+            <td class="productos-cell">{{ v.productos }}</td>
+            <td>{{ v.fecha }}</td>
+            <td class="total-cell">${{ v.total }}</td>
+            <td><span class="badge" [class]="'badge-' + v.estado">{{ v.estadoLabel }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>

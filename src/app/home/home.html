@@ -1,0 +1,244 @@
+<div class="main-container">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="header-nav" [class.scrolled]="navScrolled" id="top">
+    <div class="logo-container">
+      <img src="/logo.png" alt="Logo Helados Jera" class="main-logo">
+    </div>
+
+    <nav class="nav-links">
+      <a href="#inicio" class="nav-item" [class.active]="activeSection === 'inicio'"
+        (click)="scrollTo('inicio', $event)">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">INICIO</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a href="#menu" class="nav-item" [class.active]="activeSection === 'menu'" (click)="scrollTo('menu', $event)">
+        <span class="nav-icon">🍦</span>
+        <span class="nav-label">MENÚ</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a href="#promociones" class="nav-item" [class.active]="activeSection === 'promociones'"
+        (click)="scrollTo('promociones', $event)">
+        <span class="nav-icon">🎉</span>
+        <span class="nav-label">PROMOCIONES</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a href="#nosotros" class="nav-item" [class.active]="activeSection === 'nosotros'"
+        (click)="scrollTo('nosotros', $event)">
+        <span class="nav-icon">💛</span>
+        <span class="nav-label">NOSOTROS</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a href="#contacto" class="nav-item" [class.active]="activeSection === 'contacto'"
+        (click)="scrollTo('contacto', $event)">
+        <span class="nav-icon">📞</span>
+        <span class="nav-label">CONTÁCTANOS</span>
+        <span class="nav-underline"></span>
+      </a>
+    </nav>
+
+    <div class="auth-buttons">
+      <button routerLink="/login" class="btn-auth">
+        INICIAR SESIÓN
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== SECCIÓN INICIO / HERO ===== -->
+  <section class="hero-section" id="inicio">
+    <div class="hero-background">
+      <img src="/helado.png" alt="Copa de helado gigante" class="bg-icecream">
+    </div>
+
+    <div class="hero-content">
+      <div class="text-block">
+        <h1 class="brand-title">Helados Jera</h1>
+        <p class="slogan-bold">SABOR QUE ENAMORA | DESDE 2026</p>
+        <p class="slogan-thin">DISFRUTA NUESTRAS PROMOCIONES DEL DÍA</p>
+
+        <div class="action-buttons">
+          <button class="btn-primary" (click)="scrollTo('menu', $event)">VER MENÚ</button>
+          <button class="btn-secondary" (click)="scrollTo('contacto', $event)">ORDENAR AHORA</button>
+        </div>
+      </div>
+
+      <img src="/personaje.png" alt="Mascota Helados Jera" class="hero-character">
+    </div>
+  </section>
+
+  <!-- ===== SECCIÓN MENÚ ===== -->
+  <section class="section-content" id="menu">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-badge">🍦 Nuestros Sabores</span>
+        <h2 class="section-title">El Menú</h2>
+        <p class="section-subtitle">Elaborados con ingredientes frescos y naturales, cada bocado es una experiencia
+          única.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-emoji">🍓</div>
+          <h3>Frutilla</h3>
+          <p>Frutillas frescas de temporada con un toque de vainilla artesanal.</p>
+          <span class="menu-price">$350</span>
+        </div>
+        <div class="menu-card featured">
+          <div class="menu-badge-card">⭐ Popular</div>
+          <div class="menu-emoji">🍫</div>
+          <h3>Chocolate Premium</h3>
+          <p>Cacao de origen belga, intenso y cremoso. El favorito de siempre.</p>
+          <span class="menu-price">$420</span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-emoji">🥭</div>
+          <h3>Mango & Maracuyá</h3>
+          <p>Tropical y refrescante, perfecto para los días de calor.</p>
+          <span class="menu-price">$390</span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-emoji">🍋</div>
+          <h3>Limón Sorbete</h3>
+          <p>Cítrico y liviano, elaborado con limones exprimidos al momento.</p>
+          <span class="menu-price">$340</span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-emoji">🫐</div>
+          <h3>Arándano & Crema</h3>
+          <p>Mezcla perfecta de frutos del bosque con crema suave.</p>
+          <span class="menu-price">$410</span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-emoji">🥜</div>
+          <h3>Dulce de Leche</h3>
+          <p>El clásico argentino en su máxima expresión cremosa.</p>
+          <span class="menu-price">$380</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECCIÓN PROMOCIONES ===== -->
+  <section class="section-content promo-section" id="promociones">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-badge">🎉 Ofertas Especiales</span>
+        <h2 class="section-title">Promociones del Día</h2>
+        <p class="section-subtitle">Aprovechá nuestras ofertas mayoristas y conseguí el mejor precio del mercado.</p>
+      </div>
+      <div class="promo-grid">
+        <div class="promo-card">
+          <div class="promo-icon">📦</div>
+          <h3>Pack Mayorista x12</h3>
+          <p>12 unidades del sabor que elijas con <strong>15% de descuento</strong> sobre el precio de lista.</p>
+          <button class="btn-promo">Consultar</button>
+        </div>
+        <div class="promo-card highlight">
+          <div class="promo-badge">🔥 Más Vendido</div>
+          <div class="promo-icon">🧊</div>
+          <h3>Combo Verano x24</h3>
+          <p>24 unidades mixtas con <strong>25% OFF</strong> y envío gratis en CABA y GBA.</p>
+          <button class="btn-promo">¡Lo quiero!</button>
+        </div>
+        <div class="promo-card">
+          <div class="promo-icon">🤝</div>
+          <h3>Distribuidor Oficial</h3>
+          <p>Registrate como distribuidor y accedé a <strong>precios exclusivos</strong> todo el año.</p>
+          <button class="btn-promo">Registrarme</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECCIÓN NOSOTROS ===== -->
+  <section class="section-content nosotros-section" id="nosotros">
+    <div class="section-inner nosotros-inner">
+      <div class="nosotros-text">
+        <span class="section-badge">💛 Nuestra Historia</span>
+        <h2 class="section-title">Somos Helados Jera</h2>
+        <p class="nosotros-p">Desde 2026, nos dedicamos a llevar el sabor más auténtico a cada rincón. Somos una empresa
+          mayorista familiar con pasión por la calidad y el detalle.</p>
+        <p class="nosotros-p">Trabajamos con productores locales para garantizar ingredientes frescos y naturales en
+          cada uno de nuestros sabores. Creemos que un buen helado puede cambiar el día de alguien.</p>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-number">50+</span>
+            <span class="stat-label">Sabores</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">300+</span>
+            <span class="stat-label">Clientes</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">Natural</span>
+          </div>
+        </div>
+      </div>
+      <div class="nosotros-visual">
+        <div class="nosotros-badge-float">🍦</div>
+        <div class="nosotros-card-float">
+          <p>❝ Cada helado es una historia que queremos que vos cuentes ❞</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECCIÓN CONTACTO ===== -->
+  <section class="section-content contacto-section" id="contacto">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-badge">📞 Hablemos</span>
+        <h2 class="section-title">Contáctanos</h2>
+        <p class="section-subtitle">Completá el formulario y te respondemos en menos de 24hs.</p>
+      </div>
+      <div class="contacto-grid">
+        <form class="contacto-form" (submit)="$event.preventDefault()">
+          <div class="form-row">
+            <input type="text" placeholder="Tu nombre" class="form-input">
+            <input type="email" placeholder="Tu email" class="form-input">
+          </div>
+          <input type="text" placeholder="Asunto" class="form-input full">
+          <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4"></textarea>
+          <button type="submit" class="btn-contacto">Enviar mensaje ✉️</button>
+        </form>
+        <div class="contacto-info">
+          <div class="info-item">
+            <span class="info-icon">📍</span>
+            <div>
+              <strong>Dirección</strong>
+              <p>Buenos Aires, Argentina</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">📱</span>
+            <div>
+              <strong>WhatsApp</strong>
+              <p>+54 11 0000-0000</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">✉️</span>
+            <div>
+              <strong>Email</strong>
+              <p>ventas&#64;heladosjera.com.ar</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">🕐</span>
+            <div>
+              <strong>Horarios</strong>
+              <p>Lun–Vie 8:00 a 18:00hs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2026 Helados Jera — Todos los derechos reservados 🍦</p>
+  </footer>
+
+</div>
