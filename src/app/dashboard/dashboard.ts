@@ -26,6 +26,10 @@ export class DashboardComponent implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit(): void {
+    if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') {
+      return;
+    }
+
     // Recupera el usuario del sessionStorage (guardado al hacer login)
     const savedUsername = sessionStorage.getItem('username');
     if (!savedUsername) {

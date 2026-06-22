@@ -1,0 +1,183 @@
+<div class="main-container">
+  <!-- ===== NAVBAR / HEADER ===== -->
+  <header class="header-nav">
+    <div class="logo-container" routerLink="/">
+      <img src="/logo.png" alt="Logo Helados Jera" class="main-logo" style="cursor: pointer;">
+    </div>
+    
+    <div class="nav-actions">
+      <a routerLink="/" class="btn-back">
+        ⬅️ Volver al Inicio
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== CONTENIDO DE LA PÁGINA ===== -->
+  <div class="page-content">
+    <div class="section-header">
+      <span class="section-badge">✨ Panel de Creación</span>
+      <h1 class="section-title">Cargar Nuevo Producto</h1>
+      <p class="section-subtitle">Completa el formulario para agregar un nuevo sabor o producto directamente al menú de la heladería.</p>
+    </div>
+
+    <div class="creator-grid">
+      <!-- FORMULARIO DE CARGA -->
+      <div class="form-card">
+        <h2>Detalles del Producto</h2>
+        
+        <form (submit)="guardarProducto($event)">
+          <!-- Alertas de estado -->
+          <div *ngIf="errorMsg" class="alert alert-error">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-text">{{ errorMsg }}</span>
+          </div>
+
+          <div *ngIf="successMsg" class="alert alert-success">
+            <span class="alert-icon">✅</span>
+            <span class="alert-text">{{ successMsg }}</span>
+          </div>
+
+          <!-- Nombre -->
+          <div class="form-group">
+            <label for="nombre">Nombre del Sabor / Helado</label>
+            <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Ej: Super Sambayón" class="form-input" required>
+          </div>
+
+          <!-- Descripción -->
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" [(ngModel)]="descripcion" placeholder="Ej: Con yemas de huevo seleccionadas, vino Marsala de guarda y nueces pecanas..." class="form-textarea" rows="3" required></textarea>
+          </div>
+
+          <!-- Precio -->
+          <div class="form-group">
+            <label for="precio">Precio ($)</label>
+            <input type="number" id="precio" name="precio" [(ngModel)]="precio" placeholder="Ej: 450" class="form-input" min="1" required>
+          </div>
+
+          <!-- Selector de Emoji -->
+          <div class="form-group">
+            <label>Seleccionar Emoji</label>
+            <div class="emoji-selector-grid">
+              <button type="button" 
+                      *ngFor="let emo of emojisSugeridos" 
+                      (click)="seleccionarEmoji(emo)"
+                      [class.active]="emojiSeleccionado === emo && !mostrarCustomEmojiInput"
+                      class="emoji-btn">
+                {{ emo }}
+              </button>
+              <button type="button" 
+                      (click)="activarEmojiPersonalizado()"
+                      [class.active]="mostrarCustomEmojiInput"
+                      class="emoji-btn special">
+                ➕ Otro
+              </button>
+            </div>
+
+            <!-- Input para emoji personalizado si se selecciona "Otro" -->
+            <div *ngIf="mostrarCustomEmojiInput" class="custom-emoji-wrapper">
+              <input type="text" 
+                     name="emojiPersonalizado" 
+                     [(ngModel)]="emojiPersonalizado" 
+                     (input)="onEmojiPersonalizadoChange()" 
+                     placeholder="Pega un emoji aquí (Ej: 🍦)" 
+                     class="form-input custom-emoji-input"
+                     maxLength="4">
+              <span class="emoji-preview-badge">Seleccionado: {{ emojiSeleccionado }}</span>
+            </div>
+          </div>
+
+          <!-- Destacado -->
+          <div class="form-group inline-group">
+            <div class="toggle-container">
+              <label class="switch">
+                <input type="checkbox" name="esDestacado" [(ngModel)]="esDestacado">
+                <span class="slider round"></span>
+              </label>
+              <span class="toggle-label">
+                <strong>¿Es un sabor destacado/estrella?</strong>
+                <span class="toggle-sub">Aparecerá con un diseño destacado en el menú.</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Botón de Envío -->
+          <button type="submit" class="btn-submit">
+            ✨ Cargar en el Menú
+          </button>
+        </form>
+      </div>
+
+      <!-- VISTA PREVIA EN TIEMPO REAL -->
+      <div class="preview-column">
+        <div class="preview-badge-floating">VISTA PREVIA EN VIVO</div>
+        
+        <!-- Tarjeta dinámica idéntica al menú -->
+        <div class="menu-card" [class.featured]="esDestacado">
+          <div *ngIf="esDestacado" class="menu-badge-card">⭐ Popular</div>
+          <div class="menu-emoji">{{ emojiSeleccionado || '🍦' }}</div>
+          <h3>{{ nombre || 'Nombre del Helado' }}</h3>
+          <p>{{ descripcion || 'Aquí se mostrará la increíble descripción del helado que prepares. Recuerda tentar al cliente.' }}</p>
+          <span class="menu-price">${{ precio || 0 }}</span>
+        </div>
+
+        <div class="preview-hint">
+          💡 Así es como se verá tu tarjeta en la sección de menú de la página de inicio. ¡Pruébalo marcándolo como destacado!
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LISTADO DE PRODUCTOS CARGADOS POR EL USUARIO ===== -->
+    <div class="list-section">
+      <div class="section-card">
+        <div class="section-card-header">
+          <h2 class="section-card-title">🍦 Tus Productos Creados en esta Sesión</h2>
+          <span class="count-badge">{{ productosUsuario.length }} productos</span>
+        </div>
+
+        <div *ngIf="productosUsuario.length === 0" class="empty-placeholder">
+          <div class="placeholder-icon">🍨</div>
+          <h3>No has cargado productos propios todavía</h3>
+          <p>Usa el formulario de arriba para cargar productos. Se guardarán de forma segura en tu almacenamiento local (`localStorage`) y se mostrarán automáticamente en el menú principal.</p>
+        </div>
+
+        <div *ngIf="productosUsuario.length > 0" class="table-wrapper">
+          <table class="productos-table">
+            <thead>
+              <tr>
+                <th>Emoji</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th style="text-align: center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of productosUsuario">
+                <td class="emoji-cell">{{ p.emoji }}</td>
+                <td class="name-cell"><strong>{{ p.name }}</strong></td>
+                <td class="desc-cell">{{ p.description }}</td>
+                <td class="price-cell">${{ p.price }}</td>
+                <td>
+                  <span *ngIf="p.isFeatured" class="badge-featured">⭐ Destacado</span>
+                  <span *ngIf="!p.isFeatured" class="badge-normal">Estándar</span>
+                </td>
+                <td style="text-align: center;">
+                  <button (click)="eliminarProducto(p.id)" class="btn-delete" title="Eliminar producto">
+                    🗑️ Eliminar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2026 Helados Jera — Todos los derechos reservados 🍦</p>
+  </footer>
+</div>

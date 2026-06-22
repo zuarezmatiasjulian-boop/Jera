@@ -36,6 +36,11 @@
         <span class="nav-label">CONTÁCTANOS</span>
         <span class="nav-underline"></span>
       </a>
+      <a routerLink="/cargar-productos" class="nav-item">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">CARGAR PRODUCTO</span>
+        <span class="nav-underline"></span>
+      </a>
     </nav>
 
     <div class="auth-buttons">
@@ -77,42 +82,12 @@
           única.</p>
       </div>
       <div class="menu-grid">
-        <div class="menu-card">
-          <div class="menu-emoji">🍓</div>
-          <h3>Frutilla</h3>
-          <p>Frutillas frescas de temporada con un toque de vainilla artesanal.</p>
-          <span class="menu-price">$350</span>
-        </div>
-        <div class="menu-card featured">
-          <div class="menu-badge-card">⭐ Popular</div>
-          <div class="menu-emoji">🍫</div>
-          <h3>Chocolate Premium</h3>
-          <p>Cacao de origen belga, intenso y cremoso. El favorito de siempre.</p>
-          <span class="menu-price">$420</span>
-        </div>
-        <div class="menu-card">
-          <div class="menu-emoji">🥭</div>
-          <h3>Mango & Maracuyá</h3>
-          <p>Tropical y refrescante, perfecto para los días de calor.</p>
-          <span class="menu-price">$390</span>
-        </div>
-        <div class="menu-card">
-          <div class="menu-emoji">🍋</div>
-          <h3>Limón Sorbete</h3>
-          <p>Cítrico y liviano, elaborado con limones exprimidos al momento.</p>
-          <span class="menu-price">$340</span>
-        </div>
-        <div class="menu-card">
-          <div class="menu-emoji">🫐</div>
-          <h3>Arándano & Crema</h3>
-          <p>Mezcla perfecta de frutos del bosque con crema suave.</p>
-          <span class="menu-price">$410</span>
-        </div>
-        <div class="menu-card">
-          <div class="menu-emoji">🥜</div>
-          <h3>Dulce de Leche</h3>
-          <p>El clásico argentino en su máxima expresión cremosa.</p>
-          <span class="menu-price">$380</span>
+        <div class="menu-card" *ngFor="let p of products" [class.featured]="p.isFeatured">
+          <div *ngIf="p.isFeatured" class="menu-badge-card">⭐ Popular</div>
+          <div class="menu-emoji">{{ p.emoji }}</div>
+          <h3>{{ p.name }}</h3>
+          <p>{{ p.description }}</p>
+          <span class="menu-price">${{ p.price }}</span>
         </div>
       </div>
     </div>
