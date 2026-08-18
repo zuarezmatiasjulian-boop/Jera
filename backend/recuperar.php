@@ -1,9 +1,7 @@
-<?php
-// ──────────────────────────────────────────────────────────────────────────
-// recuperar.php — F4: Botón "Olvidó su contraseña?"
-// NF2: el link debe enviarse en máximo 10 segundos
-// NF3: el link debe tener un límite de 30 minutos desde su envío
-// ──────────────────────────────────────────────────────────────────────────
+﻿<?php
+// recuperar.php — Recuperar contrasena
+// NF2: el link debe enviarse en maximo 10 segundos
+// NF3: el link tiene un limite de 30 minutos desde su envio
 
 // 1. CORS
 header("Access-Control-Allow-Origin: *");
@@ -11,43 +9,39 @@ header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-W
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit(0);
-}
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit(0); }
 
-// 2. CONEXIÓN
+// 2. CONEXION
 require_once 'conexion.php';
 
 // 3. RECIBIR DATOS
 $data = json_decode(file_get_contents("php://input"));
 
-// F2: el usuario debe proporcionar un correo válido
-if (empty($data->email) || !filter_var($data->email, FILTER_VALIDATE_EMAIL)) {
+if (empty($data->correo) || !filter_var($data->correo, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
-    echo json_encode(["status" => "error", "mensaje" => "Ingresá un correo electrónico válido."]);
+    echo json_encode(["status" => "error", "mensaje" => "Ingresa un correo electronico valido."]);
     exit;
 }
 
-$email = trim($data->email);
+$correo = trim($data->correo);
 
-// 4. VERIFICAR QUE EL CORREO EXISTA EN LA BASE DE DATOS
-$stmt = $pdo->prepare("SELECT id_usuario, nombre FROM usuarios WHERE email = :email AND activo = 1 LIMIT 1");
-$stmt->execute(['email' => $email]);
+// 4. VERIFICAR QUE EL CORREO EXISTA — la BD usa "correo" (no "email")
+$stmt = $pdo->prepare("SELECT id_usuario, nombre FROM usuarios WHERE correo = :correo LIMIT 1");
+$stmt->execute(['correo' => $correo]);
 $usuario = $stmt->fetch();
 
 if (!$usuario) {
     http_response_code(404);
-    echo json_encode(["status" => "error", "mensaje" => "No se encontró una cuenta asociada a ese correo."]);
+    echo json_encode(["status" => "error", "mensaje" => "No se encontro una cuenta asociada a ese correo."]);
     exit;
 }
 
-// 5. GENERAR TOKEN ÚNICO
-// NF3: el link tiene un límite de 30 minutos desde su envío
+// 5. GENERAR TOKEN UNICO
+// NF3: el link tiene un limite de 30 minutos desde su envio
 $token     = bin2hex(random_bytes(32));
 $expira_en = date('Y-m-d H:i:s', strtotime('+30 minutes'));
 
-// 6. GUARDAR EL TOKEN EN LA BASE DE DATOS
-// (Requiere que exista la tabla tokens_recuperacion — ver comentario al pie)
+// 6. GUARDAR TOKEN (requiere tabla tokens_recuperacion)
 try {
     $stmtToken = $pdo->prepare(
         "INSERT INTO tokens_recuperacion (id_usuario, token, expira_en)
@@ -62,43 +56,17 @@ try {
         'expira_en2' => $expira_en,
     ]);
 } catch (\PDOException $e) {
-    // Si la tabla no existe aún, igual respondemos éxito al frontend
-    // para no exponer info de la BD. El log interno registra el error.
     error_log("recuperar.php - Error al guardar token: " . $e->getMessage());
 }
 
-// 7. ENVIAR EL LINK POR EMAIL
-// NF2: el link de recuperación debe tardar máximo 10 segundos en enviarse
-// ⚠️  Para producción configurar aquí el envío real con PHPMailer o similar.
-//     Por ahora se registra el link en el log del servidor.
+// 7. LOG DEL LINK (en produccion se envia por email)
 $link = "http://localhost:4200/nueva-password?token=" . $token;
-error_log("RECUPERAR CONTRASEÑA — Usuario: {$usuario['nombre']} | Email: $email | Link: $link");
+error_log("RECUPERAR CONTRASENA — Usuario: {$usuario['nombre']} | Correo: $correo | Link: $link");
 
-// 8. RESPUESTA EXITOSA
-// F4: el sistema muestra un mensaje de que se procesó la solicitud
+// 8. RESPUESTA
 http_response_code(200);
 echo json_encode([
     "status"  => "success",
-    "mensaje" => "Te enviamos un link de recuperación a {$email}. Revisá tu bandeja (el link expira en 30 minutos)."
+    "mensaje" => "Te enviamos un link de recuperacion a {$correo}. Revisa tu bandeja (el link expira en 30 minutos)."
 ]);
-?>
-
-<?php
-/*
-  ──────────────────────────────────────────────────────────────────────────
-  SQL necesario para la funcionalidad de recuperación:
-  Agregar esta tabla a sistema_ventas.sql
-
-  CREATE TABLE `tokens_recuperacion` (
-    `id_usuario` int(11) NOT NULL,
-    `token`      varchar(64) NOT NULL,
-    `expira_en`  datetime NOT NULL,
-    PRIMARY KEY (`id_usuario`),
-    UNIQUE KEY `token` (`token`),
-    CONSTRAINT `fk_token_usuario`
-      FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`)
-      ON DELETE CASCADE
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-  ──────────────────────────────────────────────────────────────────────────
-*/
 ?>

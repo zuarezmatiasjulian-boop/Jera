@@ -1,29 +1,29 @@
-<div class="container">
+﻿<div class="container">
   <div class="auth-wrapper" [class.active]="mode !== 'initial'">
 
-    <!-- ──────── FORMULARIO INICIAR SESIÓN (E2) ──────── -->
+    <!-- ──────── FORMULARIO INICIAR SESION (E2) ──────── -->
     <div class="form-container login-form" *ngIf="mode === 'login'">
       <h2>Bienvenido de nuevo</h2>
 
       <form (submit)="iniciarSesion($event)">
 
-        <!-- F1 - Input Usuario -->
+        <!-- Correo electronico -->
         <input
-          type="text"
-          id="login-username"
-          name="username"
-          placeholder="Nombre de usuario"
-          [(ngModel)]="usernameField"
+          type="email"
+          id="login-correo"
+          name="loginCorreo"
+          placeholder="Correo electronico"
+          [(ngModel)]="loginCorreo"
           required>
 
-        <!-- F2 - Input Contraseña con opción de ver lo tipeado -->
+        <!-- Contrasena con ver/ocultar -->
         <div class="password-wrapper">
           <input
             [type]="showPassword ? 'text' : 'password'"
             id="login-password"
-            name="password"
+            name="loginPassword"
             placeholder="Contraseña"
-            [(ngModel)]="passwordField"
+            [(ngModel)]="loginPassword"
             required>
           <button
             type="button"
@@ -37,7 +37,7 @@
         <!-- Mensajes -->
         <div class="error-msg" *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
 
-        <!-- NF1: botón con contraste diferente cuando campos completos -->
+        <!-- NF1: contraste diferente cuando los campos estan completos -->
         <button
           type="submit"
           id="btn-ingresar"
@@ -48,7 +48,7 @@
         </button>
       </form>
 
-      <!-- F4 - Btn "¿Olvidó su contraseña?" — NF1: se ilumina al hover -->
+      <!-- F4 - Olvide contrasena -->
       <button
         type="button"
         id="btn-olvide-password"
@@ -57,7 +57,7 @@
         ¿Olvidaste tu contraseña?
       </button>
 
-      <p (click)="changeMode('register')">¿No tienes cuenta? <span>Regístrate</span></p>
+      <p (click)="changeMode('register')">¿No tienes cuenta? <span>Registrate</span></p>
     </div>
 
     <!-- ──────── FORMULARIO REGISTRO (E1) ──────── -->
@@ -66,48 +66,91 @@
 
       <form (submit)="registrarUsuario($event)" class="register-form-inner">
 
-        <!-- F2 - Nombre (solo letras) -->
-        <div class="input-group">
-          <input
-            type="text"
-            id="reg-nombre"
-            name="regNombre"
-            placeholder="Nombre completo"
-            [(ngModel)]="regNombre"
-            required>
+        <!-- Fila: Nombre + Apellido -->
+        <div class="input-row">
+          <div class="input-group">
+            <input
+              type="text"
+              id="reg-nombre"
+              name="regNombre"
+              placeholder="Nombre"
+              [(ngModel)]="regNombre"
+              required>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              id="reg-apellido"
+              name="regApellido"
+              placeholder="Apellido"
+              [(ngModel)]="regApellido"
+              required>
+          </div>
         </div>
 
-        <!-- F2 - Username -->
-        <div class="input-group">
-          <input
-            type="text"
-            id="reg-username"
-            name="regUsername"
-            placeholder="Nombre de usuario"
-            [(ngModel)]="regUsername"
-            required>
-        </div>
-
-        <!-- F3 - Input Correo (validar dominio/subdominio) -->
+        <!-- Correo -->
         <div class="input-group">
           <input
             type="email"
-            id="reg-email"
-            name="regEmail"
-            placeholder="Correo electrónico"
-            [(ngModel)]="regEmail"
+            id="reg-correo"
+            name="regCorreo"
+            placeholder="Correo electronico"
+            [(ngModel)]="regCorreo"
             required>
         </div>
 
-        <!-- F3 - Input Contraseña + ver contraseña (F2) -->
-        <!-- NF1: mínimo 8 caracteres, letras y números -->
+        <!-- Fila: Telefono + CUIL -->
+        <div class="input-row">
+          <div class="input-group">
+            <input
+              type="tel"
+              id="reg-telefono"
+              name="regTelefono"
+              placeholder="Telefono"
+              [(ngModel)]="regTelefono"
+              required>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              id="reg-cuil"
+              name="regCuil"
+              placeholder="CUIL"
+              [(ngModel)]="regCuil"
+              required>
+          </div>
+        </div>
+
+        <!-- Fila: Direccion + Ciudad -->
+        <div class="input-row">
+          <div class="input-group">
+            <input
+              type="text"
+              id="reg-direccion"
+              name="regDireccion"
+              placeholder="Direccion"
+              [(ngModel)]="regDireccion"
+              required>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              id="reg-ciudad"
+              name="regCiudad"
+              placeholder="Ciudad"
+              [(ngModel)]="regCiudad"
+              required>
+          </div>
+        </div>
+
+        <!-- Contrasena -->
         <div class="input-group">
           <div class="password-wrapper">
             <input
               [type]="showRegPassword ? 'text' : 'password'"
               id="reg-password"
               name="regPassword"
-              placeholder="Contraseña (mín. 8 car., letras y números)"
+              placeholder="Contraseña (min. 8 car., letras y numeros)"
               [(ngModel)]="regPassword"
               required>
             <button
@@ -120,7 +163,7 @@
           </div>
         </div>
 
-        <!-- F3 - Confirmar contraseña -->
+        <!-- Confirmar contrasena -->
         <div class="input-group">
           <div class="password-wrapper">
             <input
@@ -140,11 +183,10 @@
           </div>
         </div>
 
-        <!-- Mensajes de error / éxito -->
+        <!-- Mensajes -->
         <div class="error-msg"   *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
         <div class="success-msg" *ngIf="successMsg">✅ {{ successMsg }}</div>
 
-        <!-- F4-BtnCrear: NF1 contraste diferente cuando campos completos -->
         <button
           type="submit"
           id="btn-registrarme"
@@ -154,33 +196,27 @@
         </button>
       </form>
 
-      <p (click)="changeMode('login')">¿Ya tienes cuenta? <span>Inicia sesión</span></p>
+      <p (click)="changeMode('login')">¿Ya tienes cuenta? <span>Inicia sesion</span></p>
     </div>
 
-    <!-- ──────── FORMULARIO RECUPERAR CONTRASEÑA (F4) ──────── -->
-    <!-- F2: correo válido para enviar el link de recuperación  -->
-    <!-- NF2: link tarda máx. 10 seg en enviarse                -->
-    <!-- NF3: link válido por 30 minutos                        -->
+    <!-- ──────── FORMULARIO RECUPERAR CONTRASENA (F4) ──────── -->
     <div class="form-container forgot-form" *ngIf="mode === 'forgot'">
       <div class="forgot-icon">🔑</div>
       <h2>Recuperar contraseña</h2>
       <p class="forgot-subtitle">
-        Ingresá tu correo y te enviamos un link de recuperación.<br>
-        <small>El link será válido por 30 minutos.</small>
+        Ingresa tu correo y te enviamos un link de recuperacion.<br>
+        <small>El link sera valido por 30 minutos.</small>
       </p>
 
       <form (submit)="solicitarRecuperacion($event)">
-
-        <!-- F2: correo válido -->
         <input
           type="email"
-          id="forgot-email"
-          name="forgotEmail"
-          placeholder="Tu correo electrónico"
-          [(ngModel)]="forgotEmail"
+          id="forgot-correo"
+          name="forgotCorreo"
+          placeholder="Tu correo electronico"
+          [(ngModel)]="forgotCorreo"
           required>
 
-        <!-- Mensajes -->
         <div class="error-msg"   *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
         <div class="success-msg" *ngIf="successMsg">✅ {{ successMsg }}</div>
 
@@ -193,8 +229,7 @@
         </button>
       </form>
 
-      <!-- Volver al login -->
-      <p (click)="changeMode('login')">← <span>Volver al inicio de sesión</span></p>
+      <p (click)="changeMode('login')">← <span>Volver al inicio de sesion</span></p>
     </div>
 
     <!-- ──────── PANEL IMAGEN / BIENVENIDA ──────── -->

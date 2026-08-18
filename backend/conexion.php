@@ -1,7 +1,7 @@
 <?php
 // Configuración para tu servidor local
 $host = 'localhost';
-$db   = 'sistema_ventas'; // <--- Le dejamos este nombre por defecto
+$db   = 'heladeriajera';  // Base de datos en XAMPP
 $user = 'root';           // Usuario por defecto en XAMPP / Laragon
 $pass = '';               // Contraseña vacía por defecto
 $charset = 'utf8mb4';

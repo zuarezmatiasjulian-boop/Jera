@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,47 +12,44 @@ import { Router } from '@angular/router';
 })
 export class LoginComponent {
 
-  // ── MODO ACTUAL ────────────────────────────────────────────────────────────
-  // 'initial' | 'login' | 'register' | 'forgot'
+  // Modo actual: 'initial' | 'login' | 'register' | 'forgot'
   public mode: string = 'initial';
 
-  // ── CAMPOS INICIAR SESIÓN ──────────────────────────────────────────────────
-  public usernameField: string  = '';
-  public passwordField: string  = '';
-  public showPassword:  boolean = false;   // F2: ver/ocultar contraseña
+  // ── INICIAR SESION ─────────────────────────────────────────────────────────
+  public loginCorreo:   string  = '';
+  public loginPassword: string  = '';
+  public showPassword:  boolean = false;
 
-  // ── CAMPOS REGISTRO ────────────────────────────────────────────────────────
-  public regNombre:       string  = '';
-  public regUsername:     string  = '';
-  public regEmail:        string  = '';
-  public regPassword:     string  = '';
-  public regConfirm:      string  = '';
+  // ── REGISTRO ───────────────────────────────────────────────────────────────
+  // Campos requeridos por la BD heladeriajera.usuarios
+  public regNombre:    string  = '';
+  public regApellido:  string  = '';
+  public regCorreo:    string  = '';
+  public regPassword:  string  = '';
+  public regConfirm:   string  = '';
+  public regTelefono:  string  = '';
+  public regCuil:      string  = '';
+  public regDireccion: string  = '';
+  public regCiudad:    string  = '';
   public showRegPassword: boolean = false;
   public showRegConfirm:  boolean = false;
 
-  // ── CAMPOS RECUPERAR CONTRASEÑA ────────────────────────────────────────────
-  public forgotEmail: string = '';
+  // ── RECUPERAR CONTRASENA ──────────────────────────────────────────────────
+  public forgotCorreo: string = '';
 
-  // ── ESTADO COMPARTIDO ──────────────────────────────────────────────────────
+  // ── ESTADO COMPARTIDO ─────────────────────────────────────────────────────
   public errorMsg:   string  = '';
   public successMsg: string  = '';
   public loading:    boolean = false;
 
   constructor(private router: Router) {}
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Helpers
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── Helpers ───────────────────────────────────────────────────────────────
 
-  /** NF1 (btn): contraste diferente cuando los campos están completos */
   get loginComplete(): boolean {
-    return this.usernameField.trim() !== '' && this.passwordField.trim() !== '';
+    return this.loginCorreo.trim() !== '' && this.loginPassword.trim() !== '';
   }
 
-  /**
-   * NF1 de contraseña:
-   * Mínimo 8 caracteres, incluyendo letras y números.
-   */
   private isPasswordSegura(pass: string): boolean {
     return (
       pass.length >= 8 &&
@@ -67,9 +64,7 @@ export class LoginComponent {
     this.successMsg = '';
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // E2 — INICIAR SESIÓN
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── E2 — INICIAR SESION ───────────────────────────────────────────────────
   async iniciarSesion(event: Event): Promise<void> {
     event.preventDefault();
     this.errorMsg = '';
@@ -80,19 +75,22 @@ export class LoginComponent {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: this.usernameField,
-          password: this.passwordField
+          correo:    this.loginCorreo,
+          contrasena: this.loginPassword
         })
       });
 
       const resultado = await response.json();
 
       if (response.ok) {
-        sessionStorage.setItem('username',   resultado.username);
         sessionStorage.setItem('id_usuario', resultado.id_usuario);
+        sessionStorage.setItem('nombre',     resultado.nombre);
+        sessionStorage.setItem('apellido',   resultado.apellido);
+        sessionStorage.setItem('correo',     resultado.correo);
+        sessionStorage.setItem('rol',        resultado.rol);
         this.router.navigate(['/dashboard']);
       } else {
-        this.errorMsg = resultado.mensaje || 'Usuario o contraseña incorrectos.';
+        this.errorMsg = resultado.mensaje || 'Correo o contrasena incorrectos.';
       }
     } catch {
       this.errorMsg = 'No se pudo conectar con el servidor backend.';
@@ -101,21 +99,16 @@ export class LoginComponent {
     }
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // E1 — REGISTRO
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── E1 — REGISTRO ─────────────────────────────────────────────────────────
   async registrarUsuario(event: Event): Promise<void> {
     event.preventDefault();
     this.errorMsg   = '';
     this.successMsg = '';
 
-    // Validación client-side: contraseñas coincidentes
     if (this.regPassword !== this.regConfirm) {
       this.errorMsg = 'Las contraseñas no coinciden.';
       return;
     }
-
-    // NF1: mínimo 8 caracteres, letras y números
     if (!this.isPasswordSegura(this.regPassword)) {
       this.errorMsg = 'La contraseña debe tener mínimo 8 caracteres, incluyendo letras y números.';
       return;
@@ -128,10 +121,14 @@ export class LoginComponent {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nombre:   this.regNombre,
-          username: this.regUsername,
-          email:    this.regEmail,
-          password: this.regPassword
+          nombre:    this.regNombre,
+          apellido:  this.regApellido,
+          correo:    this.regCorreo,
+          contrasena: this.regPassword,
+          telefono:  this.regTelefono,
+          cuil:      this.regCuil,
+          direccion: this.regDireccion,
+          ciudad:    this.regCiudad
         })
       });
 
@@ -139,15 +136,15 @@ export class LoginComponent {
 
       if (response.ok) {
         this.successMsg = resultado.mensaje;
-        // Limpiar formulario y redirigir al login tras 2s
-        this.regNombre = this.regUsername = this.regEmail =
-          this.regPassword = this.regConfirm = '';
+        this.regNombre = this.regApellido = this.regCorreo = this.regPassword =
+          this.regConfirm = this.regTelefono = this.regCuil =
+          this.regDireccion = this.regCiudad = '';
         setTimeout(() => {
           this.successMsg = '';
           this.mode = 'login';
         }, 2000);
       } else {
-        this.errorMsg = resultado.mensaje || 'Ocurrió un error al registrarse.';
+        this.errorMsg = resultado.mensaje || 'Ocurrio un error al registrarse.';
       }
     } catch {
       this.errorMsg = 'No se pudo conectar con el servidor backend.';
@@ -156,11 +153,7 @@ export class LoginComponent {
     }
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // F4 — RECUPERAR CONTRASEÑA ("Olvidó su contraseña?")
-  // NF2: el link tarda máximo 10 segundos en enviarse
-  // NF3: el link tiene un límite de 30 minutos desde su envío
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── F4 — RECUPERAR CONTRASENA ─────────────────────────────────────────────
   async solicitarRecuperacion(event: Event): Promise<void> {
     event.preventDefault();
     this.errorMsg   = '';
@@ -171,17 +164,16 @@ export class LoginComponent {
       const response = await fetch('http://localhost/sistema-ventas/recuperar.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: this.forgotEmail })
+        body: JSON.stringify({ correo: this.forgotCorreo })
       });
 
       const resultado = await response.json();
 
       if (response.ok) {
-        // F4: el sistema muestra un mensaje de confirmación
         this.successMsg = resultado.mensaje;
-        this.forgotEmail = '';
+        this.forgotCorreo = '';
       } else {
-        this.errorMsg = resultado.mensaje || 'No se encontró una cuenta con ese correo.';
+        this.errorMsg = resultado.mensaje || 'No se encontro una cuenta con ese correo.';
       }
     } catch {
       this.errorMsg = 'No se pudo conectar con el servidor backend.';

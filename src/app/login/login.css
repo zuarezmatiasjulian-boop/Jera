@@ -236,6 +236,17 @@
 }
 .input-group { width: 100%; }
 
+/* Fila de dos campos lado a lado */
+.input-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.input-row .input-group {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ── RECUPERAR CONTRASEÑA ─────────────────────────────────────────────────── */
 .forgot-form {
   text-align: center;
