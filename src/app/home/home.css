@@ -126,6 +126,24 @@
 .auth-buttons {
   display: flex;
   align-items: center;
+  gap: 14px;
+}
+
+.user-greeting {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: #3d2b1f;
+}
+
+.btn-logout {
+  background: linear-gradient(135deg, #e57373, #ef5350) !important;
+  box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3) !important;
+}
+
+.btn-logout:hover {
+  background: linear-gradient(135deg, #d32f2f, #e57373) !important;
+  box-shadow: 0 8px 24px rgba(211, 47, 47, 0.4) !important;
 }
 
 .btn-auth {

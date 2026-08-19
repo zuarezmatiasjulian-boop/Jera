@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // 1. CORS
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
@@ -23,11 +23,11 @@ if (empty($data->correo) || empty($data->contrasena)) {
 $correo    = trim($data->correo);
 $contrasena = $data->contrasena;
 
-// 4. BUSCAR USUARIO POR CORREO
+// 4. BUSCAR USUARIO POR CORREO (Insensible a mayúsculas/minúsculas)
 $stmt = $pdo->prepare(
     "SELECT id_usuario, nombre, apellido, correo, contrasena, rol
      FROM usuarios
-     WHERE correo = :correo
+     WHERE LOWER(correo) = LOWER(:correo)
      LIMIT 1"
 );
 $stmt->execute(['correo' => $correo]);

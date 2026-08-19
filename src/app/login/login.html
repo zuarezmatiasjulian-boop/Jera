@@ -1,4 +1,4 @@
-﻿<div class="container">
+<div class="container">
   <div class="auth-wrapper" [class.active]="mode !== 'initial'">
 
     <!-- ──────── FORMULARIO INICIAR SESION (E2) ──────── -->
@@ -35,7 +35,8 @@
         </div>
 
         <!-- Mensajes -->
-        <div class="error-msg" *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
+        <div class="error-msg"   *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
+        <div class="success-msg" *ngIf="successMsg">✅ {{ successMsg }}</div>
 
         <!-- NF1: contraste diferente cuando los campos estan completos -->
         <button
@@ -73,7 +74,7 @@
               type="text"
               id="reg-nombre"
               name="regNombre"
-              placeholder="Nombre"
+              placeholder="Nombre *"
               [(ngModel)]="regNombre"
               required>
           </div>
@@ -82,9 +83,8 @@
               type="text"
               id="reg-apellido"
               name="regApellido"
-              placeholder="Apellido"
-              [(ngModel)]="regApellido"
-              required>
+              placeholder="Apellido (opcional)"
+              [(ngModel)]="regApellido">
           </div>
         </div>
 
@@ -94,7 +94,7 @@
             type="email"
             id="reg-correo"
             name="regCorreo"
-            placeholder="Correo electronico"
+            placeholder="Correo electronico *"
             [(ngModel)]="regCorreo"
             required>
         </div>
@@ -106,18 +106,16 @@
               type="tel"
               id="reg-telefono"
               name="regTelefono"
-              placeholder="Telefono"
-              [(ngModel)]="regTelefono"
-              required>
+              placeholder="Teléfono (opcional)"
+              [(ngModel)]="regTelefono">
           </div>
           <div class="input-group">
             <input
               type="text"
               id="reg-cuil"
               name="regCuil"
-              placeholder="CUIL"
-              [(ngModel)]="regCuil"
-              required>
+              placeholder="CUIL (opcional)"
+              [(ngModel)]="regCuil">
           </div>
         </div>
 
@@ -128,18 +126,16 @@
               type="text"
               id="reg-direccion"
               name="regDireccion"
-              placeholder="Direccion"
-              [(ngModel)]="regDireccion"
-              required>
+              placeholder="Dirección (opcional)"
+              [(ngModel)]="regDireccion">
           </div>
           <div class="input-group">
             <input
               type="text"
               id="reg-ciudad"
               name="regCiudad"
-              placeholder="Ciudad"
-              [(ngModel)]="regCiudad"
-              required>
+              placeholder="Ciudad (opcional)"
+              [(ngModel)]="regCiudad">
           </div>
         </div>
 
@@ -150,7 +146,7 @@
               [type]="showRegPassword ? 'text' : 'password'"
               id="reg-password"
               name="regPassword"
-              placeholder="Contraseña (min. 8 car., letras y numeros)"
+              placeholder="Contraseña (mín. 8 car., letras y números) *"
               [(ngModel)]="regPassword"
               required>
             <button
@@ -170,7 +166,7 @@
               [type]="showRegConfirm ? 'text' : 'password'"
               id="reg-confirm"
               name="regConfirm"
-              placeholder="Confirmar contraseña"
+              placeholder="Confirmar contraseña *"
               [(ngModel)]="regConfirm"
               required>
             <button
@@ -233,11 +229,9 @@
     </div>
 
     <!-- ──────── PANEL IMAGEN / BIENVENIDA ──────── -->
-    <div class="overlay-container" [class]="mode">
+    <div [ngClass]="'overlay-container ' + mode">
       <div class="overlay">
         <div class="overlay-panel">
-          <img src="/people.png" alt="Pareja comiendo helado" class="login-img">
-
           <div class="initial-content" *ngIf="mode === 'initial'">
             <h1>¡Disfrutemos juntos!</h1>
             <div class="initial-buttons">
@@ -249,5 +243,24 @@
       </div>
     </div>
 
+  <!-- ──────── CARTEL / MODAL PROFESIONAL DE REGISTRO EXITOSO ──────── -->
+  <div class="modal-backdrop" *ngIf="showSuccessModal" (click)="closeSuccessModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon-badge">
+        <span class="modal-icon">🎉</span>
+      </div>
+      <h3 class="modal-title">Usuario registrado con éxito</h3>
+      <p class="modal-message">{{ modalMessage }}</p>
+      <p class="modal-subtext">Te estamos redirigiendo al inicio de sesión...</p>
+
+      <div class="modal-progress-bar">
+        <div class="modal-progress-fill"></div>
+      </div>
+
+      <button type="button" class="btn-modal-action" (click)="closeSuccessModal()">
+        IR A INICIAR SESIÓN
+      </button>
+    </div>
   </div>
+
 </div>

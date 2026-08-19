@@ -2,6 +2,8 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
+import { AuthService } from '../services/auth.service';
+
 export interface Product {
   id: string;
   name: string;
@@ -32,9 +34,31 @@ export class HomeComponent implements OnInit {
   activeSection: string = 'inicio';
   navScrolled: boolean = false;
   products: Product[] = [];
+  isLoggedIn: boolean = false;
+  isAdmin: boolean = false;
+  userName: string = '';
+
+  constructor(public authService: AuthService) {}
 
   ngOnInit(): void {
     this.loadProducts();
+    this.checkSession();
+  }
+
+  checkSession(): void {
+    this.isLoggedIn = this.authService.isLoggedIn();
+    this.isAdmin = this.authService.isAdministrador();
+    const session = this.authService.getSession();
+    if (session) {
+      this.userName = session.nombre || session.username;
+    }
+  }
+
+  cerrarSesion(): void {
+    this.authService.logout();
+    this.isLoggedIn = false;
+    this.isAdmin = false;
+    this.userName = '';
   }
 
   loadProducts(): void {

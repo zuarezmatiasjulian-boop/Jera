@@ -36,17 +36,28 @@
         <span class="nav-label">CONTÁCTANOS</span>
         <span class="nav-underline"></span>
       </a>
-      <a routerLink="/cargar-productos" class="nav-item">
-        <span class="nav-icon">➕</span>
-        <span class="nav-label">CARGAR PRODUCTO</span>
+      <a routerLink="/admin" class="nav-item" *ngIf="isAdmin">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">PANEL ADMIN</span>
         <span class="nav-underline"></span>
       </a>
     </nav>
 
     <div class="auth-buttons">
-      <button routerLink="/login" class="btn-auth">
-        INICIAR SESIÓN
-      </button>
+      <ng-container *ngIf="isLoggedIn; else loginBtn">
+        <span class="user-greeting">👋 Hola, {{ userName }}</span>
+        <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin">
+          PANEL ADMIN
+        </button>
+        <button (click)="cerrarSesion()" class="btn-auth btn-logout">
+          CERRAR SESIÓN
+        </button>
+      </ng-container>
+      <ng-template #loginBtn>
+        <button routerLink="/login" class="btn-auth">
+          INICIAR SESIÓN
+        </button>
+      </ng-template>
     </div>
   </header>
 

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // 1. CORS
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
@@ -13,52 +13,46 @@ require_once 'conexion.php';
 // 3. RECIBIR DATOS
 $data = json_decode(file_get_contents("php://input"));
 
-// 4. VALIDAR CAMPOS REQUERIDOS
-// La BD requiere: nombre, apellido, correo, contrasena, telefono, cuil, direccion, ciudad
+// 4. VALIDAR CAMPOS REQUERIDOS (Solo nombre, correo y contraseña son obligatorios para registro rápido)
 if (
-    empty($data->nombre)    ||
-    empty($data->apellido)  ||
-    empty($data->correo)    ||
-    empty($data->contrasena)||
-    empty($data->telefono)  ||
-    empty($data->cuil)      ||
-    empty($data->direccion) ||
-    empty($data->ciudad)
+    empty($data->nombre) ||
+    empty($data->correo) ||
+    empty($data->contrasena)
 ) {
     http_response_code(400);
-    echo json_encode(["status" => "error", "mensaje" => "Todos los campos son obligatorios."]);
+    echo json_encode(["status" => "error", "mensaje" => "Nombre, correo y contraseña son obligatorios."]);
     exit;
 }
 
 $nombre     = trim($data->nombre);
-$apellido   = trim($data->apellido);
+$apellido   = !empty($data->apellido)  ? trim($data->apellido)  : '';
 $correo     = trim($data->correo);
 $contrasena = $data->contrasena;
-$telefono   = trim($data->telefono);
-$cuil       = trim($data->cuil);
-$direccion  = trim($data->direccion);
-$ciudad     = trim($data->ciudad);
+$telefono   = !empty($data->telefono)  ? trim($data->telefono)  : '-';
+$cuil       = !empty($data->cuil)      ? trim($data->cuil)      : '-';
+$direccion  = !empty($data->direccion) ? trim($data->direccion) : '-';
+$ciudad     = !empty($data->ciudad)    ? trim($data->ciudad)    : '-';
 
 // 5. VALIDAR FORMATO EMAIL
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
-    echo json_encode(["status" => "error", "mensaje" => "El correo no tiene un formato valido."]);
+    echo json_encode(["status" => "error", "mensaje" => "El correo electrónico no tiene un formato válido."]);
     exit;
 }
 
 // 6. VALIDAR CONTRASENA — minimo 8 caracteres, letras y numeros
 if (strlen($contrasena) < 8 || !preg_match('/[a-zA-Z]/', $contrasena) || !preg_match('/[0-9]/', $contrasena)) {
     http_response_code(400);
-    echo json_encode(["status" => "error", "mensaje" => "La contrasena debe tener al menos 8 caracteres, incluyendo letras y numeros."]);
+    echo json_encode(["status" => "error", "mensaje" => "La contraseña debe tener al menos 8 caracteres, incluyendo letras y números."]);
     exit;
 }
 
-// 7. VERIFICAR QUE EL CORREO NO ESTE TOMADO
+// 7. VERIFICAR QUE EL CORREO NO ESTE TOMADO (Restricción UNIQUE)
 $stmtCheck = $pdo->prepare("SELECT id_usuario FROM usuarios WHERE correo = :correo LIMIT 1");
 $stmtCheck->execute(['correo' => $correo]);
 if ($stmtCheck->fetch()) {
     http_response_code(409);
-    echo json_encode(["status" => "error", "mensaje" => "El correo ya esta registrado."]);
+    echo json_encode(["status" => "error", "mensaje" => "El correo electrónico ya está registrado."]);
     exit;
 }
 

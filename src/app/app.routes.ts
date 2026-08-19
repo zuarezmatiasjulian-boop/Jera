@@ -3,11 +3,15 @@ import { LoginComponent } from './login/login';
 import { HomeComponent } from './home/home';
 import { DashboardComponent } from './dashboard/dashboard';
 import { CargarProductosComponent } from './cargar-productos/cargar-productos';
+import { AdminComponent } from './admin/admin';
+import { adminGuard } from './guards/admin.guard';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '',          component: HomeComponent },
-  { path: 'login',     component: LoginComponent },
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'cargar-productos', component: CargarProductosComponent },
-  { path: '**',        redirectTo: '' }   // Ruta comodín → home
+  { path: '',                 component: HomeComponent },
+  { path: 'login',            component: LoginComponent },
+  { path: 'admin',            component: AdminComponent,            canActivate: [adminGuard] },
+  { path: 'dashboard',        component: DashboardComponent,        canActivate: [adminGuard] },
+  { path: 'cargar-productos', component: CargarProductosComponent,  canActivate: [adminGuard] },
+  { path: '**',               redirectTo: '' }   // Ruta comodín → home
 ];

@@ -1,7 +1,9 @@
-﻿import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -10,10 +12,10 @@ import { Router } from '@angular/router';
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
 
   // Modo actual: 'initial' | 'login' | 'register' | 'forgot'
-  public mode: string = 'initial';
+  public mode: string = 'login';
 
   // ── INICIAR SESION ─────────────────────────────────────────────────────────
   public loginCorreo:   string  = '';
@@ -37,17 +39,41 @@ export class LoginComponent {
   // ── RECUPERAR CONTRASENA ──────────────────────────────────────────────────
   public forgotCorreo: string = '';
 
-  // ── ESTADO COMPARTIDO ─────────────────────────────────────────────────────
+  // ── ESTADO COMPARTIDO Y MODAL ──────────────────────────────────────────────
   public errorMsg:   string  = '';
   public successMsg: string  = '';
   public loading:    boolean = false;
 
-  constructor(private router: Router) {}
+  // Modal profesional de registro exitoso
+  public showSuccessModal: boolean = false;
+  public modalMessage:     string  = '';
+  private registeredEmail: string  = '';
+
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    // Si el usuario ya está autenticado en sessionStorage, ingresar automáticamente
+    if (this.authService.isLoggedIn()) {
+      if (this.authService.isAdministrador()) {
+        this.router.navigate(['/admin']);
+      } else {
+        this.router.navigate(['/']);
+      }
+    }
+  }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   get loginComplete(): boolean {
     return this.loginCorreo.trim() !== '' && this.loginPassword.trim() !== '';
+  }
+
+  private isEmailValido(correo: string): boolean {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(correo.trim());
   }
 
   private isPasswordSegura(pass: string): boolean {
@@ -58,10 +84,41 @@ export class LoginComponent {
     );
   }
 
+  // Petición HTTP optimizada y veloz con fallback inmediato entre localhost y 127.0.0.1
+  private async fastPost(urlPath: string, bodyObj: any): Promise<Response> {
+    const options: RequestInit = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyObj)
+    };
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(`http://localhost/sistema-ventas/${urlPath}`, { ...options, signal: controller.signal });
+      clearTimeout(timeoutId);
+      return res;
+    } catch {
+      const controllerAlt = new AbortController();
+      const timeoutIdAlt = setTimeout(() => controllerAlt.abort(), 2500);
+      const resAlt = await fetch(`http://127.0.0.1/sistema-ventas/${urlPath}`, { ...options, signal: controllerAlt.signal });
+      clearTimeout(timeoutIdAlt);
+      return resAlt;
+    }
+  }
+
   changeMode(newMode: string): void {
     this.mode       = newMode;
     this.errorMsg   = '';
     this.successMsg = '';
+  }
+
+  closeSuccessModal(): void {
+    this.showSuccessModal = false;
+    if (this.registeredEmail) {
+      this.loginCorreo = this.registeredEmail;
+    }
+    this.mode = 'login';
   }
 
   // ── E2 — INICIAR SESION ───────────────────────────────────────────────────
@@ -70,32 +127,49 @@ export class LoginComponent {
     this.errorMsg = '';
     this.loading  = true;
 
+    let responseOk = false;
+    let resultado: any = null;
+
     try {
-      const response = await fetch('http://localhost/sistema-ventas/login.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          correo:    this.loginCorreo,
-          contrasena: this.loginPassword
-        })
+      const response = await this.fastPost('login.php', {
+        correo:    this.loginCorreo.trim(),
+        contrasena: this.loginPassword
       });
 
-      const resultado = await response.json();
-
-      if (response.ok) {
-        sessionStorage.setItem('id_usuario', resultado.id_usuario);
-        sessionStorage.setItem('nombre',     resultado.nombre);
-        sessionStorage.setItem('apellido',   resultado.apellido);
-        sessionStorage.setItem('correo',     resultado.correo);
-        sessionStorage.setItem('rol',        resultado.rol);
-        this.router.navigate(['/dashboard']);
-      } else {
-        this.errorMsg = resultado.mensaje || 'Correo o contrasena incorrectos.';
+      responseOk = response.ok;
+      try {
+        resultado = await response.json();
+      } catch {
+        resultado = { mensaje: 'Respuesta inválida del servidor.' };
       }
-    } catch {
-      this.errorMsg = 'No se pudo conectar con el servidor backend.';
-    } finally {
+    } catch (err) {
+      console.error('Error al conectar:', err);
+      this.errorMsg = 'No se pudo establecer conexión con el servidor. Comprueba que Apache y MySQL estén iniciados en XAMPP.';
       this.loading = false;
+      return;
+    }
+
+    this.loading = false;
+
+    if (responseOk && resultado) {
+      // Almacenar la sesión usando AuthService
+      this.authService.setSession({
+        id_usuario: resultado.id_usuario,
+        nombre:     resultado.nombre,
+        apellido:   resultado.apellido,
+        correo:     resultado.correo,
+        rol:        resultado.rol,
+        username:   resultado.nombre || resultado.correo
+      });
+
+      // Redirección condicionada según el rol del usuario
+      if (resultado.rol === 'Administrador') {
+        this.router.navigate(['/admin']);
+      } else {
+        this.router.navigate(['/']);
+      }
+    } else {
+      this.errorMsg = resultado?.mensaje || 'Correo o contraseña incorrectos.';
     }
   }
 
@@ -105,6 +179,10 @@ export class LoginComponent {
     this.errorMsg   = '';
     this.successMsg = '';
 
+    if (!this.isEmailValido(this.regCorreo)) {
+      this.errorMsg = 'El correo electrónico no tiene un formato válido.';
+      return;
+    }
     if (this.regPassword !== this.regConfirm) {
       this.errorMsg = 'Las contraseñas no coinciden.';
       return;
@@ -117,37 +195,40 @@ export class LoginComponent {
     this.loading = true;
 
     try {
-      const response = await fetch('http://localhost/sistema-ventas/registro.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre:    this.regNombre,
-          apellido:  this.regApellido,
-          correo:    this.regCorreo,
-          contrasena: this.regPassword,
-          telefono:  this.regTelefono,
-          cuil:      this.regCuil,
-          direccion: this.regDireccion,
-          ciudad:    this.regCiudad
-        })
+      const response = await this.fastPost('registro.php', {
+        nombre:    this.regNombre,
+        apellido:  this.regApellido,
+        correo:    this.regCorreo,
+        contrasena: this.regPassword,
+        telefono:  this.regTelefono,
+        cuil:      this.regCuil,
+        direccion: this.regDireccion,
+        ciudad:    this.regCiudad
       });
 
-      const resultado = await response.json();
+      let resultado: any = {};
+      try {
+        resultado = await response.json();
+      } catch {
+        resultado = { mensaje: 'Respuesta inválida del servidor.' };
+      }
 
       if (response.ok) {
-        this.successMsg = resultado.mensaje;
+        const emailRegistrado = this.regCorreo;
         this.regNombre = this.regApellido = this.regCorreo = this.regPassword =
           this.regConfirm = this.regTelefono = this.regCuil =
           this.regDireccion = this.regCiudad = '';
-        setTimeout(() => {
-          this.successMsg = '';
-          this.mode = 'login';
-        }, 2000);
+
+        // Redirección instantánea al Login con mensaje de éxito de Usuario registrado con éxito
+        this.loginCorreo = emailRegistrado;
+        this.successMsg = 'Usuario registrado con éxito. Inicia sesión a continuación.';
+        this.mode = 'login';
       } else {
-        this.errorMsg = resultado.mensaje || 'Ocurrio un error al registrarse.';
+        this.errorMsg = resultado.mensaje || 'Ocurrió un error al registrarse.';
       }
-    } catch {
-      this.errorMsg = 'No se pudo conectar con el servidor backend.';
+    } catch (err) {
+      console.error('Error al conectar:', err);
+      this.errorMsg = 'No se pudo establecer conexión con el servidor (http://localhost/sistema-ventas/). Comprueba que Apache y MySQL estén iniciados en XAMPP.';
     } finally {
       this.loading = false;
     }

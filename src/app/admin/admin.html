@@ -1,0 +1,172 @@
+<div class="admin-layout">
+
+  <!-- ===== SIDEBAR ADMINISTRATIVO ===== -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <img src="/logo.png" alt="Logo Helados Jera" class="admin-logo">
+      <div class="admin-badge">⚡ PANEL ADMIN</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn" [class.active]="activeTab === 'resumen'" (click)="setTab('resumen')">
+        <span class="btn-icon">📊</span>
+        <span>Resumen General</span>
+      </button>
+
+      <button class="nav-btn" [class.active]="activeTab === 'productos'" (click)="setTab('productos')">
+        <span class="btn-icon">🍦</span>
+        <span>Gestión de Productos</span>
+        <span class="tab-tag">Próximamente</span>
+      </button>
+
+      <button class="nav-btn" [class.active]="activeTab === 'promociones'" (click)="setTab('promociones')">
+        <span class="btn-icon">🎉</span>
+        <span>Promociones y Ofertas</span>
+        <span class="tab-tag">Próximamente</span>
+      </button>
+
+      <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')">
+        <span class="btn-icon">🛒</span>
+        <span>Gestión de Pedidos</span>
+        <span class="tab-tag">Próximamente</span>
+      </button>
+
+      <button class="nav-btn" [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">
+        <span class="btn-icon">👥</span>
+        <span>Permisos y Usuarios</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-link-home" routerLink="/">
+        🌐 Ir a Tienda Pública
+      </button>
+      <button class="btn-logout-admin" (click)="logout()">
+        🚪 Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-title">
+        <h2>Panel de Control Administrativo</h2>
+        <p>Módulo de gestión y control de permisos — Helados Jera</p>
+      </div>
+
+      <div class="admin-profile-card">
+        <div class="admin-avatar">👑</div>
+        <div class="admin-info">
+          <strong class="admin-name">{{ adminUser?.nombre }} {{ adminUser?.apellido }}</strong>
+          <span class="admin-role">Rol: {{ adminUser?.rol }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== TAB: RESUMEN GENERAL ===== -->
+    <section class="tab-content" *ngIf="activeTab === 'resumen'">
+      <div class="welcome-banner">
+        <h3>👋 ¡Bienvenido al Panel de Administración, {{ adminUser?.nombre }}!</h3>
+        <p>El sistema ha verificado correctamente tus credenciales con rol <strong>Administrador</strong>.</p>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-card">
+          <div class="card-icon">📦</div>
+          <h4>Módulo de Productos</h4>
+          <p>Estructura preparada para crear, editar, listar y eliminar sabores de helado.</p>
+          <span class="status-pill ready">Protegido por AdminGuard</span>
+        </div>
+
+        <div class="module-card">
+          <div class="card-icon">🏷️</div>
+          <h4>Módulo de Promociones</h4>
+          <p>Estructura preparada para administrar ofertas especiales y descuentos mayoristas.</p>
+          <span class="status-pill ready">Protegido por AdminGuard</span>
+        </div>
+
+        <div class="module-card">
+          <div class="card-icon">📋</div>
+          <h4>Módulo de Pedidos</h4>
+          <p>Estructura preparada para el seguimiento y estado de compras.</p>
+          <span class="status-pill ready">Protegido por AdminGuard</span>
+        </div>
+
+        <div class="module-card">
+          <div class="card-icon">🛡️</div>
+          <h4>Seguridad & Backend</h4>
+          <p>Verificación activa mediante <code>verificar_rol.php</code> y <code>AdminGuard</code>.</p>
+          <span class="status-pill active">Activo y Verificado</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: PRODUCTOS (PREPARADO) ===== -->
+    <section class="tab-content" *ngIf="activeTab === 'productos'">
+      <div class="placeholder-card">
+        <div class="placeholder-icon">🍦</div>
+        <h3>Gestión de Productos (Próximamente)</h3>
+        <p>Esta sección está protegida por <code>AdminGuard</code> y reservada para la futura implementación del CRUD de Productos.</p>
+        <button routerLink="/cargar-productos" class="btn-action-primary">➕ Probar formulario de carga</button>
+      </div>
+    </section>
+
+    <!-- ===== TAB: PROMOCIONES (PREPARADO) ===== -->
+    <section class="tab-content" *ngIf="activeTab === 'promociones'">
+      <div class="placeholder-card">
+        <div class="placeholder-icon">🎉</div>
+        <h3>Gestión de Promociones (Próximamente)</h3>
+        <p>Esta sección está reservada para crear, editar y eliminar ofertas del menú.</p>
+      </div>
+    </section>
+
+    <!-- ===== TAB: PEDIDOS (PREPARADO) ===== -->
+    <section class="tab-content" *ngIf="activeTab === 'pedidos'">
+      <div class="placeholder-card">
+        <div class="placeholder-icon">🛒</div>
+        <h3>Gestión de Pedidos (Próximamente)</h3>
+        <p>Esta sección está reservada para consultar e interactuar con los pedidos realizados por clientes.</p>
+      </div>
+    </section>
+
+    <!-- ===== TAB: USUARIOS & PERMISOS ===== -->
+    <section class="tab-content" *ngIf="activeTab === 'usuarios'">
+      <div class="permissions-card">
+        <h3>🛡️ Estado de Seguridad del Administrador</h3>
+        <table class="permissions-table">
+          <thead>
+            <tr>
+              <th>Permiso / Operación</th>
+              <th>Acceso Cliente</th>
+              <th>Acceso Administrador</th>
+              <th>Protección Backend</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Acceso a URL /admin</td>
+              <td>❌ Denegado (Redirigido a /)</td>
+              <td>✅ Permitido</td>
+              <td><code>AdminGuard</code></td>
+            </tr>
+            <tr>
+              <td>Acceso a URL /cargar-productos</td>
+              <td>❌ Denegado (Redirigido a /)</td>
+              <td>✅ Permitido</td>
+              <td><code>AdminGuard</code></td>
+            </tr>
+            <tr>
+              <td>Endpoints Administrativos PHP</td>
+              <td>❌ HTTP 403 Forbidden</td>
+              <td>✅ HTTP 200 OK</td>
+              <td><code>verificar_rol.php</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
