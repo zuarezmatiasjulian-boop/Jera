@@ -475,18 +475,20 @@
 /* =============================================
    SECCIÓN PROMOCIONES
    ============================================= */
+.section-content.promo-section,
 .promo-section {
-  background: linear-gradient(160deg, #3d2b1f 0%, #5d4037 100%);
+  background: linear-gradient(160deg, #3d2b1f 0%, #5d4037 100%) !important;
 }
 
 .promo-section .section-title {
   color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .promo-section .section-badge {
   background: rgba(255, 255, 255, 0.15);
   color: #f5d9b0;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(245, 217, 176, 0.4);
 }
 
 .promo-section .section-subtitle {
@@ -501,25 +503,33 @@
 
 .promo-card {
   position: relative;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 20px;
   padding: 36px 28px;
   text-align: center;
-  color: white;
-  transition: all 0.35s ease;
-  backdrop-filter: blur(6px);
+  color: #ffffff;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(8px);
 }
 
 .promo-card:hover {
   transform: translateY(-8px);
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(198, 156, 109, 0.5);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(232, 184, 138, 0.6);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
 }
 
 .promo-card.highlight {
-  background: linear-gradient(160deg, rgba(198, 156, 109, 0.25), rgba(198, 156, 109, 0.15));
-  border-color: rgba(198, 156, 109, 0.5);
+  background: linear-gradient(160deg, rgba(198, 156, 109, 0.35), rgba(198, 156, 109, 0.18));
+  border: 1.5px solid rgba(232, 184, 138, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.promo-card.highlight:hover {
+  background: linear-gradient(160deg, rgba(198, 156, 109, 0.45), rgba(198, 156, 109, 0.28));
+  border-color: rgba(232, 184, 138, 0.95);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
 }
 
 .promo-badge {
@@ -536,6 +546,7 @@
   border-radius: 50px;
   white-space: nowrap;
   letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .promo-icon {
@@ -565,6 +576,11 @@
   margin-bottom: 24px;
 }
 
+.promo-card p strong {
+  color: #f5d9b0;
+  font-weight: 800;
+}
+
 .btn-promo {
   background: linear-gradient(135deg, #c69c6d, #d4a96a);
   color: white;
@@ -576,9 +592,11 @@
   font-size: 13px;
   cursor: pointer;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 .btn-promo:hover {
+  background: linear-gradient(135deg, #d4a96a, #e8b88a);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(198, 156, 109, 0.45);
 }
