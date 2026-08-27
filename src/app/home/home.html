@@ -13,9 +13,9 @@
         <span class="nav-label">INICIO</span>
         <span class="nav-underline"></span>
       </a>
-      <a href="#menu" class="nav-item" [class.active]="activeSection === 'menu'" (click)="scrollTo('menu', $event)">
+      <a routerLink="/productos" class="nav-item">
         <span class="nav-icon">🍦</span>
-        <span class="nav-label">MENÚ</span>
+        <span class="nav-label">PRODUCTOS</span>
         <span class="nav-underline"></span>
       </a>
       <a href="#promociones" class="nav-item" [class.active]="activeSection === 'promociones'"
@@ -71,35 +71,14 @@
       <div class="text-block">
         <h1 class="brand-title">Helados Jera</h1>
         <p class="slogan-bold">SABOR QUE ENAMORA | DESDE 2026</p>
-        <p class="slogan-thin">DISFRUTA NUESTRAS PROMOCIONES DEL DÍA</p>
+        <p class="slogan-thin">DISFRUTA NUESTRAS PROMOCIONES Y CATÁLOGO DE SABORES</p>
 
         <div class="action-buttons">
-          <button class="btn-primary" (click)="scrollTo('menu', $event)">VER MENÚ</button>
+          <button class="btn-primary" routerLink="/productos">VER PRODUCTOS 🍦</button>
           <button class="btn-secondary" (click)="scrollTo('contacto', $event)">ORDENAR AHORA</button>
         </div>
       </div>
 
-    </div>
-  </section>
-
-  <!-- ===== SECCIÓN MENÚ ===== -->
-  <section class="section-content" id="menu">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-badge">🍦 Nuestros Sabores</span>
-        <h2 class="section-title">El Menú</h2>
-        <p class="section-subtitle">Elaborados con ingredientes frescos y naturales, cada bocado es una experiencia
-          única.</p>
-      </div>
-      <div class="menu-grid">
-        <div class="menu-card" *ngFor="let p of products" [class.featured]="p.isFeatured">
-          <div *ngIf="p.isFeatured" class="menu-badge-card">⭐ Popular</div>
-          <div class="menu-emoji">{{ p.emoji }}</div>
-          <h3>{{ p.name }}</h3>
-          <p>{{ p.description }}</p>
-          <span class="menu-price">${{ p.price }}</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -111,27 +90,26 @@
         <h2 class="section-title">Promociones del Día</h2>
         <p class="section-subtitle">Aprovechá nuestras ofertas mayoristas y conseguí el mejor precio del mercado.</p>
       </div>
-      <div class="promo-grid">
-        <div class="promo-card">
-          <div class="promo-icon">📦</div>
-          <h3>Pack Mayorista x12</h3>
-          <p>12 unidades del sabor que elijas con <strong>15% de descuento</strong> sobre el precio de lista.</p>
-          <button class="btn-promo">Consultar</button>
-        </div>
-        <div class="promo-card highlight">
-          <div class="promo-badge">🔥 Más Vendido</div>
-          <div class="promo-icon">🧊</div>
-          <h3>Combo Verano x24</h3>
-          <p>24 unidades mixtas con <strong>25% OFF</strong> y envío gratis en CABA y GBA.</p>
-          <button class="btn-promo">¡Lo quiero!</button>
-        </div>
-        <div class="promo-card">
-          <div class="promo-icon">🤝</div>
-          <h3>Distribuidor Oficial</h3>
-          <p>Registrate como distribuidor y accedé a <strong>precios exclusivos</strong> todo el año.</p>
-          <button class="btn-promo">Registrarme</button>
+      
+      <div class="promo-grid" *ngIf="ofertasVigentes.length > 0; else noPromos">
+        <div class="promo-card" *ngFor="let o of ofertasVigentes; let i = index" [class.highlight]="i === 1 || o.descuento >= 20">
+          <div class="promo-badge">🔥 {{ o.descuento }}% OFF</div>
+          <div class="promo-icon">{{ o.id_producto ? '🍦' : '📦' }}</div>
+          <h3>{{ o.producto_nombre ? o.producto_nombre : 'Oferta Especial' }}</h3>
+          <p>{{ o.descripcion }}</p>
+          <div class="promo-dates" *ngIf="o.fecha_final">
+            <small>⏳ Oferta válida hasta {{ o.fecha_final | date:'dd/MM/yyyy' }}</small>
+          </div>
+          <button class="btn-promo" (click)="scrollTo('contacto', $event)">¡Lo quiero!</button>
         </div>
       </div>
+
+      <ng-template #noPromos>
+        <div class="empty-promos">
+          <p>No hay promociones activas en este momento. ¡Volvé a consultar pronto!</p>
+        </div>
+      </ng-template>
+
     </div>
   </section>
 

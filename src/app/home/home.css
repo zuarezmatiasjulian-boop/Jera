@@ -819,3 +819,174 @@
   font-family: 'Montserrat', sans-serif;
   font-size: 13px;
 }
+
+/* =============================================
+   DYNAMIC OFFER STYLING IN HOME
+   ============================================= */
+.menu-card.has-offer {
+  border: 2px solid #e74c3c;
+  box-shadow: 0 8px 25px rgba(231, 76, 60, 0.15);
+}
+
+.menu-badge-offer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: linear-gradient(135deg, #e74c3c, #e67e22);
+  color: white;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  box-shadow: 0 3px 10px rgba(231, 76, 60, 0.3);
+  animation: pulseBadge 2s infinite;
+}
+
+.menu-cat-badge {
+  display: inline-block;
+  background: rgba(198, 156, 109, 0.12);
+  color: #8c6339;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+
+@keyframes pulseBadge {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.price-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.menu-price-old {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: #a09990;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.menu-price-new {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #e74c3c;
+}
+
+.promo-dates {
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: #888;
+}
+
+.empty-promos {
+  text-align: center;
+  padding: 40px;
+  color: #888;
+  font-size: 14px;
+}
+
+/* =============================================
+   SUBCATEGORIES FILTER & GROUPING STYLING
+   ============================================= */
+.subcategory-filter-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.subcategory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border: 1px solid rgba(198, 156, 109, 0.2);
+}
+
+.tab-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.tab-pill:hover {
+  background: #fdf8f3;
+  color: #3d2b1f;
+}
+
+.tab-pill.active {
+  background: linear-gradient(135deg, #c69c6d, #d4a96a);
+  color: white;
+  box-shadow: 0 4px 15px rgba(198, 156, 109, 0.35);
+}
+
+.tab-icon {
+  font-size: 16px;
+}
+
+.groups-container {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.subcategory-group-block {
+  animation: fadeIn 0.4s ease;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(198, 156, 109, 0.15);
+}
+
+.group-icon {
+  font-size: 28px;
+}
+
+.group-title {
+  font-family: 'Pacifico', cursive;
+  font-size: 24px;
+  color: #3d2b1f;
+}
+
+.group-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(198, 156, 109, 0.15);
+  color: #c69c6d;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+

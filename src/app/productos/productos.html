@@ -1,0 +1,128 @@
+<div class="main-container">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="header-nav scrolled" id="top">
+    <div class="logo-container" routerLink="/">
+      <img src="/logo.png" alt="Logo Helados Jera" class="main-logo" style="cursor: pointer;">
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/" class="nav-item">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">INICIO</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/productos" class="nav-item active">
+        <span class="nav-icon">🍦</span>
+        <span class="nav-label">PRODUCTOS</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/" fragment="promociones" class="nav-item">
+        <span class="nav-icon">🎉</span>
+        <span class="nav-label">PROMOCIONES</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/" fragment="nosotros" class="nav-item">
+        <span class="nav-icon">💛</span>
+        <span class="nav-label">NOSOTROS</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/" fragment="contacto" class="nav-item">
+        <span class="nav-icon">📞</span>
+        <span class="nav-label">CONTÁCTANOS</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/admin" class="nav-item" *ngIf="isAdmin">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">PANEL ADMIN</span>
+        <span class="nav-underline"></span>
+      </a>
+    </nav>
+
+    <div class="auth-buttons">
+      <ng-container *ngIf="isLoggedIn; else loginBtn">
+        <span class="user-greeting">👋 Hola, {{ userName }}</span>
+        <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin">
+          PANEL ADMIN
+        </button>
+        <button (click)="cerrarSesion()" class="btn-auth btn-logout">
+          CERRAR SESIÓN
+        </button>
+      </ng-container>
+      <ng-template #loginBtn>
+        <button routerLink="/login" class="btn-auth">
+          INICIAR SESIÓN
+        </button>
+      </ng-template>
+    </div>
+  </header>
+
+  <!-- ===== CABECERA DE PRODUCTOS ===== -->
+  <section class="products-hero-banner">
+    <div class="banner-content">
+      <span class="section-badge">✨ Menú Completo de Helados</span>
+      <h1 class="page-title">Catálogo de Productos</h1>
+      <p class="page-subtitle">Descubrí nuestra variedad artesanal agrupada por familias de sabores. Ingredientes 100% naturales en cada cucharada.</p>
+    </div>
+  </section>
+
+  <!-- ===== CONTENIDO PRINCIPAL DE PRODUCTOS ===== -->
+  <section class="section-content">
+    <div class="section-inner">
+      
+      <!-- Filtros por Subcategoría -->
+      <div class="subcategory-filter-wrapper">
+        <div class="subcategory-tabs">
+          <button *ngFor="let sub of subcategoriesList" 
+                  class="tab-pill" 
+                  [class.active]="activeSubcategory === sub" 
+                  (click)="setSubcategory(sub)">
+            <span class="tab-icon">{{ getSubcategoryIcon(sub) }}</span>
+            <span class="tab-label">{{ sub }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bloques agrupados por Subcategoría -->
+      <div class="groups-container">
+        <div class="subcategory-group-block" *ngFor="let group of getFilteredSubcategoryGroups()">
+          <div class="group-header">
+            <span class="group-icon">{{ group.icon }}</span>
+            <h2 class="group-title">Variedades de {{ group.name }}</h2>
+            <span class="group-count">{{ group.products.length }} sabores</span>
+          </div>
+
+          <div class="menu-grid">
+            <div class="menu-card" *ngFor="let p of group.products" [class.featured]="p.isFeatured" [class.has-offer]="getOfertaProducto(p.id)">
+              <div *ngIf="getOfertaProducto(p.id)" class="menu-badge-offer">
+                🔥 {{ getOfertaProducto(p.id)?.descuento }}% OFF
+              </div>
+              <div *ngIf="p.isFeatured && !getOfertaProducto(p.id)" class="menu-badge-card">⭐ Popular</div>
+              <div class="menu-emoji">{{ p.emoji }}</div>
+              <h3>{{ p.name }}</h3>
+              <span class="menu-cat-badge" *ngIf="p.subcategory || p.category">🏷️ {{ p.subcategory || p.category }}</span>
+              <p>{{ p.description }}</p>
+              
+              <div class="price-container">
+                <ng-container *ngIf="getOfertaProducto(p.id) as oferta; else normalPrice">
+                  <span class="menu-price-old">${{ p.price }}</span>
+                  <span class="menu-price-new">${{ getPrecioDescuento(p.price, oferta) }}</span>
+                </ng-container>
+                <ng-template #normalPrice>
+                  <span class="menu-price">${{ p.price }}</span>
+                </ng-template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2026 Helados Jera — Todos los derechos reservados 🍦</p>
+  </footer>
+
+</div>

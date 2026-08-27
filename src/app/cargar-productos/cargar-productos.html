@@ -17,7 +17,7 @@
     <div class="section-header">
       <span class="section-badge">✨ Panel de Creación</span>
       <h1 class="section-title">Cargar Nuevo Producto</h1>
-      <p class="section-subtitle">Completa el formulario para agregar un nuevo sabor o producto directamente al menú de la heladería.</p>
+      <p class="section-subtitle">Completa el formulario especificando la categoría, subcategoría (organización del menú), nombre, precio y detalles.</p>
     </div>
 
     <div class="creator-grid">
@@ -41,6 +41,55 @@
           <div class="form-group">
             <label for="nombre">Nombre del Sabor / Helado</label>
             <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Ej: Super Sambayón" class="form-input" required>
+          </div>
+
+          <!-- Fila de Categoría y Subcategoría -->
+          <div class="form-row">
+            <!-- Categoría del Producto -->
+            <div class="form-group half">
+              <label for="categoria">Categoría (`id_categoria`)</label>
+              <select id="categoria" name="categoria" [(ngModel)]="categoriaSeleccionada" (change)="onCategoriaSelectChange()" class="form-input form-select" required>
+                <option *ngFor="let cat of categoriasDisponibles" [value]="cat">
+                  🍦 {{ cat }}
+                </option>
+                <option value="NUEVA_CATEGORIA">➕ Crear nueva categoría...</option>
+              </select>
+
+              <!-- Campo para nueva categoría personalizada -->
+              <div *ngIf="mostrarCustomCategoria" class="custom-category-wrapper">
+                <input type="text" 
+                       name="nuevaCategoriaText" 
+                       [(ngModel)]="nuevaCategoriaText" 
+                       placeholder="Nombre de la nueva categoría" 
+                       class="form-input custom-category-input">
+                <button type="button" class="btn-add-cat" (click)="agregarNuevaCategoria()">
+                  ✔ Ok
+                </button>
+              </div>
+            </div>
+
+            <!-- Subcategoría del Producto -->
+            <div class="form-group half">
+              <label for="subcategoria">Subcategoría (Grupo en Menú)</label>
+              <select id="subcategoria" name="subcategoria" [(ngModel)]="subcategoriaSeleccionada" (change)="onSubcategoriaSelectChange()" class="form-input form-select" required>
+                <option *ngFor="let sub of subcategoriasDisponibles" [value]="sub">
+                  🏷️ {{ sub }}
+                </option>
+                <option value="NUEVA_SUBCATEGORIA">➕ Crear nueva subcategoría...</option>
+              </select>
+
+              <!-- Campo para nueva subcategoría personalizada -->
+              <div *ngIf="mostrarCustomSubcategoria" class="custom-category-wrapper">
+                <input type="text" 
+                       name="nuevaSubcategoriaText" 
+                       [(ngModel)]="nuevaSubcategoriaText" 
+                       placeholder="Nombre de la nueva subcategoría" 
+                       class="form-input custom-category-input">
+                <button type="button" class="btn-add-cat" (click)="agregarNuevaSubcategoria()">
+                  ✔ Ok
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Descripción -->
@@ -114,7 +163,10 @@
         
         <!-- Tarjeta dinámica idéntica al menú -->
         <div class="menu-card" [class.featured]="esDestacado">
-          <div *ngIf="esDestacado" class="menu-badge-card">⭐ Popular</div>
+          <div class="preview-card-tags">
+            <span *ngIf="esDestacado" class="menu-badge-card">⭐ Popular</span>
+            <span class="category-tag-preview">🏷️ {{ subcategoriaSeleccionada && subcategoriaSeleccionada !== 'NUEVA_SUBCATEGORIA' ? subcategoriaSeleccionada : (categoriaSeleccionada || 'Categoría') }}</span>
+          </div>
           <div class="menu-emoji">{{ emojiSeleccionado || '🍦' }}</div>
           <h3>{{ nombre || 'Nombre del Helado' }}</h3>
           <p>{{ descripcion || 'Aquí se mostrará la increíble descripción del helado que prepares. Recuerda tentar al cliente.' }}</p>
@@ -122,7 +174,7 @@
         </div>
 
         <div class="preview-hint">
-          💡 Así es como se verá tu tarjeta en la sección de menú de la página de inicio. ¡Pruébalo marcándolo como destacado!
+          💡 En el menú principal, los helados se organizarán automáticamente en su bloque de subcategoría (Ej: {{ subcategoriaSeleccionada }}).
         </div>
       </div>
     </div>
@@ -138,7 +190,7 @@
         <div *ngIf="productosUsuario.length === 0" class="empty-placeholder">
           <div class="placeholder-icon">🍨</div>
           <h3>No has cargado productos propios todavía</h3>
-          <p>Usa el formulario de arriba para cargar productos. Se guardarán de forma segura en tu almacenamiento local (`localStorage`) y se mostrarán automáticamente en el menú principal.</p>
+          <p>Usa el formulario de arriba para cargar productos indicando su subcategoría. Se guardarán en `localStorage` y se organizarán automáticamente en el menú principal.</p>
         </div>
 
         <div *ngIf="productosUsuario.length > 0" class="table-wrapper">
@@ -147,6 +199,8 @@
               <tr>
                 <th>Emoji</th>
                 <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Subcategoría</th>
                 <th>Descripción</th>
                 <th>Precio</th>
                 <th>Estado</th>
@@ -157,6 +211,8 @@
               <tr *ngFor="let p of productosUsuario">
                 <td class="emoji-cell">{{ p.emoji }}</td>
                 <td class="name-cell"><strong>{{ p.name }}</strong></td>
+                <td><span class="category-pill">{{ p.category || 'Cremas Heladas' }}</span></td>
+                <td><span class="subcategory-pill">🏷️ {{ p.subcategory || 'General' }}</span></td>
                 <td class="desc-cell">{{ p.description }}</td>
                 <td class="price-cell">${{ p.price }}</td>
                 <td>

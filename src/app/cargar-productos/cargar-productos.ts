@@ -9,6 +9,9 @@ export interface Product {
   description: string;
   price: number;
   emoji: string;
+  category?: string;
+  subcategory?: string;
+  id_categoria?: number;
   isFeatured?: boolean;
 }
 
@@ -24,8 +27,32 @@ export class CargarProductosComponent implements OnInit {
   nombre: string = '';
   descripcion: string = '';
   precio: number | null = null;
+  categoriaSeleccionada: string = 'Cremas Heladas';
+  subcategoriaSeleccionada: string = 'Chocolates';
   emojiSeleccionado: string = '🍦';
   esDestacado: boolean = false;
+
+  // Categorías predefinidas (Esquema DER `categorias`)
+  categoriasDisponibles: string[] = [
+    'Cremas Heladas',
+    'Sorbetes & Frutales',
+    'Paletas & Bombones',
+    'Postres Helados',
+    'Especialidades'
+  ];
+  mostrarCustomCategoria: boolean = false;
+  nuevaCategoriaText: string = '';
+
+  // Subcategorías predefinidas (Grupos para organización del menú)
+  subcategoriasDisponibles: string[] = [
+    'Chocolates',
+    'Dulces de Leche',
+    'Frutales',
+    'Cremas',
+    'Especiales'
+  ];
+  mostrarCustomSubcategoria: boolean = false;
+  nuevaSubcategoriaText: string = '';
 
   // Lista de emojis sugeridos
   emojisSugeridos: string[] = ['🍦', '🍧', '🍨', '🍓', '🍫', '🥭', '🍋', '🫐', '🥜', '🍌', '🍒', '🍍', '🥥', '🍵', '🍪', '🍬'];
@@ -64,8 +91,46 @@ export class CargarProductosComponent implements OnInit {
 
   onEmojiPersonalizadoChange(): void {
     if (this.emojiPersonalizado.trim()) {
-      this.emojiSeleccionado = this.emojiPersonalizado.trim().substring(0, 4); // Limitar a emojis
+      this.emojiSeleccionado = this.emojiPersonalizado.trim().substring(0, 4);
     }
+  }
+
+  onCategoriaSelectChange(): void {
+    if (this.categoriaSeleccionada === 'NUEVA_CATEGORIA') {
+      this.mostrarCustomCategoria = true;
+    } else {
+      this.mostrarCustomCategoria = false;
+    }
+  }
+
+  agregarNuevaCategoria(): void {
+    const catText = this.nuevaCategoriaText.trim();
+    if (!catText) return;
+    if (!this.categoriasDisponibles.includes(catText)) {
+      this.categoriasDisponibles.push(catText);
+    }
+    this.categoriaSeleccionada = catText;
+    this.mostrarCustomCategoria = false;
+    this.nuevaCategoriaText = '';
+  }
+
+  onSubcategoriaSelectChange(): void {
+    if (this.subcategoriaSeleccionada === 'NUEVA_SUBCATEGORIA') {
+      this.mostrarCustomSubcategoria = true;
+    } else {
+      this.mostrarCustomSubcategoria = false;
+    }
+  }
+
+  agregarNuevaSubcategoria(): void {
+    const subText = this.nuevaSubcategoriaText.trim();
+    if (!subText) return;
+    if (!this.subcategoriasDisponibles.includes(subText)) {
+      this.subcategoriasDisponibles.push(subText);
+    }
+    this.subcategoriaSeleccionada = subText;
+    this.mostrarCustomSubcategoria = false;
+    this.nuevaSubcategoriaText = '';
   }
 
   guardarProducto(event: Event): void {
@@ -85,12 +150,28 @@ export class CargarProductosComponent implements OnInit {
       this.errorMsg = 'El precio debe ser un número mayor a 0.';
       return;
     }
+    if (this.mostrarCustomCategoria && this.nuevaCategoriaText.trim()) {
+      this.agregarNuevaCategoria();
+    }
+    if (this.mostrarCustomSubcategoria && this.nuevaSubcategoriaText.trim()) {
+      this.agregarNuevaSubcategoria();
+    }
+    if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'NUEVA_CATEGORIA') {
+      this.errorMsg = 'Debes seleccionar o ingresar una categoría válida.';
+      return;
+    }
+    if (!this.subcategoriaSeleccionada || this.subcategoriaSeleccionada === 'NUEVA_SUBCATEGORIA') {
+      this.errorMsg = 'Debes seleccionar o ingresar una subcategoría válida.';
+      return;
+    }
 
     const nuevoProducto: Product = {
       id: 'custom-' + Date.now(),
       name: this.nombre.trim(),
       description: this.descripcion.trim(),
       price: this.precio,
+      category: this.categoriaSeleccionada,
+      subcategory: this.subcategoriaSeleccionada,
       emoji: this.emojiSeleccionado,
       isFeatured: this.esDestacado
     };
@@ -101,16 +182,22 @@ export class CargarProductosComponent implements OnInit {
       localStorage.setItem('custom_products', JSON.stringify(this.productosUsuario));
     }
 
-    this.successMsg = '¡Producto creado exitosamente!';
+    this.successMsg = '¡Producto, categoría y subcategoría cargados exitosamente!';
     
     // Limpiar formulario
     this.nombre = '';
     this.descripcion = '';
     this.precio = null;
+    this.categoriaSeleccionada = 'Cremas Heladas';
+    this.subcategoriaSeleccionada = 'Chocolates';
     this.emojiSeleccionado = '🍦';
     this.esDestacado = false;
     this.emojiPersonalizado = '';
     this.mostrarCustomEmojiInput = false;
+    this.mostrarCustomCategoria = false;
+    this.nuevaCategoriaText = '';
+    this.mostrarCustomSubcategoria = false;
+    this.nuevaSubcategoriaText = '';
 
     // Desaparecer mensaje de éxito
     setTimeout(() => {

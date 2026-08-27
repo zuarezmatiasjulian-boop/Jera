@@ -16,13 +16,11 @@
       <button class="nav-btn" [class.active]="activeTab === 'productos'" (click)="setTab('productos')">
         <span class="btn-icon">🍦</span>
         <span>Gestión de Productos</span>
-        <span class="tab-tag">Próximamente</span>
       </button>
 
       <button class="nav-btn" [class.active]="activeTab === 'promociones'" (click)="setTab('promociones')">
         <span class="btn-icon">🎉</span>
         <span>Promociones y Ofertas</span>
-        <span class="tab-tag">Próximamente</span>
       </button>
 
       <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')">
@@ -52,7 +50,7 @@
     <header class="admin-topbar">
       <div class="topbar-title">
         <h2>Panel de Control Administrativo</h2>
-        <p>Módulo de gestión y control de permisos — Helados Jera</p>
+        <p>Módulo de gestión y control — Helados Jera</p>
       </div>
 
       <div class="admin-profile-card">
@@ -64,6 +62,11 @@
       </div>
     </header>
 
+    <!-- Feedback alerts -->
+    <div class="alert alert-success" *ngIf="successMsg">
+      ✨ {{ successMsg }}
+    </div>
+
     <!-- ===== TAB: RESUMEN GENERAL ===== -->
     <section class="tab-content" *ngIf="activeTab === 'resumen'">
       <div class="welcome-banner">
@@ -73,16 +76,16 @@
 
       <div class="modules-grid">
         <div class="module-card">
-          <div class="card-icon">📦</div>
-          <h4>Módulo de Productos</h4>
-          <p>Estructura preparada para crear, editar, listar y eliminar sabores de helado.</p>
-          <span class="status-pill ready">Protegido por AdminGuard</span>
+          <div class="card-icon">🏷️</div>
+          <h4>Módulo de Promociones y Ofertas</h4>
+          <p>Gestión completa de descuentos, promociones del día y fechas de vigencia.</p>
+          <span class="status-pill active">CRUD Activo</span>
         </div>
 
         <div class="module-card">
-          <div class="card-icon">🏷️</div>
-          <h4>Módulo de Promociones</h4>
-          <p>Estructura preparada para administrar ofertas especiales y descuentos mayoristas.</p>
+          <div class="card-icon">📦</div>
+          <h4>Módulo de Productos</h4>
+          <p>Carga y administración de sabores del catálogo público.</p>
           <span class="status-pill ready">Protegido por AdminGuard</span>
         </div>
 
@@ -102,26 +105,87 @@
       </div>
     </section>
 
-    <!-- ===== TAB: PRODUCTOS (PREPARADO) ===== -->
+    <!-- ===== TAB: PRODUCTOS ===== -->
     <section class="tab-content" *ngIf="activeTab === 'productos'">
       <div class="placeholder-card">
         <div class="placeholder-icon">🍦</div>
-        <h3>Gestión de Productos (Próximamente)</h3>
-        <p>Esta sección está protegida por <code>AdminGuard</code> y reservada para la futura implementación del CRUD de Productos.</p>
-        <button routerLink="/cargar-productos" class="btn-action-primary">➕ Probar formulario de carga</button>
+        <h3>Gestión de Productos</h3>
+        <p>Gestión del catálogo de productos y carga de nuevos sabores.</p>
+        <button routerLink="/cargar-productos" class="btn-action-primary">➕ Administrar Catálogo de Productos</button>
       </div>
     </section>
 
-    <!-- ===== TAB: PROMOCIONES (PREPARADO) ===== -->
+    <!-- ===== TAB: PROMOCIONES Y OFERTAS (CRUD COMPLETO) ===== -->
     <section class="tab-content" *ngIf="activeTab === 'promociones'">
-      <div class="placeholder-card">
-        <div class="placeholder-icon">🎉</div>
-        <h3>Gestión de Promociones (Próximamente)</h3>
-        <p>Esta sección está reservada para crear, editar y eliminar ofertas del menú.</p>
+      <div class="section-header-admin">
+        <div>
+          <h3>🎉 Gestión de Promociones y Ofertas (Tabla DER `ofertas`)</h3>
+          <p>Creá, modificá y eliminá descuentos de promociones o productos para reflejarlos en la pantalla principal.</p>
+        </div>
+        <button class="btn-action-primary" (click)="abrirModalNueva()">
+          ➕ Crear Nueva Oferta
+        </button>
       </div>
+
+      <!-- Tabla de Ofertas -->
+      <div class="table-container">
+        <table class="data-table" *ngIf="ofertas.length > 0; else noOfertas">
+          <thead>
+            <tr>
+              <th>ID (`id_oferta`)</th>
+              <th>Descripción (`descripcion`)</th>
+              <th>Descuento (`descuento`)</th>
+              <th>Producto Asociado (`id_producto`)</th>
+              <th>Vigencia (`fecha_inicio` → `fecha_final`)</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of ofertas">
+              <td><strong>#{{ o.id_oferta }}</strong></td>
+              <td class="desc-col">{{ o.descripcion }}</td>
+              <td><span class="badge-discount">{{ o.descuento }}% OFF</span></td>
+              <td>
+                <span class="product-tag" [class.general]="!o.id_producto">
+                  {{ getProductoNombre(o.id_producto) }}
+                </span>
+              </td>
+              <td class="date-col">
+                <div class="date-range">
+                  <span>📅 Inicia: {{ o.fecha_inicio | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span>⏳ Vence: {{ o.fecha_final | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge" [class.vigente]="isVigente(o)" [class.expirada]="!isVigente(o)">
+                  {{ isVigente(o) ? '🟢 Vigente' : '🔴 Expirada' }}
+                </span>
+              </td>
+              <td class="actions-col">
+                <button class="btn-icon-action btn-edit" (click)="editarOferta(o)" title="Modificar oferta">
+                  ✏️ Modificar
+                </button>
+                <button class="btn-icon-action btn-delete" (click)="eliminarOferta(o.id_oferta)" title="Eliminar oferta">
+                  🗑️ Eliminar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ng-template #noOfertas>
+          <div class="empty-state">
+            <span class="empty-icon">🏷️</span>
+            <h4>No hay ofertas ni promociones registradas</h4>
+            <p>Haz clic en "Crear Nueva Oferta" para agregar la primera promoción del catálogo.</p>
+          </div>
+        </ng-template>
+      </div>
+
     </section>
 
-    <!-- ===== TAB: PEDIDOS (PREPARADO) ===== -->
+    <!-- ===== TAB: PEDIDOS ===== -->
     <section class="tab-content" *ngIf="activeTab === 'pedidos'">
       <div class="placeholder-card">
         <div class="placeholder-icon">🛒</div>
@@ -157,10 +221,10 @@
               <td><code>AdminGuard</code></td>
             </tr>
             <tr>
-              <td>Endpoints Administrativos PHP</td>
+              <td>Gestión de Ofertas (CRUD)</td>
               <td>❌ HTTP 403 Forbidden</td>
               <td>✅ HTTP 200 OK</td>
-              <td><code>verificar_rol.php</code></td>
+              <td><code>verificar_rol.php</code> & <code>backend/ofertas.php</code></td>
             </tr>
           </tbody>
         </table>
@@ -168,5 +232,65 @@
     </section>
 
   </main>
+
+  <!-- ===== MODAL DE CREACIÓN / EDICIÓN DE OFERTAS ===== -->
+  <div class="modal-backdrop" *ngIf="mostrarModalOferta">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>{{ modoEdicion ? '✏️ Modificar Oferta' : '➕ Crear Nueva Oferta / Descuento' }}</h3>
+        <button class="btn-close-modal" (click)="cerrarModal()">✕</button>
+      </div>
+
+      <form (submit)="guardarOferta($event)" class="modal-form">
+        <div class="alert alert-error" *ngIf="errorMsg">
+          ⚠️ {{ errorMsg }}
+        </div>
+
+        <div class="form-group">
+          <label><strong>Descripción / Título de la Oferta (`descripcion`):</strong></label>
+          <textarea [(ngModel)]="descripcion" name="descripcion" class="form-control" rows="3" placeholder="Ej: Pack Mayorista x12 con 15% de descuento sobre el precio de lista." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label><strong>Porcentaje de Descuento (`descuento` %):</strong></label>
+            <div class="input-with-suffix">
+              <input type="number" [(ngModel)]="descuento" name="descuento" class="form-control" placeholder="15" min="1" max="100" step="0.5" required>
+              <span class="suffix">% OFF</span>
+            </div>
+          </div>
+
+          <div class="form-group half">
+            <label><strong>Producto Asociado (`id_producto`):</strong></label>
+            <select [(ngModel)]="id_producto_sel" name="id_producto_sel" class="form-control">
+              <option value="">-- Oferta General (Aplica a Promociones) --</option>
+              <option *ngFor="let p of productosDisponibles" [value]="p.id">
+                {{ p.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label><strong>Fecha de Inicio (`fecha_inicio`):</strong></label>
+            <input type="datetime-local" [(ngModel)]="fecha_inicio" name="fecha_inicio" class="form-control" required>
+          </div>
+
+          <div class="form-group half">
+            <label><strong>Fecha de Finalización (`fecha_final`):</strong></label>
+            <input type="datetime-local" [(ngModel)]="fecha_final" name="fecha_final" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-save">
+            {{ modoEdicion ? 'Guardar Cambios' : 'Crear Oferta' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
 </div>

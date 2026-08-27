@@ -667,6 +667,83 @@ input:checked + .slider:before {
 }
 
 /* =============================================
+   CATEGORY SELECTOR & BADGES
+   ============================================= */
+.form-select {
+  cursor: pointer;
+  appearance: auto;
+  font-weight: 600;
+}
+
+.custom-category-wrapper {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  animation: fadeIn 0.3s ease;
+}
+
+.custom-category-input {
+  flex: 1;
+}
+
+.btn-add-cat {
+  background: #3d2b1f;
+  color: #e8b88a;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.btn-add-cat:hover {
+  background: #c69c6d;
+  color: white;
+}
+
+.preview-card-tags {
+  display: flex;
+  gap: 8px;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+
+.category-tag-preview {
+  background: rgba(198, 156, 109, 0.18);
+  color: #8c6339;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.category-pill {
+  background: rgba(198, 156, 109, 0.12);
+  color: #3d2b1f;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.subcategory-pill {
+  background: rgba(142, 68, 173, 0.1);
+  color: #8e44ad;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+
+/* =============================================
    ANIMATIONS
    ============================================= */
 @keyframes fadeIn {
@@ -683,3 +760,4 @@ input:checked + .slider:before {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
+
