@@ -989,4 +989,131 @@
   padding: 4px 12px;
   border-radius: 12px;
 }
+
+/* =============================================
+   MEGA DROPDOWN & SUBMENU STYLING (NAVBAR HOVER)
+   ============================================= */
+.nav-item-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-arrow {
+  font-size: 10px;
+  margin-left: 2px;
+  transition: transform 0.25s ease;
+}
+
+.nav-item-dropdown:hover .nav-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: -20px;
+  display: none;
+  background: white;
+  min-width: 240px;
+  border-radius: 16px;
+  padding: 10px 0;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+  border: 1px solid rgba(198, 156, 109, 0.25);
+  z-index: 1050;
+  animation: dropdownFade 0.25s ease-out;
+}
+
+.nav-item-dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-item {
+  position: relative;
+}
+
+.dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: #3d2b1f;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.dropdown-link:hover {
+  background: #fdf8f3;
+  color: #c69c6d;
+}
+
+.item-icon {
+  font-size: 18px;
+}
+
+.submenu-arrow {
+  margin-left: auto;
+  font-size: 12px;
+  color: #aaa;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-item.has-submenu:hover .submenu-arrow {
+  color: #c69c6d;
+  transform: translateX(3px);
+}
+
+/* SUBMENU NIVEL 2 (FLYOUT LATERAL) */
+.submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: none;
+  background: white;
+  min-width: 210px;
+  border-radius: 16px;
+  padding: 10px 0;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+  border: 1px solid rgba(198, 156, 109, 0.25);
+  z-index: 1060;
+  animation: submenuFade 0.25s ease-out;
+}
+
+.dropdown-item.has-submenu:hover .submenu {
+  display: block;
+}
+
+@keyframes submenuFade {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.submenu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  color: #555;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.submenu-link:hover {
+  background: #fdf8f3;
+  color: #c69c6d;
+  padding-left: 22px;
+}
+
+.sub-icon {
+  font-size: 16px;
+}
+
 

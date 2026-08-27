@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
@@ -23,6 +23,40 @@ export interface SubcategoryGroup {
   icon: string;
   products: Product[];
 }
+
+export interface CategoryStructure {
+  name: string;
+  icon: string;
+  subcategories: string[];
+}
+
+export const CATALOG_STRUCTURE: CategoryStructure[] = [
+  {
+    name: 'Cremas Heladas',
+    icon: '🍦',
+    subcategories: ['Chocolates', 'Dulces de Leche', 'Cremas']
+  },
+  {
+    name: 'Sorbetes & Frutales',
+    icon: '🍧',
+    subcategories: ['Frutales']
+  },
+  {
+    name: 'Paletas & Bombones',
+    icon: '🍭',
+    subcategories: ['Paletas', 'Bombones']
+  },
+  {
+    name: 'Postres Helados',
+    icon: '🍰',
+    subcategories: ['Tortas Heladas', 'Copas Heladas']
+  },
+  {
+    name: 'Especialidades',
+    icon: '✨',
+    subcategories: ['Especiales']
+  }
+];
 
 const DEFAULT_PRODUCTS: Product[] = [
   { id: 'def-2', name: 'Chocolate Premium', description: 'Cacao de origen belga, intenso y cremoso. El favorito de siempre.', price: 420, emoji: '🍫', isFeatured: true, category: 'Cremas Heladas', subcategory: 'Chocolates' },
@@ -55,19 +89,34 @@ export class ProductosComponent implements OnInit {
 
   ofertasVigentes: Oferta[] = [];
 
+  // Estructura de categorías para el menú desplegable
+  catalogStructure = CATALOG_STRUCTURE;
+
   // Subcategorías & Filtro
   activeSubcategory: string = 'TODOS';
   subcategoriesList: string[] = ['TODOS'];
 
   constructor(
     public authService: AuthService,
-    public ofertaService: OfertaService
+    public ofertaService: OfertaService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.loadProducts();
     this.checkSession();
     this.subscribeOfertas();
+    this.listenQueryParams();
+  }
+
+  listenQueryParams(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['sub']) {
+        this.setSubcategory(params['sub']);
+      } else if (params['cat']) {
+        this.setSubcategory(params['cat']);
+      }
+    });
   }
 
   subscribeOfertas(): void {
@@ -141,7 +190,12 @@ export class ProductosComponent implements OnInit {
 
     this.products.forEach(p => {
       const subName = p.subcategory || p.category || 'Clásicos';
-      if (this.activeSubcategory !== 'TODOS' && subName !== this.activeSubcategory) {
+      const catName = p.category || '';
+      
+      // Filtrar si activeSubcategory coincide con subcategoría o categoría
+      if (this.activeSubcategory !== 'TODOS' && 
+          subName !== this.activeSubcategory && 
+          catName !== this.activeSubcategory) {
         return;
       }
       if (!groupsMap.has(subName)) {
