@@ -1,0 +1,224 @@
+<div class="carrito-page">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="header-nav" id="top">
+    <div class="logo-container" routerLink="/">
+      <img src="/logo.png" alt="Logo Helados Jera" class="main-logo" style="cursor:pointer;">
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/" class="nav-item">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">INICIO</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/productos" class="nav-item">
+        <span class="nav-icon">🍦</span>
+        <span class="nav-label">PRODUCTOS</span>
+        <span class="nav-underline"></span>
+      </a>
+      <a routerLink="/carrito" class="nav-item active">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">MI CARRITO</span>
+        <span class="nav-underline"></span>
+        <span class="nav-cart-badge" *ngIf="totalItems > 0">{{ totalItems }}</span>
+      </a>
+    </nav>
+
+    <div class="auth-buttons">
+      <ng-container *ngIf="isLoggedIn; else loginBtn">
+        <span class="user-greeting">👋 Hola, {{ userName }}</span>
+        <button (click)="cerrarSesion()" class="btn-auth btn-logout">CERRAR SESIÓN</button>
+      </ng-container>
+      <ng-template #loginBtn>
+        <button routerLink="/login" class="btn-auth">INICIAR SESIÓN</button>
+      </ng-template>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="carrito-hero">
+    <div class="hero-content">
+      <span class="hero-badge">🛒 Tu selección</span>
+      <h1 class="hero-title">Mi Carrito</h1>
+      <p class="hero-subtitle">Revisá tus productos antes de continuar con la compra.</p>
+    </div>
+  </section>
+
+  <!-- ===== MENSAJES ===== -->
+  <div class="toast-container">
+    <div class="toast toast-error" *ngIf="mensajeError">
+      <span class="toast-icon">⚠️</span>
+      <span>{{ mensajeError }}</span>
+    </div>
+    <div class="toast toast-success" *ngIf="mensajeExito">
+      <span class="toast-icon">✅</span>
+      <span>{{ mensajeExito }}</span>
+    </div>
+  </div>
+
+  <!-- ===== MODAL CONFIRMAR VACIAR ===== -->
+  <div class="modal-overlay" *ngIf="mostrarConfirmVaciar" (click)="cancelarVaciar()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon">🗑️</div>
+      <h3 class="modal-title">¿Vaciar el carrito?</h3>
+      <p class="modal-desc">Se eliminarán todos los productos seleccionados. Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" (click)="cancelarVaciar()">Cancelar</button>
+        <button class="btn-modal-confirm" (click)="confirmarVaciar()">Sí, vaciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="carrito-main">
+
+    <!-- CARGANDO -->
+    <div class="loading-state" *ngIf="cargando">
+      <div class="spinner"></div>
+      <p>Cargando tu carrito...</p>
+    </div>
+
+    <!-- CARRITO VACÍO -->
+    <div class="empty-state" *ngIf="!cargando && items.length === 0">
+      <div class="empty-icon">🍦</div>
+      <h2 class="empty-title">Tu carrito está vacío</h2>
+      <p class="empty-desc">¡Aún no agregaste ningún producto! Explorá nuestro catálogo y elegí tus helados favoritos.</p>
+      <button class="btn-go-products" (click)="continuarComprando()">
+        <span>🍦</span> Ver productos
+      </button>
+    </div>
+
+    <!-- CARRITO CON ITEMS -->
+    <div class="carrito-layout" *ngIf="!cargando && items.length > 0">
+
+      <!-- Lista de productos -->
+      <div class="items-section">
+        <div class="items-header">
+          <h2 class="items-title">
+            Productos seleccionados
+            <span class="items-count">{{ cantidadLineas }} {{ cantidadLineas === 1 ? 'producto' : 'productos' }}</span>
+          </h2>
+          <button class="btn-vaciar" (click)="pedirConfirmVaciar()" title="Vaciar carrito">
+            🗑️ Vaciar carrito
+          </button>
+        </div>
+
+        <!-- Item card -->
+        <div class="item-card"
+             *ngFor="let item of items"
+             [class.eliminating]="itemEliminando === item.id_carrito">
+
+          <!-- Emoji del producto -->
+          <div class="item-emoji">{{ item.emoji || '🍨' }}</div>
+
+          <!-- Info del producto -->
+          <div class="item-info">
+            <h3 class="item-name">{{ item.nombre }}</h3>
+            <p class="item-desc" *ngIf="item.descripcion">{{ item.descripcion }}</p>
+            <div class="item-price-unit">
+              Precio unitario: <strong>${{ formatPrice(item.precio_unitario) }}</strong>
+            </div>
+            <div class="item-stock-info" [class.stock-low]="item.stock <= 5">
+              Stock disponible: {{ item.stock }} unidades
+            </div>
+          </div>
+
+          <!-- Controles de cantidad -->
+          <div class="item-quantity-section">
+            <span class="qty-label">Cantidad</span>
+            <div class="qty-controls">
+              <button class="qty-btn qty-minus"
+                      (click)="disminuirCantidad(item)"
+                      [disabled]="item.cantidad <= 1 || itemActualizando === item.id_carrito"
+                      title="Disminuir cantidad">
+                −
+              </button>
+              <span class="qty-value" [class.updating]="itemActualizando === item.id_carrito">
+                {{ item.cantidad }}
+              </span>
+              <button class="qty-btn qty-plus"
+                      (click)="aumentarCantidad(item)"
+                      [disabled]="item.cantidad >= item.stock || itemActualizando === item.id_carrito"
+                      title="Aumentar cantidad">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Subtotal -->
+          <div class="item-subtotal">
+            <span class="subtotal-label">Subtotal</span>
+            <span class="subtotal-value">${{ formatPrice(item.precio_unitario * item.cantidad) }}</span>
+          </div>
+
+          <!-- Eliminar -->
+          <button class="btn-eliminar"
+                  (click)="eliminarItem(item)"
+                  [disabled]="itemEliminando === item.id_carrito"
+                  [class.loading]="itemEliminando === item.id_carrito"
+                  title="Eliminar producto del carrito">
+            <span *ngIf="itemEliminando !== item.id_carrito">🗑️</span>
+            <span *ngIf="itemEliminando === item.id_carrito" class="mini-spinner"></span>
+          </button>
+
+        </div>
+        <!-- /item-card -->
+
+        <!-- Continuar comprando -->
+        <button class="btn-continue" (click)="continuarComprando()">
+          ← Seguir comprando
+        </button>
+      </div>
+
+      <!-- Panel Resumen -->
+      <aside class="resumen-panel">
+        <div class="resumen-header">
+          <h3 class="resumen-title">📋 Resumen del pedido</h3>
+        </div>
+
+        <div class="resumen-body">
+
+          <div class="resumen-row" *ngFor="let item of items">
+            <span class="resumen-item-name">
+              {{ item.emoji }} {{ item.nombre }}
+              <em class="resumen-qty">x{{ item.cantidad }}</em>
+            </span>
+            <span class="resumen-item-sub">${{ formatPrice(item.precio_unitario * item.cantidad) }}</span>
+          </div>
+
+          <div class="resumen-divider"></div>
+
+          <div class="resumen-row resumen-total-items">
+            <span>Total de unidades</span>
+            <span>{{ totalItems }}</span>
+          </div>
+
+          <div class="resumen-row resumen-total">
+            <span>TOTAL</span>
+            <span class="total-amount">${{ formatPrice(totalGeneral) }}</span>
+          </div>
+        </div>
+
+        <div class="resumen-footer">
+          <p class="resumen-note">
+            💡 Revisá tu selección. El pedido definitivo aún no fue generado.
+          </p>
+          <button class="btn-checkout" disabled title="Próximamente: Confirmar pedido">
+            🔒 Confirmar pedido
+            <span class="coming-soon">Próximamente</span>
+          </button>
+        </div>
+      </aside>
+
+    </div>
+    <!-- /carrito-layout -->
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2026 Helados Jera — Todos los derechos reservados 🍦</p>
+  </footer>
+
+</div>

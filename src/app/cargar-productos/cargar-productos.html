@@ -4,34 +4,35 @@
     <div class="logo-container" routerLink="/">
       <img src="/logo.png" alt="Logo Helados Jera" class="main-logo" style="cursor: pointer;">
     </div>
-    
+
     <div class="nav-actions">
-      <a routerLink="/" class="btn-back">
-        ⬅️ Volver al Inicio
-      </a>
+      <span class="nav-user" *ngIf="userName">👤 {{ userName }}</span>
+      <a routerLink="/admin" class="btn-back">⬅️ Panel Admin</a>
     </div>
   </header>
 
-  <!-- ===== CONTENIDO DE LA PÁGINA ===== -->
+  <!-- ===== CONTENIDO ===== -->
   <div class="page-content">
+
+    <!-- ── Cabecera ── -->
     <div class="section-header">
-      <span class="section-badge">✨ Panel de Creación</span>
+      <span class="section-badge">⚡ Panel Administrador</span>
       <h1 class="section-title">Cargar Nuevo Producto</h1>
-      <p class="section-subtitle">Completa el formulario especificando la categoría, subcategoría (organización del menú), nombre, precio y detalles.</p>
+      <p class="section-subtitle">Completa el formulario para agregar un nuevo helado al menú.</p>
     </div>
 
+    <!-- ── Formulario + Preview ── -->
     <div class="creator-grid">
       <!-- FORMULARIO DE CARGA -->
       <div class="form-card">
         <h2>Detalles del Producto</h2>
-        
+
         <form (submit)="guardarProducto($event)">
           <!-- Alertas de estado -->
           <div *ngIf="errorMsg" class="alert alert-error">
             <span class="alert-icon">⚠️</span>
             <span class="alert-text">{{ errorMsg }}</span>
           </div>
-
           <div *ngIf="successMsg" class="alert alert-success">
             <span class="alert-icon">✅</span>
             <span class="alert-text">{{ successMsg }}</span>
@@ -40,54 +41,37 @@
           <!-- Nombre -->
           <div class="form-group">
             <label for="nombre">Nombre del Sabor / Helado</label>
-            <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Ej: Super Sambayón" class="form-input" required>
+            <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre"
+                   placeholder="Ej: Super Sambayón" class="form-input" required>
           </div>
 
-          <!-- Fila de Categoría y Subcategoría -->
+          <!-- Categoría y Subcategoría -->
           <div class="form-row">
-            <!-- Categoría del Producto -->
             <div class="form-group half">
-              <label for="categoria">Categoría (`id_categoria`)</label>
-              <select id="categoria" name="categoria" [(ngModel)]="categoriaSeleccionada" (change)="onCategoriaSelectChange()" class="form-input form-select" required>
-                <option *ngFor="let cat of categoriasDisponibles" [value]="cat">
-                  🍦 {{ cat }}
-                </option>
+              <label for="categoria">Categoría</label>
+              <select id="categoria" name="categoria" [(ngModel)]="categoriaSeleccionada"
+                      (change)="onCategoriaSelectChange()" class="form-input form-select" required>
+                <option *ngFor="let cat of categoriasDisponibles" [value]="cat">🍦 {{ cat }}</option>
                 <option value="NUEVA_CATEGORIA">➕ Crear nueva categoría...</option>
               </select>
-
-              <!-- Campo para nueva categoría personalizada -->
               <div *ngIf="mostrarCustomCategoria" class="custom-category-wrapper">
-                <input type="text" 
-                       name="nuevaCategoriaText" 
-                       [(ngModel)]="nuevaCategoriaText" 
-                       placeholder="Nombre de la nueva categoría" 
-                       class="form-input custom-category-input">
-                <button type="button" class="btn-add-cat" (click)="agregarNuevaCategoria()">
-                  ✔ Ok
-                </button>
+                <input type="text" name="nuevaCategoriaText" [(ngModel)]="nuevaCategoriaText"
+                       placeholder="Nombre de la nueva categoría" class="form-input custom-category-input">
+                <button type="button" class="btn-add-cat" (click)="agregarNuevaCategoria()">✔ Ok</button>
               </div>
             </div>
 
-            <!-- Subcategoría del Producto -->
             <div class="form-group half">
               <label for="subcategoria">Subcategoría (Grupo en Menú)</label>
-              <select id="subcategoria" name="subcategoria" [(ngModel)]="subcategoriaSeleccionada" (change)="onSubcategoriaSelectChange()" class="form-input form-select" required>
-                <option *ngFor="let sub of subcategoriasDisponibles" [value]="sub">
-                  🏷️ {{ sub }}
-                </option>
+              <select id="subcategoria" name="subcategoria" [(ngModel)]="subcategoriaSeleccionada"
+                      (change)="onSubcategoriaSelectChange()" class="form-input form-select" required>
+                <option *ngFor="let sub of subcategoriasDisponibles" [value]="sub">🏷️ {{ sub }}</option>
                 <option value="NUEVA_SUBCATEGORIA">➕ Crear nueva subcategoría...</option>
               </select>
-
-              <!-- Campo para nueva subcategoría personalizada -->
               <div *ngIf="mostrarCustomSubcategoria" class="custom-category-wrapper">
-                <input type="text" 
-                       name="nuevaSubcategoriaText" 
-                       [(ngModel)]="nuevaSubcategoriaText" 
-                       placeholder="Nombre de la nueva subcategoría" 
-                       class="form-input custom-category-input">
-                <button type="button" class="btn-add-cat" (click)="agregarNuevaSubcategoria()">
-                  ✔ Ok
-                </button>
+                <input type="text" name="nuevaSubcategoriaText" [(ngModel)]="nuevaSubcategoriaText"
+                       placeholder="Nombre de la nueva subcategoría" class="form-input custom-category-input">
+                <button type="button" class="btn-add-cat" (click)="agregarNuevaSubcategoria()">✔ Ok</button>
               </div>
             </div>
           </div>
@@ -95,43 +79,32 @@
           <!-- Descripción -->
           <div class="form-group">
             <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" [(ngModel)]="descripcion" placeholder="Ej: Con yemas de huevo seleccionadas, vino Marsala de guarda y nueces pecanas..." class="form-textarea" rows="3" required></textarea>
+            <textarea id="descripcion" name="descripcion" [(ngModel)]="descripcion"
+                      placeholder="Ej: Con yemas de huevo seleccionadas..." class="form-textarea" rows="3" required></textarea>
           </div>
 
           <!-- Precio -->
           <div class="form-group">
             <label for="precio">Precio ($)</label>
-            <input type="number" id="precio" name="precio" [(ngModel)]="precio" placeholder="Ej: 450" class="form-input" min="1" required>
+            <input type="number" id="precio" name="precio" [(ngModel)]="precio"
+                   placeholder="Ej: 450" class="form-input" min="1" required>
           </div>
 
           <!-- Selector de Emoji -->
           <div class="form-group">
             <label>Seleccionar Emoji</label>
             <div class="emoji-selector-grid">
-              <button type="button" 
-                      *ngFor="let emo of emojisSugeridos" 
+              <button type="button" *ngFor="let emo of emojisSugeridos"
                       (click)="seleccionarEmoji(emo)"
                       [class.active]="emojiSeleccionado === emo && !mostrarCustomEmojiInput"
-                      class="emoji-btn">
-                {{ emo }}
-              </button>
-              <button type="button" 
-                      (click)="activarEmojiPersonalizado()"
-                      [class.active]="mostrarCustomEmojiInput"
-                      class="emoji-btn special">
-                ➕ Otro
-              </button>
+                      class="emoji-btn">{{ emo }}</button>
+              <button type="button" (click)="activarEmojiPersonalizado()"
+                      [class.active]="mostrarCustomEmojiInput" class="emoji-btn special">➕ Otro</button>
             </div>
-
-            <!-- Input para emoji personalizado si se selecciona "Otro" -->
             <div *ngIf="mostrarCustomEmojiInput" class="custom-emoji-wrapper">
-              <input type="text" 
-                     name="emojiPersonalizado" 
-                     [(ngModel)]="emojiPersonalizado" 
-                     (input)="onEmojiPersonalizadoChange()" 
-                     placeholder="Pega un emoji aquí (Ej: 🍦)" 
-                     class="form-input custom-emoji-input"
-                     maxLength="4">
+              <input type="text" name="emojiPersonalizado" [(ngModel)]="emojiPersonalizado"
+                     (input)="onEmojiPersonalizadoChange()" placeholder="Pega un emoji aquí"
+                     class="form-input custom-emoji-input" maxLength="4">
               <span class="emoji-preview-badge">Seleccionado: {{ emojiSeleccionado }}</span>
             </div>
           </div>
@@ -150,18 +123,13 @@
             </div>
           </div>
 
-          <!-- Botón de Envío -->
-          <button type="submit" class="btn-submit">
-            ✨ Cargar en el Menú
-          </button>
+          <button type="submit" class="btn-submit">✨ Cargar en el Menú</button>
         </form>
       </div>
 
       <!-- VISTA PREVIA EN TIEMPO REAL -->
       <div class="preview-column">
         <div class="preview-badge-floating">VISTA PREVIA EN VIVO</div>
-        
-        <!-- Tarjeta dinámica idéntica al menú -->
         <div class="menu-card" [class.featured]="esDestacado">
           <div class="preview-card-tags">
             <span *ngIf="esDestacado" class="menu-badge-card">⭐ Popular</span>
@@ -169,31 +137,172 @@
           </div>
           <div class="menu-emoji">{{ emojiSeleccionado || '🍦' }}</div>
           <h3>{{ nombre || 'Nombre del Helado' }}</h3>
-          <p>{{ descripcion || 'Aquí se mostrará la increíble descripción del helado que prepares. Recuerda tentar al cliente.' }}</p>
+          <p>{{ descripcion || 'Aquí se mostrará la descripción del helado.' }}</p>
           <span class="menu-price">${{ precio || 0 }}</span>
         </div>
-
         <div class="preview-hint">
-          💡 En el menú principal, los helados se organizarán automáticamente en su bloque de subcategoría (Ej: {{ subcategoriaSeleccionada }}).
+          💡 Los helados se organizarán en su bloque de subcategoría ({{ subcategoriaSeleccionada }}).
         </div>
       </div>
     </div>
 
-    <!-- ===== LISTADO DE PRODUCTOS CARGADOS POR EL USUARIO ===== -->
+    <!-- ===== SECCIÓN: GESTIÓN DE PRODUCTOS EN BD ===== -->
     <div class="list-section">
       <div class="section-card">
+
+        <!-- Encabezado -->
         <div class="section-card-header">
-          <h2 class="section-card-title">🍦 Tus Productos Creados en esta Sesión</h2>
+          <div class="section-card-title-area">
+            <h2 class="section-card-title">🍦 Tus Productos Creados en esta Sesión</h2>
+            <p class="section-card-subtitle">
+              Productos cargados en la base de datos. Gestioná el stock y la visibilidad de cada uno.
+            </p>
+          </div>
+          <div class="header-actions">
+            <div class="stats-pills">
+              <span class="stat-pill pill-ok">🟢 {{ totalPublicados }} publicados</span>
+              <span class="stat-pill pill-off">🔴 {{ totalOcultos }} ocultos</span>
+            </div>
+            <button class="btn-reload" (click)="cargarProductosDB()" [disabled]="cargandoDB" title="Recargar desde la BD">
+              <span *ngIf="!cargandoDB">🔄</span>
+              <span *ngIf="cargandoDB" class="mini-spinner-inline"></span>
+              Recargar
+            </button>
+          </div>
+        </div>
+
+        <!-- Error de carga BD -->
+        <div *ngIf="errorDB" class="alert alert-error" style="margin-bottom: 20px;">
+          <span class="alert-icon">⚠️</span>
+          <span class="alert-text">{{ errorDB }}</span>
+        </div>
+
+        <!-- Loading BD -->
+        <div *ngIf="cargandoDB" class="loading-db">
+          <div class="spinner-db"></div>
+          <p>Cargando productos desde la base de datos...</p>
+        </div>
+
+        <!-- Vacío -->
+        <div *ngIf="!cargandoDB && !errorDB && productosDB.length === 0" class="empty-placeholder">
+          <div class="placeholder-icon">🗄️</div>
+          <h3>No hay productos en la base de datos</h3>
+          <p>Usá el formulario de arriba para cargar nuevos productos. Una vez guardados en la BD aparecerán aquí con las opciones de stock y publicación.</p>
+        </div>
+
+        <!-- Grid de productos -->
+        <div *ngIf="!cargandoDB && productosDB.length > 0" class="productos-admin-grid">
+
+          <div class="producto-admin-card" *ngFor="let p of productosDB">
+
+            <!-- Cabecera de la card -->
+            <div class="pac-header">
+              <div class="pac-emoji">🍨</div>
+              <div class="pac-info">
+                <h3 class="pac-nombre">{{ p.nombre }}</h3>
+                <p class="pac-desc">{{ p.descripcion }}</p>
+                <div class="pac-meta">
+                  <span class="pac-cat">🏷️ {{ p.categoria || 'Sin categoría' }}</span>
+                  <span class="pac-precio">$  {{ formatPrice(p.precio) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stock -->
+            <div class="pac-stock-section">
+              <!-- Vista normal del stock -->
+              <div *ngIf="!p.editandoStock" class="pac-stock-display">
+                <div class="stock-info">
+                  <span class="stock-label">Stock actual</span>
+                  <span class="stock-value" [ngClass]="getStockClase(p.stock)">
+                    {{ p.stock }} unidades
+                  </span>
+                </div>
+                <button class="btn-edit-stock" (click)="activarEdicionStock(p)" title="Editar stock">
+                  ✏️ Editar stock
+                </button>
+              </div>
+
+              <!-- Editor inline de stock -->
+              <div *ngIf="p.editandoStock" class="pac-stock-editor" [@fadeIn]>
+                <div class="stock-editor-row">
+                  <div class="stock-editor-field">
+                    <label class="stock-editor-label">Nuevo stock (unidades)</label>
+                    <input type="number"
+                           class="stock-input"
+                           [(ngModel)]="p.nuevoStock"
+                           [ngModelOptions]="{standalone: true}"
+                           min="0"
+                           step="1"
+                           placeholder="Ej: 30"
+                           (keyup.enter)="guardarStock(p)">
+                    <span class="stock-input-hint">Número entero ≥ 0</span>
+                  </div>
+                  <div class="stock-editor-actions">
+                    <button class="btn-save-stock"
+                            (click)="guardarStock(p)"
+                            [disabled]="p.guardandoStock">
+                      <span *ngIf="!p.guardandoStock">💾 Guardar</span>
+                      <span *ngIf="p.guardandoStock" class="mini-spinner-inline"></span>
+                    </button>
+                    <button class="btn-cancel-stock"
+                            (click)="cancelarEdicionStock(p)"
+                            [disabled]="p.guardandoStock">
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+                <div *ngIf="p.errorStock" class="stock-error-msg">
+                  ⚠️ {{ p.errorStock }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Switch Publicado -->
+            <div class="pac-publicado-section">
+              <div class="pac-publicado-row">
+                <div class="publicado-info">
+                  <span class="publicado-label">Publicado</span>
+                  <span class="publicado-status" [class.status-on]="p.publicado === 1" [class.status-off]="p.publicado === 0">
+                    {{ p.publicado === 1 ? 'Visible para clientes' : 'Oculto para clientes' }}
+                  </span>
+                </div>
+                <!-- Switch ON/OFF -->
+                <label class="switch" [class.switch-loading]="p.guardandoPublicado" [title]="p.publicado === 1 ? 'Ocultar producto' : 'Publicar producto'">
+                  <input type="checkbox"
+                         [checked]="p.publicado === 1"
+                         [disabled]="p.guardandoPublicado"
+                         (change)="togglePublicado(p)">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mensajes de feedback por producto -->
+            <div *ngIf="p.mensajeOk" class="pac-msg pac-msg-ok">{{ p.mensajeOk }}</div>
+            <div *ngIf="p.mensajeError" class="pac-msg pac-msg-error">{{ p.mensajeError }}</div>
+
+          </div>
+          <!-- /producto-admin-card -->
+
+        </div>
+        <!-- /productos-admin-grid -->
+
+      </div>
+    </div>
+
+    <!-- ===== PRODUCTOS LOCALES (formulario antiguo) ===== -->
+    <div class="list-section" *ngIf="productosUsuario.length > 0" style="margin-top: 32px;">
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title-area">
+            <h2 class="section-card-title">📋 Pendientes de sincronización</h2>
+            <p class="section-card-subtitle">Productos cargados localmente (no están en la BD aún).</p>
+          </div>
           <span class="count-badge">{{ productosUsuario.length }} productos</span>
         </div>
 
-        <div *ngIf="productosUsuario.length === 0" class="empty-placeholder">
-          <div class="placeholder-icon">🍨</div>
-          <h3>No has cargado productos propios todavía</h3>
-          <p>Usa el formulario de arriba para cargar productos indicando su subcategoría. Se guardarán en `localStorage` y se organizarán automáticamente en el menú principal.</p>
-        </div>
-
-        <div *ngIf="productosUsuario.length > 0" class="table-wrapper">
+        <div class="table-wrapper">
           <table class="productos-table">
             <thead>
               <tr>
@@ -220,7 +329,7 @@
                   <span *ngIf="!p.isFeatured" class="badge-normal">Estándar</span>
                 </td>
                 <td style="text-align: center;">
-                  <button (click)="eliminarProducto(p.id)" class="btn-delete" title="Eliminar producto">
+                  <button (click)="eliminarProducto(p.id)" class="btn-delete" title="Eliminar">
                     🗑️ Eliminar
                   </button>
                 </td>
@@ -230,6 +339,7 @@
         </div>
       </div>
     </div>
+
   </div>
 
   <!-- ===== FOOTER ===== -->

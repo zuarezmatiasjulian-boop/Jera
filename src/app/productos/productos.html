@@ -33,9 +33,9 @@
 
             <!-- SUBMENÚ NIVEL 2: SUBCATEGORÍAS -->
             <div class="submenu">
-              <a *ngFor="let sub of cat.subcategories" 
-                 [routerLink]="['/productos']" 
-                 [queryParams]="{ sub: sub }" 
+              <a *ngFor="let sub of cat.subcategories"
+                 [routerLink]="['/productos']"
+                 [queryParams]="{ sub: sub }"
                  class="submenu-link">
                 <span class="sub-icon">{{ getSubcategoryIcon(sub) }}</span>
                 <span>{{ sub }}</span>
@@ -65,6 +65,14 @@
         <span class="nav-label">PANEL ADMIN</span>
         <span class="nav-underline"></span>
       </a>
+
+      <!-- BOTÓN CARRITO EN NAVBAR — solo para clientes -->
+      <a routerLink="/carrito" class="nav-item nav-carrito" *ngIf="isCliente">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">MI CARRITO</span>
+        <span class="nav-underline"></span>
+        <span class="nav-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
+      </a>
     </nav>
 
     <div class="auth-buttons">
@@ -72,6 +80,10 @@
         <span class="user-greeting">👋 Hola, {{ userName }}</span>
         <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin">
           PANEL ADMIN
+        </button>
+        <button routerLink="/carrito" class="btn-auth btn-carrito" *ngIf="isCliente">
+          🛒
+          <span class="btn-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
         </button>
         <button (click)="cerrarSesion()" class="btn-auth btn-logout">
           CERRAR SESIÓN
@@ -97,13 +109,13 @@
   <!-- ===== CONTENIDO PRINCIPAL DE PRODUCTOS ===== -->
   <section class="section-content">
     <div class="section-inner">
-      
+
       <!-- Filtros por Subcategoría -->
       <div class="subcategory-filter-wrapper">
         <div class="subcategory-tabs">
-          <button *ngFor="let sub of subcategoriesList" 
-                  class="tab-pill" 
-                  [class.active]="activeSubcategory === sub" 
+          <button *ngFor="let sub of subcategoriesList"
+                  class="tab-pill"
+                  [class.active]="activeSubcategory === sub"
                   (click)="setSubcategory(sub)">
             <span class="tab-icon">{{ getSubcategoryIcon(sub) }}</span>
             <span class="tab-label">{{ sub }}</span>
@@ -121,16 +133,21 @@
           </div>
 
           <div class="menu-grid">
-            <div class="menu-card" *ngFor="let p of group.products" [class.featured]="p.isFeatured" [class.has-offer]="getOfertaProducto(p.id)">
+            <div class="menu-card"
+                 *ngFor="let p of group.products"
+                 [class.featured]="p.isFeatured"
+                 [class.has-offer]="getOfertaProducto(p.id)">
+
               <div *ngIf="getOfertaProducto(p.id)" class="menu-badge-offer">
                 🔥 {{ getOfertaProducto(p.id)?.descuento }}% OFF
               </div>
               <div *ngIf="p.isFeatured && !getOfertaProducto(p.id)" class="menu-badge-card">⭐ Popular</div>
+
               <div class="menu-emoji">{{ p.emoji }}</div>
               <h3>{{ p.name }}</h3>
               <span class="menu-cat-badge" *ngIf="p.subcategory || p.category">🏷️ {{ p.subcategory || p.category }}</span>
               <p>{{ p.description }}</p>
-              
+
               <div class="price-container">
                 <ng-container *ngIf="getOfertaProducto(p.id) as oferta; else normalPrice">
                   <span class="menu-price-old">${{ p.price }}</span>
@@ -140,6 +157,49 @@
                   <span class="menu-price">${{ p.price }}</span>
                 </ng-template>
               </div>
+
+              <!-- ===== SECCIÓN CARRITO (solo para clientes) ===== -->
+              <div class="carrito-section" *ngIf="isCliente">
+
+                <!-- Indicador de stock -->
+                <div class="stock-indicator" [class.stock-low]="p.stock <= 5" [class.sin-stock]="p.stock === 0">
+                  <span *ngIf="p.stock > 10">🟢 Stock disponible</span>
+                  <span *ngIf="p.stock > 0 && p.stock <= 10">🟡 Últimas {{ p.stock }} unidades</span>
+                  <span *ngIf="p.stock === 0">🔴 Sin stock</span>
+                </div>
+
+                <!-- Selector de cantidad -->
+                <div class="qty-selector" *ngIf="p.stock > 0">
+                  <button class="qty-btn-sm"
+                          (click)="disminuirCantidadSeleccionada(p)"
+                          [disabled]="(p.cantidadSeleccionada ?? 1) <= 1">−</button>
+                  <span class="qty-display">{{ p.cantidadSeleccionada ?? 1 }}</span>
+                  <button class="qty-btn-sm"
+                          (click)="aumentarCantidadSeleccionada(p)"
+                          [disabled]="(p.cantidadSeleccionada ?? 1) >= p.stock">+</button>
+                </div>
+
+                <!-- Botón agregar al carrito -->
+                <button class="btn-add-cart"
+                        (click)="agregarAlCarrito(p)"
+                        [disabled]="p.stock === 0 || p.agregandoAlCarrito"
+                        [class.loading]="p.agregandoAlCarrito"
+                        *ngIf="p.stock > 0">
+                  <span *ngIf="!p.agregandoAlCarrito">🛒 Agregar al carrito</span>
+                  <span *ngIf="p.agregandoAlCarrito" class="btn-spinner"></span>
+                </button>
+
+                <!-- Mensaje feedback -->
+                <div class="carrito-msg"
+                     *ngIf="p.mensajeCarrito"
+                     [class.msg-success]="p.mensajeCarritoTipo === 'success'"
+                     [class.msg-error]="p.mensajeCarritoTipo === 'error'">
+                  {{ p.mensajeCarrito }}
+                </div>
+
+              </div>
+              <!-- /carrito-section -->
+
             </div>
           </div>
         </div>

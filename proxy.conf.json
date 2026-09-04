@@ -1,0 +1,8 @@
+{
+  "/backend": {
+    "target": "http://localhost/Jera",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  }
+}
