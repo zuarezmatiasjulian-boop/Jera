@@ -47,34 +47,46 @@
 
           <!-- Categoría y Subcategoría -->
           <div class="form-row">
+
+            <!-- Categoría principal (grupos para el menú) -->
             <div class="form-group half">
               <label for="categoria">Categoría</label>
-              <select id="categoria" name="categoria" [(ngModel)]="categoriaSeleccionada"
-                      (change)="onCategoriaSelectChange()" class="form-input form-select" required>
-                <option *ngFor="let cat of categoriasDisponibles" [value]="cat">🍦 {{ cat }}</option>
-                <option value="NUEVA_CATEGORIA">➕ Crear nueva categoría...</option>
+              <select id="categoria"
+                      name="categoria"
+                      [(ngModel)]="categoriaSeleccionada"
+                      class="form-input form-select"
+                      required>
+                <option value="Cremas Heladas">🍦 Cremas Heladas</option>
+                <option value="Sorbetes &amp; Frutales">🍧 Sorbetes &amp; Frutales</option>
+                <option value="Paletas &amp; Bombones">🍭 Paletas &amp; Bombones</option>
+                <option value="Postres Helados">🍰 Postres Helados</option>
+                <option value="Especialidades">✨ Especialidades</option>
               </select>
-              <div *ngIf="mostrarCustomCategoria" class="custom-category-wrapper">
-                <input type="text" name="nuevaCategoriaText" [(ngModel)]="nuevaCategoriaText"
-                       placeholder="Nombre de la nueva categoría" class="form-input custom-category-input">
-                <button type="button" class="btn-add-cat" (click)="agregarNuevaCategoria()">✔ Ok</button>
-              </div>
             </div>
 
+            <!-- Subcategoría / Grupo (viene de la tabla categorias en la BD) -->
             <div class="form-group half">
-              <label for="subcategoria">Subcategoría (Grupo en Menú)</label>
-              <select id="subcategoria" name="subcategoria" [(ngModel)]="subcategoriaSeleccionada"
-                      (change)="onSubcategoriaSelectChange()" class="form-input form-select" required>
-                <option *ngFor="let sub of subcategoriasDisponibles" [value]="sub">🏷️ {{ sub }}</option>
-                <option value="NUEVA_SUBCATEGORIA">➕ Crear nueva subcategoría...</option>
+              <label for="subcategoria">Subcategoría / Grupo</label>
+              <select id="subcategoria"
+                      name="subcategoria"
+                      [(ngModel)]="idCategoriaSeleccionada"
+                      class="form-input form-select"
+                      required>
+                <option *ngIf="cargandoCategorias" [ngValue]="null" disabled>Cargando...</option>
+                <option *ngIf="!cargandoCategorias && categoriasDB.length === 0" [ngValue]="null" disabled>
+                  Sin grupos disponibles
+                </option>
+                <option *ngFor="let cat of categoriasDB" [ngValue]="cat.id_categoria">
+                  🏷️ {{ cat.nombre }}
+                </option>
               </select>
-              <div *ngIf="mostrarCustomSubcategoria" class="custom-category-wrapper">
-                <input type="text" name="nuevaSubcategoriaText" [(ngModel)]="nuevaSubcategoriaText"
-                       placeholder="Nombre de la nueva subcategoría" class="form-input custom-category-input">
-                <button type="button" class="btn-add-cat" (click)="agregarNuevaSubcategoria()">✔ Ok</button>
-              </div>
+              <span class="stock-input-hint" *ngIf="!cargandoCategorias && categoriasDB.length === 0">
+                ⚠️ No se encontraron grupos en la BD.
+              </span>
             </div>
+
           </div>
+
 
           <!-- Descripción -->
           <div class="form-group">
@@ -87,7 +99,36 @@
           <div class="form-group">
             <label for="precio">Precio ($)</label>
             <input type="number" id="precio" name="precio" [(ngModel)]="precio"
-                   placeholder="Ej: 450" class="form-input" min="1" required>
+                   placeholder="Ej: 450" class="form-input" min="1" step="0.01" required>
+          </div>
+
+          <!-- Stock inicial -->
+          <div class="form-group">
+            <label for="stockInicial">Stock inicial (unidades)</label>
+            <input type="number"
+                   id="stockInicial"
+                   name="stockInicial"
+                   [(ngModel)]="stockInicial"
+                   placeholder="Ej: 10"
+                   class="form-input"
+                   min="0"
+                   step="1"
+                   required>
+            <span class="stock-input-hint">Número entero ≥ 0</span>
+          </div>
+
+          <!-- Publicado -->
+          <div class="form-group inline-group">
+            <div class="toggle-container">
+              <label class="switch">
+                <input type="checkbox" name="publicadoInicial" [(ngModel)]="publicadoInicial">
+                <span class="slider round"></span>
+              </label>
+              <span class="toggle-label">
+                <strong>¿Publicar inmediatamente?</strong>
+                <span class="toggle-sub">Si está activo, el producto será visible para los clientes al guardar.</span>
+              </span>
+            </div>
           </div>
 
           <!-- Selector de Emoji -->
@@ -123,7 +164,11 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-submit">✨ Cargar en el Menú</button>
+          <button type="submit" class="btn-submit" [disabled]="guardandoProducto">
+            <span *ngIf="!guardandoProducto">✨ Guardar en la Base de Datos</span>
+            <span *ngIf="guardandoProducto" class="mini-spinner-inline"></span>
+            <span *ngIf="guardandoProducto"> Guardando...</span>
+          </button>
         </form>
       </div>
 
@@ -133,16 +178,23 @@
         <div class="menu-card" [class.featured]="esDestacado">
           <div class="preview-card-tags">
             <span *ngIf="esDestacado" class="menu-badge-card">⭐ Popular</span>
-            <span class="category-tag-preview">🏷️ {{ subcategoriaSeleccionada && subcategoriaSeleccionada !== 'NUEVA_SUBCATEGORIA' ? subcategoriaSeleccionada : (categoriaSeleccionada || 'Categoría') }}</span>
+            <span class="category-tag-preview">🏷️ {{ categoriaNombreSeleccionada || 'Categoría' }}</span>
           </div>
           <div class="menu-emoji">{{ emojiSeleccionado || '🍦' }}</div>
           <h3>{{ nombre || 'Nombre del Helado' }}</h3>
           <p>{{ descripcion || 'Aquí se mostrará la descripción del helado.' }}</p>
           <span class="menu-price">${{ precio || 0 }}</span>
+          <div class="preview-stock-row">
+            <span class="preview-stock-badge" [class.badge-publicado]="publicadoInicial" [class.badge-oculto]="!publicadoInicial">
+              {{ publicadoInicial ? '🟢 Publicado' : '🔴 Oculto' }}
+            </span>
+            <span class="preview-stock-badge badge-stock">📦 Stock: {{ stockInicial }}</span>
+          </div>
         </div>
         <div class="preview-hint">
-          💡 Los helados se organizarán en su bloque de subcategoría ({{ subcategoriaSeleccionada }}).
+          💡 Los helados se organizarán bajo: <strong>{{ categoriaSeleccionada || 'Categoría' }}</strong> → {{ categoriaNombreSeleccionada || 'Grupo' }}.
         </div>
+
       </div>
     </div>
 

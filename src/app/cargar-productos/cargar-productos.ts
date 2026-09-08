@@ -36,37 +36,30 @@ export class CargarProductosComponent implements OnInit {
   nombre: string = '';
   descripcion: string = '';
   precio: number | null = null;
-  categoriaSeleccionada: string = 'Cremas Heladas';
-  subcategoriaSeleccionada: string = 'Chocolates';
+  stockInicial: number = 0;
+  publicadoInicial: boolean = true;
   emojiSeleccionado: string = '🍦';
   esDestacado: boolean = false;
 
-  categoriasDisponibles: string[] = [
-    'Cremas Heladas',
-    'Sorbetes & Frutales',
-    'Paletas & Bombones',
-    'Postres Helados',
-    'Especialidades'
-  ];
-  mostrarCustomCategoria: boolean = false;
-  nuevaCategoriaText: string = '';
+  // ── Categorías desde la BD ───────────────────────────────
+  categoriasDB: { id_categoria: number; nombre: string }[] = [];
+  idCategoriaSeleccionada: number | null = null;
+  cargandoCategorias: boolean = false;
 
-  subcategoriasDisponibles: string[] = [
-    'Chocolates', 'Dulces de Leche', 'Frutales', 'Cremas', 'Especiales'
-  ];
-  mostrarCustomSubcategoria: boolean = false;
-  nuevaSubcategoriaText: string = '';
+  // Categoría principal (hardcodeada, solo para agrupar en el menú frontend)
+  categoriaSeleccionada: string = 'Cremas Heladas';
 
   emojisSugeridos: string[] = ['🍦', '🍧', '🍨', '🍓', '🍫', '🥭', '🍋', '🫐', '🥜', '🍌', '🍒', '🍍', '🥥', '🍵', '🍪', '🍬'];
   mostrarCustomEmojiInput: boolean = false;
   emojiPersonalizado: string = '';
 
-  // Productos guardados en localStorage (los del formulario de carga)
+  // Productos guardados en localStorage (pendientes de sincronización)
   productosUsuario: Product[] = [];
 
   // Mensajes del formulario
   errorMsg: string = '';
   successMsg: string = '';
+  guardandoProducto: boolean = false;
 
   // ── Gestión de stock (productos de la BD) ────────────────
   productosDB: ProductoAdmin[] = [];
@@ -89,12 +82,38 @@ export class CargarProductosComponent implements OnInit {
   ngOnInit(): void {
     this.cargarProductosLocalStorage();
     this.cargarProductosDB();
+    this.cargarCategorias();
     const session = this.authService.getSession();
     if (session) this.userName = session.nombre || '';
   }
 
   // ══════════════════════════════════════════════════════════
-  //  SECCIÓN: FORMULARIO DE CARGA (sin cambios respecto a antes)
+  //  SECCIÓN: CATEGORÍAS DESDE LA BD
+  // ══════════════════════════════════════════════════════════
+
+  cargarCategorias(): void {
+    this.cargandoCategorias = true;
+    this.productoAdminService.getCategorias().subscribe({
+      next: (res) => {
+        this.cargandoCategorias = false;
+        if (res.status === 'success' && res.data.length > 0) {
+          this.categoriasDB = res.data;
+          this.idCategoriaSeleccionada = res.data[0].id_categoria;
+        }
+      },
+      error: () => {
+        this.cargandoCategorias = false;
+      }
+    });
+  }
+
+  get categoriaNombreSeleccionada(): string {
+    const cat = this.categoriasDB.find(c => c.id_categoria === this.idCategoriaSeleccionada);
+    return cat ? cat.nombre : '';
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  SECCIÓN: FORMULARIO DE CARGA → PERSISTE EN LA BD
   // ══════════════════════════════════════════════════════════
 
   cargarProductosLocalStorage(): void {
@@ -122,72 +141,56 @@ export class CargarProductosComponent implements OnInit {
     }
   }
 
-  onCategoriaSelectChange(): void {
-    this.mostrarCustomCategoria = this.categoriaSeleccionada === 'NUEVA_CATEGORIA';
-  }
-
-  agregarNuevaCategoria(): void {
-    const catText = this.nuevaCategoriaText.trim();
-    if (!catText) return;
-    if (!this.categoriasDisponibles.includes(catText)) {
-      this.categoriasDisponibles.push(catText);
-    }
-    this.categoriaSeleccionada = catText;
-    this.mostrarCustomCategoria = false;
-    this.nuevaCategoriaText = '';
-  }
-
-  onSubcategoriaSelectChange(): void {
-    this.mostrarCustomSubcategoria = this.subcategoriaSeleccionada === 'NUEVA_SUBCATEGORIA';
-  }
-
-  agregarNuevaSubcategoria(): void {
-    const subText = this.nuevaSubcategoriaText.trim();
-    if (!subText) return;
-    if (!this.subcategoriasDisponibles.includes(subText)) {
-      this.subcategoriasDisponibles.push(subText);
-    }
-    this.subcategoriaSeleccionada = subText;
-    this.mostrarCustomSubcategoria = false;
-    this.nuevaSubcategoriaText = '';
-  }
-
   guardarProducto(event: Event): void {
     event.preventDefault();
     this.errorMsg = '';
     this.successMsg = '';
 
-    if (!this.nombre.trim()) { this.errorMsg = 'El nombre del producto es obligatorio.'; return; }
-    if (!this.descripcion.trim()) { this.errorMsg = 'La descripción es obligatoria.'; return; }
-    if (this.precio === null || this.precio <= 0) { this.errorMsg = 'El precio debe ser mayor a 0.'; return; }
-    if (this.mostrarCustomCategoria && this.nuevaCategoriaText.trim()) { this.agregarNuevaCategoria(); }
-    if (this.mostrarCustomSubcategoria && this.nuevaSubcategoriaText.trim()) { this.agregarNuevaSubcategoria(); }
-    if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'NUEVA_CATEGORIA') {
-      this.errorMsg = 'Debes seleccionar o ingresar una categoría válida.'; return;
+    // Validaciones locales
+    if (!this.nombre.trim()) {
+      this.errorMsg = 'El nombre del producto es obligatorio.'; return;
     }
-    if (!this.subcategoriaSeleccionada || this.subcategoriaSeleccionada === 'NUEVA_SUBCATEGORIA') {
-      this.errorMsg = 'Debes seleccionar o ingresar una subcategoría válida.'; return;
+    if (!this.descripcion.trim()) {
+      this.errorMsg = 'La descripción es obligatoria.'; return;
     }
-
-    const nuevoProducto: Product = {
-      id: 'custom-' + Date.now(),
-      name: this.nombre.trim(),
-      description: this.descripcion.trim(),
-      price: this.precio,
-      category: this.categoriaSeleccionada,
-      subcategory: this.subcategoriaSeleccionada,
-      emoji: this.emojiSeleccionado,
-      isFeatured: this.esDestacado
-    };
-
-    this.productosUsuario.push(nuevoProducto);
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem('custom_products', JSON.stringify(this.productosUsuario));
+    if (this.precio === null || this.precio <= 0) {
+      this.errorMsg = 'El precio debe ser mayor a 0.'; return;
+    }
+    const errorStock = this.productoAdminService.validarStock(this.stockInicial);
+    if (errorStock) {
+      this.errorMsg = errorStock; return;
+    }
+    if (!this.idCategoriaSeleccionada) {
+      this.errorMsg = 'Debes seleccionar una categoría.'; return;
     }
 
-    this.successMsg = '¡Producto cargado exitosamente!';
-    this.resetFormulario();
-    setTimeout(() => { this.successMsg = ''; }, 4000);
+    this.guardandoProducto = true;
+
+    this.productoAdminService.crearProducto({
+      nombre:       this.nombre.trim(),
+      descripcion:  this.descripcion.trim(),
+      precio:       this.precio,
+      stock:        Number(this.stockInicial),
+      id_categoria: this.idCategoriaSeleccionada,
+      publicado:    this.publicadoInicial ? 1 : 0
+    }).subscribe({
+      next: (res) => {
+        this.guardandoProducto = false;
+        if (res.status === 'success') {
+          this.successMsg = `✅ ¡Producto "${this.nombre.trim()}" creado correctamente en la base de datos!`;
+          this.resetFormulario();
+          // Refrescar la lista de productos en BD
+          this.cargarProductosDB();
+          setTimeout(() => { this.successMsg = ''; }, 5000);
+        } else {
+          this.errorMsg = res.mensaje || 'Error al guardar el producto.';
+        }
+      },
+      error: () => {
+        this.guardandoProducto = false;
+        this.errorMsg = 'Error de conexión. Verificá que XAMPP/MySQL esté activo.';
+      }
+    });
   }
 
   eliminarProducto(id: string): void {
@@ -195,7 +198,7 @@ export class CargarProductosComponent implements OnInit {
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem('custom_products', JSON.stringify(this.productosUsuario));
     }
-    this.successMsg = 'Producto eliminado.';
+    this.successMsg = 'Producto pendiente eliminado.';
     setTimeout(() => { this.successMsg = ''; }, 3000);
   }
 
@@ -203,17 +206,16 @@ export class CargarProductosComponent implements OnInit {
     this.nombre = '';
     this.descripcion = '';
     this.precio = null;
-    this.categoriaSeleccionada = 'Cremas Heladas';
-    this.subcategoriaSeleccionada = 'Chocolates';
+    this.stockInicial = 0;
+    this.publicadoInicial = true;
     this.emojiSeleccionado = '🍦';
     this.esDestacado = false;
     this.emojiPersonalizado = '';
     this.mostrarCustomEmojiInput = false;
-    this.mostrarCustomCategoria = false;
-    this.nuevaCategoriaText = '';
-    this.mostrarCustomSubcategoria = false;
-    this.nuevaSubcategoriaText = '';
+    this.categoriaSeleccionada = 'Cremas Heladas';
+    // Mantener idCategoriaSeleccionada para facilitar la carga de múltiples productos
   }
+
 
   // ══════════════════════════════════════════════════════════
   //  SECCIÓN: GESTIÓN DE PRODUCTOS EN BD (stock + publicado)

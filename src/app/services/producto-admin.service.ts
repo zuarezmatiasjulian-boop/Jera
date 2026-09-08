@@ -70,6 +70,44 @@ export class ProductoAdminService {
     );
   }
 
+  /** Obtiene la lista de categorías desde la BD */
+  getCategorias(): Observable<{ status: string; data: { id_categoria: number; nombre: string }[] }> {
+    return this.http.get<any>(`${this.apiUrl}?categorias=1`).pipe(
+      catchError(err => {
+        console.error('[ProductoAdminService] Error al cargar categorías:', err);
+        return of({ status: 'error', data: [] });
+      })
+    );
+  }
+
+  /**
+   * Crea un nuevo producto en la BD.
+   * Solo Administradores.
+   */
+  crearProducto(datos: {
+    nombre: string;
+    descripcion: string;
+    precio: number;
+    stock: number;
+    id_categoria: number;
+    publicado: number;
+  }): Observable<any> {
+    const session = this.authService.getSession();
+    if (!session || session.rol !== 'Administrador') {
+      return of({ status: 'error', mensaje: 'Solo los administradores pueden crear productos.' });
+    }
+
+    return this.http.post<any>(this.apiUrl, {
+      ...datos,
+      id_usuario: parseInt(session.id_usuario)
+    }).pipe(
+      catchError(err => {
+        const msg = err?.error?.mensaje || 'Error al crear el producto.';
+        return of({ status: 'error', mensaje: msg });
+      })
+    );
+  }
+
   /**
    * Valida un valor de stock localmente antes de enviarlo al backend.
    * Retorna null si es válido, o un mensaje de error si no lo es.

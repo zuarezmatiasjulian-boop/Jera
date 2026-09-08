@@ -1211,3 +1211,44 @@ input:checked + .slider:before {
     align-items: flex-end;
   }
 }
+
+/* =============================================
+   PREVIEW: BADGES DE STOCK Y PUBLICADO
+   ============================================= */
+.preview-stock-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(198, 156, 109, 0.2);
+}
+
+.preview-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.preview-stock-badge.badge-publicado {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.preview-stock-badge.badge-oculto {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.preview-stock-badge.badge-stock {
+  background: rgba(99, 102, 241, 0.1);
+  color: #4f46e5;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}

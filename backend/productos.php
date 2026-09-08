@@ -5,14 +5,17 @@
 //  GET  /backend/productos.php                → todos (admin)
 //  GET  /backend/productos.php?id=N           → uno por id
 //  GET  /backend/productos.php?publicados=1   → solo publicados (clientes)
+//  GET  /backend/productos.php?categorias=1   → lista de categorías
+//  POST body: { id_usuario, nombre, descripcion, precio,
+//               stock, id_categoria, publicado }  → crear (admin)
 //  PUT  body: { id_producto, id_usuario, stock? publicado? } → actualizar (admin)
 //
-//  Seguridad PUT: valida que id_usuario tenga rol Administrador.
+//  Seguridad PUT/POST: valida que id_usuario tenga rol Administrador.
 // ============================================================
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: GET, PUT, OPTIONS");
+header("Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit(0); }
@@ -44,6 +47,14 @@ function verificarAdministrador(PDO $pdo, int $id_usuario): void {
 // ─── GET ─────────────────────────────────────────────────────
 if ($method === 'GET') {
     try {
+        // ¿Lista de categorías?
+        if (!empty($_GET['categorias']) && $_GET['categorias'] == '1') {
+            $stmt = $pdo->query("SELECT id_categoria, nombre FROM categorias ORDER BY nombre ASC");
+            $cats = $stmt->fetchAll();
+            echo json_encode(["status" => "success", "data" => $cats]);
+            exit;
+        }
+
         // ¿Solo publicados? (para el catálogo del cliente)
         $soloPublicados = !empty($_GET['publicados']) && $_GET['publicados'] == '1';
 
@@ -87,6 +98,132 @@ if ($method === 'GET') {
     } catch (PDOException $e) {
         http_response_code(500);
         echo json_encode(["status" => "error", "mensaje" => "Error al consultar productos: " . $e->getMessage()]);
+    }
+    exit;
+}
+
+// ─── POST — Crear nuevo producto ─────────────────────────────
+if ($method === 'POST') {
+    $data = json_decode(file_get_contents("php://input"));
+
+    // Campos requeridos
+    if (empty($data->id_usuario)) {
+        http_response_code(400);
+        echo json_encode(["status" => "error", "mensaje" => "Se requiere id_usuario."]);
+        exit;
+    }
+
+    $id_usuario = (int) $data->id_usuario;
+    verificarAdministrador($pdo, $id_usuario);
+
+    // Validar nombre
+    if (!isset($data->nombre) || trim($data->nombre) === '') {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El nombre del producto es obligatorio."]);
+        exit;
+    }
+
+    // Validar descripcion
+    if (!isset($data->descripcion) || trim($data->descripcion) === '') {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "La descripción es obligatoria."]);
+        exit;
+    }
+
+    // Validar precio
+    if (!isset($data->precio) || !is_numeric($data->precio) || (float)$data->precio <= 0) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El precio debe ser un número mayor a 0."]);
+        exit;
+    }
+
+    // Validar stock
+    if (!isset($data->stock)) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El stock es obligatorio."]);
+        exit;
+    }
+    if (!is_numeric($data->stock)) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El stock debe ser un número válido."]);
+        exit;
+    }
+    $stock = (int) $data->stock;
+    if ($stock < 0) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El stock no puede ser negativo."]);
+        exit;
+    }
+    if ($stock != $data->stock) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El stock debe ser un número entero, sin decimales."]);
+        exit;
+    }
+
+    // Validar id_categoria
+    if (empty($data->id_categoria)) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "Debes seleccionar una categoría."]);
+        exit;
+    }
+    $id_categoria = (int) $data->id_categoria;
+
+    // Validar publicado
+    $publicado = isset($data->publicado) ? (int) $data->publicado : 1;
+    if ($publicado !== 0 && $publicado !== 1) {
+        http_response_code(422);
+        echo json_encode(["status" => "error", "mensaje" => "El valor de publicado debe ser 0 o 1."]);
+        exit;
+    }
+
+    $nombre      = trim($data->nombre);
+    $descripcion = trim($data->descripcion);
+    $precio      = (float) $data->precio;
+
+    try {
+        // Verificar que la categoría existe
+        $stmtCat = $pdo->prepare("SELECT id_categoria FROM categorias WHERE id_categoria = :id LIMIT 1");
+        $stmtCat->execute(['id' => $id_categoria]);
+        if (!$stmtCat->fetch()) {
+            http_response_code(422);
+            echo json_encode(["status" => "error", "mensaje" => "La categoría seleccionada no existe."]);
+            exit;
+        }
+
+        // Verificar unicidad del nombre
+        $stmtNombre = $pdo->prepare("SELECT id_producto FROM productos WHERE nombre = :nombre LIMIT 1");
+        $stmtNombre->execute(['nombre' => $nombre]);
+        if ($stmtNombre->fetch()) {
+            http_response_code(422);
+            echo json_encode(["status" => "error", "mensaje" => "Ya existe un producto con ese nombre."]);
+            exit;
+        }
+
+        // Insertar
+        $stmtInsert = $pdo->prepare(
+            "INSERT INTO productos (nombre, descripcion, precio, stock, publicado, id_categoria)
+             VALUES (:nombre, :descripcion, :precio, :stock, :publicado, :id_categoria)"
+        );
+        $stmtInsert->execute([
+            'nombre'       => $nombre,
+            'descripcion'  => $descripcion,
+            'precio'       => $precio,
+            'stock'        => $stock,
+            'publicado'    => $publicado,
+            'id_categoria' => $id_categoria
+        ]);
+
+        $nuevoId = (int) $pdo->lastInsertId();
+
+        echo json_encode([
+            "status"      => "success",
+            "mensaje"     => "Producto creado correctamente.",
+            "id_producto" => $nuevoId
+        ]);
+
+    } catch (PDOException $e) {
+        http_response_code(500);
+        echo json_encode(["status" => "error", "mensaje" => "Error al crear el producto: " . $e->getMessage()]);
     }
     exit;
 }
