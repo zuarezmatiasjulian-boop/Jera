@@ -99,11 +99,13 @@ export class ProductoAdminService {
     publicado: number;
   }): Observable<any> {
     const session = this.authService.getSession();
-    const idUsuario = (session && session.id_usuario) ? parseInt(session.id_usuario) : 11;
+    if (!session || session.rol !== 'Administrador') {
+      return of({ status: 'error', mensaje: 'Solo los administradores pueden crear productos. Iniciá sesión como Administrador.' });
+    }
 
     return this.http.post<any>(this.apiUrl, {
       ...datos,
-      id_usuario: idUsuario
+      id_usuario: parseInt(session.id_usuario)
     }).pipe(
       catchError(err => {
         const msg = err?.error?.mensaje || 'Error al crear el producto.';
@@ -111,6 +113,7 @@ export class ProductoAdminService {
       })
     );
   }
+
 
   /**
    * Valida un valor de stock localmente antes de enviarlo al backend.

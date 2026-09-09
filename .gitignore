@@ -42,3 +42,11 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Configuración local por desarrollador (NO subir a Git)
+# Cada dev crea el suyo copiando .env.example
+.env.local
+
+# El proxy.conf.json estático fue reemplazado por proxy.conf.js dinámico
+# Si alguien lo regenera manualmente, que no lo commitee
+proxy.conf.json

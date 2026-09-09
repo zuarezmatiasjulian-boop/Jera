@@ -2,15 +2,55 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.5.
 
+## ⚙️ Setup inicial (primera vez que clonás el repo)
+
+> Este paso es **obligatorio** antes de correr el proyecto.
+
+El proxy al backend PHP usa una configuración local que **no se sube a Git**, ya que cada desarrollador puede tener el proyecto en distinta carpeta dentro de `htdocs` de XAMPP.
+
+### 1. Copiá el template de entorno
+
+```bash
+cp .env.example .env.local
+```
+
+### 2. Editá `.env.local` con tu ruta local
+
+| Variable | Descripción | Tu valor |
+|---|---|---|
+| `BACKEND_TARGET` | URL base de XAMPP para el proyecto | `http://localhost/TuCarpetaEnHtdocs` |
+| `BACKEND_PATH_PREFIX` | Subcarpeta donde están los PHP | `/backend` o vacío |
+
+**Ejemplos:**
+
+```bash
+# Si tus PHP están en htdocs/Jera/backend/
+BACKEND_TARGET=http://localhost/Jera
+BACKEND_PATH_PREFIX=/backend
+
+# Si tus PHP están en htdocs/sistema-ventas/ (sin subcarpeta)
+BACKEND_TARGET=http://localhost/sistema-ventas
+BACKEND_PATH_PREFIX=
+```
+
+### 3. Asegurate de que XAMPP esté corriendo
+
+- ✅ Apache activo
+- ✅ MySQL activo
+- ✅ Los archivos PHP de `backend/` copiados en tu carpeta de htdocs
+
+---
+
 ## Development server
 
 To start a local development server, run:
 
 ```bash
-ng serve
+npm start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
 
 ## Code scaffolding
 
