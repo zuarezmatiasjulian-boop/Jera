@@ -1,6 +1,7 @@
 {
   "/backend": {
-    "target": "http://localhost/Jera",
+    "target": "http://localhost/sistema-ventas",
+    "pathRewrite": { "^/backend": "" },
     "secure": false,
     "changeOrigin": true,
     "logLevel": "info"

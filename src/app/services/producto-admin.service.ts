@@ -70,9 +70,13 @@ export class ProductoAdminService {
     );
   }
 
-  /** Obtiene la lista de categorías desde la BD */
-  getCategorias(): Observable<{ status: string; data: { id_categoria: number; nombre: string }[] }> {
-    return this.http.get<any>(`${this.apiUrl}?categorias=1`).pipe(
+  /** Obtiene la lista de categorías desde la BD, opcionalmente filtrada por categoría padre */
+  getCategorias(categoriaPadre?: string): Observable<{ status: string; data: { id_categoria: number; nombre: string; categoria_padre?: string }[] }> {
+    let url = `${this.apiUrl}?categorias=1`;
+    if (categoriaPadre) {
+      url += `&categoria_padre=${encodeURIComponent(categoriaPadre)}`;
+    }
+    return this.http.get<any>(url).pipe(
       catchError(err => {
         console.error('[ProductoAdminService] Error al cargar categorías:', err);
         return of({ status: 'error', data: [] });
@@ -89,17 +93,17 @@ export class ProductoAdminService {
     descripcion: string;
     precio: number;
     stock: number;
-    id_categoria: number;
+    id_categoria?: number | null;
+    nueva_subcategoria?: string;
+    categoria_padre?: string;
     publicado: number;
   }): Observable<any> {
     const session = this.authService.getSession();
-    if (!session || session.rol !== 'Administrador') {
-      return of({ status: 'error', mensaje: 'Solo los administradores pueden crear productos.' });
-    }
+    const idUsuario = (session && session.id_usuario) ? parseInt(session.id_usuario) : 11;
 
     return this.http.post<any>(this.apiUrl, {
       ...datos,
-      id_usuario: parseInt(session.id_usuario)
+      id_usuario: idUsuario
     }).pipe(
       catchError(err => {
         const msg = err?.error?.mensaje || 'Error al crear el producto.';

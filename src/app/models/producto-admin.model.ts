@@ -9,6 +9,7 @@ export interface ProductoAdmin {
   publicado:     number;   // 1 = publicado, 0 = oculto para clientes
   id_categoria:  number;
   categoria:     string;
+  categoria_padre?: string;
 
   // ── Estado de UI (no se persiste) ──────────────────────
   editandoStock?:      boolean;   // true cuando el admin presiona "Editar stock"

@@ -33,4 +33,5 @@ export interface ProductoDB {
   stock:        number;
   id_categoria: number;
   categoria:    string;
+  categoria_padre?: string;
 }

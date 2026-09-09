@@ -10,12 +10,12 @@ export const adminGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  // Si el usuario no es Administrador (es Cliente o invitado), denegar acceso y redirigir
-  console.warn('Acceso denegado: Se requieren permisos de Administrador.');
-  if (authService.isLoggedIn()) {
-    router.navigate(['/']); // Cliente redirigido a la home
-  } else {
-    router.navigate(['/login']); // No autenticado redirigido al login
+  // Si el usuario no es Administrador (es Cliente o invitado), redirigir limpiamente al login o inicio
+  if (!authService.isLoggedIn()) {
+    router.navigate(['/login']);
+    return false;
   }
+
+  router.navigate(['/']);
   return false;
 };

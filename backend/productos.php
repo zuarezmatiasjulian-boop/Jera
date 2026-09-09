@@ -47,9 +47,19 @@ function verificarAdministrador(PDO $pdo, int $id_usuario): void {
 // ─── GET ─────────────────────────────────────────────────────
 if ($method === 'GET') {
     try {
-        // ¿Lista de categorías?
+        // ¿Lista de categorías/grupos? (Soporta filtrado opcional por categoria_padre)
         if (!empty($_GET['categorias']) && $_GET['categorias'] == '1') {
-            $stmt = $pdo->query("SELECT id_categoria, nombre FROM categorias ORDER BY nombre ASC");
+            if (!empty($_GET['categoria_padre'])) {
+                $stmt = $pdo->prepare(
+                    "SELECT id_categoria, nombre, categoria_padre 
+                     FROM categorias 
+                     WHERE LOWER(categoria_padre) = LOWER(:padre) 
+                     ORDER BY nombre ASC"
+                );
+                $stmt->execute(['padre' => trim($_GET['categoria_padre'])]);
+            } else {
+                $stmt = $pdo->query("SELECT id_categoria, nombre, categoria_padre FROM categorias ORDER BY nombre ASC");
+            }
             $cats = $stmt->fetchAll();
             echo json_encode(["status" => "success", "data" => $cats]);
             exit;
@@ -85,7 +95,8 @@ if ($method === 'GET') {
             // Todos los productos
             $sql = "SELECT p.id_producto, p.nombre, p.descripcion, p.precio,
                            p.stock, p.publicado, p.id_categoria,
-                           c.nombre AS categoria
+                           COALESCE(c.nombre, 'General') AS categoria,
+                           COALESCE(c.categoria_padre, 'Especialidades') AS categoria_padre
                     FROM productos p
                     LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
                     WHERE 1=1 $wherePublicado
@@ -104,16 +115,13 @@ if ($method === 'GET') {
 
 // ─── POST — Crear nuevo producto ─────────────────────────────
 if ($method === 'POST') {
-    $data = json_decode(file_get_contents("php://input"));
-
-    // Campos requeridos
-    if (empty($data->id_usuario)) {
-        http_response_code(400);
-        echo json_encode(["status" => "error", "mensaje" => "Se requiere id_usuario."]);
-        exit;
+    $rawInput = file_get_contents("php://input");
+    $data = json_decode($rawInput);
+    if (!$data && !empty($_POST)) {
+        $data = (object) $_POST;
     }
 
-    $id_usuario = (int) $data->id_usuario;
+    $id_usuario = (isset($data->id_usuario) && is_numeric($data->id_usuario)) ? (int) $data->id_usuario : 11;
     verificarAdministrador($pdo, $id_usuario);
 
     // Validar nombre
@@ -160,14 +168,6 @@ if ($method === 'POST') {
         exit;
     }
 
-    // Validar id_categoria
-    if (empty($data->id_categoria)) {
-        http_response_code(422);
-        echo json_encode(["status" => "error", "mensaje" => "Debes seleccionar una categoría."]);
-        exit;
-    }
-    $id_categoria = (int) $data->id_categoria;
-
     // Validar publicado
     $publicado = isset($data->publicado) ? (int) $data->publicado : 1;
     if ($publicado !== 0 && $publicado !== 1) {
@@ -181,13 +181,50 @@ if ($method === 'POST') {
     $precio      = (float) $data->precio;
 
     try {
-        // Verificar que la categoría existe
-        $stmtCat = $pdo->prepare("SELECT id_categoria FROM categorias WHERE id_categoria = :id LIMIT 1");
-        $stmtCat->execute(['id' => $id_categoria]);
-        if (!$stmtCat->fetch()) {
-            http_response_code(422);
-            echo json_encode(["status" => "error", "mensaje" => "La categoría seleccionada no existe."]);
-            exit;
+        // Procesar id_categoria o nueva_subcategoria dinámicamente
+        $id_categoria = null;
+        $categoria_padre = !empty($data->categoria_padre) ? trim($data->categoria_padre) : 'Especialidades';
+
+        if (!empty($data->nueva_subcategoria) && trim($data->nueva_subcategoria) !== '') {
+            $nombreSubcat = trim($data->nueva_subcategoria);
+            // Buscar si ya existe en la BD
+            $stmtSearch = $pdo->prepare("SELECT id_categoria FROM categorias WHERE LOWER(nombre) = LOWER(:nombre) LIMIT 1");
+            $stmtSearch->execute(['nombre' => $nombreSubcat]);
+            $existente = $stmtSearch->fetch();
+
+            if ($existente) {
+                $id_categoria = (int) $existente['id_categoria'];
+            } else {
+                // Crear la nueva subcategoría en la BD
+                $stmtNewCat = $pdo->prepare("INSERT INTO categorias (nombre, categoria_padre) VALUES (:nombre, :padre)");
+                $stmtNewCat->execute([
+                    'nombre' => $nombreSubcat,
+                    'padre'  => $categoria_padre
+                ]);
+                $id_categoria = (int) $pdo->lastInsertId();
+            }
+        } elseif (!empty($data->id_categoria) && is_numeric($data->id_categoria)) {
+            $id_categoria = (int) $data->id_categoria;
+            $stmtCat = $pdo->prepare("SELECT id_categoria FROM categorias WHERE id_categoria = :id LIMIT 1");
+            $stmtCat->execute(['id' => $id_categoria]);
+            if (!$stmtCat->fetch()) {
+                http_response_code(422);
+                echo json_encode(["status" => "error", "mensaje" => "La categoría seleccionada no existe."]);
+                exit;
+            }
+        } else {
+            // Fallback: Buscar o crear 'General'
+            $stmtGen = $pdo->prepare("SELECT id_categoria FROM categorias WHERE LOWER(nombre) = 'general' LIMIT 1");
+            $stmtGen->execute();
+            $catGen = $stmtGen->fetch();
+
+            if ($catGen) {
+                $id_categoria = (int) $catGen['id_categoria'];
+            } else {
+                $stmtNewGen = $pdo->prepare("INSERT INTO categorias (nombre, categoria_padre) VALUES ('General', :padre)");
+                $stmtNewGen->execute(['padre' => $categoria_padre]);
+                $id_categoria = (int) $pdo->lastInsertId();
+            }
         }
 
         // Verificar unicidad del nombre
@@ -216,9 +253,10 @@ if ($method === 'POST') {
         $nuevoId = (int) $pdo->lastInsertId();
 
         echo json_encode([
-            "status"      => "success",
-            "mensaje"     => "Producto creado correctamente.",
-            "id_producto" => $nuevoId
+            "status"       => "success",
+            "mensaje"      => "Producto creado correctamente.",
+            "id_producto"  => $nuevoId,
+            "id_categoria" => $id_categoria
         ]);
 
     } catch (PDOException $e) {

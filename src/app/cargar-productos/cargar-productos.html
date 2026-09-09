@@ -54,6 +54,7 @@
               <select id="categoria"
                       name="categoria"
                       [(ngModel)]="categoriaSeleccionada"
+                      (change)="onCategoriaChange()"
                       class="form-input form-select"
                       required>
                 <option value="Cremas Heladas">🍦 Cremas Heladas</option>
@@ -64,24 +65,61 @@
               </select>
             </div>
 
-            <!-- Subcategoría / Grupo (viene de la tabla categorias en la BD) -->
+            <!-- Subcategoría / Grupo (BD + Creación Dinámica) -->
             <div class="form-group half">
-              <label for="subcategoria">Subcategoría / Grupo</label>
-              <select id="subcategoria"
-                      name="subcategoria"
-                      [(ngModel)]="idCategoriaSeleccionada"
-                      class="form-input form-select"
-                      required>
-                <option *ngIf="cargandoCategorias" [ngValue]="null" disabled>Cargando...</option>
-                <option *ngIf="!cargandoCategorias && categoriasDB.length === 0" [ngValue]="null" disabled>
-                  Sin grupos disponibles
-                </option>
-                <option *ngFor="let cat of categoriasDB" [ngValue]="cat.id_categoria">
-                  🏷️ {{ cat.nombre }}
-                </option>
-              </select>
-              <span class="stock-input-hint" *ngIf="!cargandoCategorias && categoriasDB.length === 0">
-                ⚠️ No se encontraron grupos en la BD.
+              <div class="subcat-label-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label for="subcategoria" style="margin: 0;">Subcategoría / Grupo</label>
+                <button type="button"
+                        *ngIf="!creandoNuevaSubcategoria"
+                        (click)="activarNuevaSubcategoria()"
+                        class="btn-link-action"
+                        style="background: none; border: none; color: #ff6b6b; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                  ➕ Nueva
+                </button>
+              </div>
+
+              <!-- Selector normal -->
+              <div *ngIf="!creandoNuevaSubcategoria" class="select-wrapper">
+                <select id="subcategoria"
+                        name="subcategoria"
+                        [(ngModel)]="idCategoriaSeleccionada"
+                        (change)="onSubcategoriaSelectChange($event)"
+                        class="form-input form-select"
+                        required>
+                  <option *ngIf="cargandoCategorias" [ngValue]="null" disabled>Cargando...</option>
+                  <option *ngIf="!cargandoCategorias && categoriasDB.length === 0" [ngValue]="null" disabled>
+                    Sin grupos cargados
+                  </option>
+                  <option *ngFor="let cat of categoriasDB" [ngValue]="cat.id_categoria">
+                    🏷️ {{ cat.nombre }}
+                  </option>
+                  <option value="__NUEVO__" style="font-weight: bold; color: #ff6b6b;">
+                    ➕ + Crear nueva subcategoría...
+                  </option>
+                </select>
+              </div>
+
+              <!-- Input de creación dinámica sobre la marcha -->
+              <div *ngIf="creandoNuevaSubcategoria" class="custom-subcat-input-wrapper" style="display: flex; gap: 8px;">
+                <input type="text"
+                       id="nuevaSubcategoriaNombre"
+                       name="nuevaSubcategoriaNombre"
+                       [(ngModel)]="nuevaSubcategoriaNombre"
+                       placeholder="Nombre de la subcategoría..."
+                       class="form-input"
+                       style="flex: 1;"
+                       required>
+                <button type="button"
+                        *ngIf="categoriasDB.length > 0"
+                        (click)="cancelarNuevaSubcategoria()"
+                        class="btn-cancel-subcat"
+                        style="padding: 8px 12px; background: #333; color: #ccc; border: 1px solid #555; border-radius: 8px; cursor: pointer; font-size: 0.85rem;"
+                        title="Volver al selector">
+                  ✖
+                </button>
+              </div>
+              <span class="stock-input-hint" *ngIf="creandoNuevaSubcategoria">
+                ✨ La subcategoría se guardará en la BD vinculada a <strong>{{ categoriaSeleccionada }}</strong>.
               </span>
             </div>
 
@@ -164,7 +202,10 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-submit" [disabled]="guardandoProducto">
+          <button type="submit"
+                  class="btn-submit"
+                  [disabled]="guardandoProducto || !isFormularioValido"
+                  [class.btn-disabled]="guardandoProducto || !isFormularioValido">
             <span *ngIf="!guardandoProducto">✨ Guardar en la Base de Datos</span>
             <span *ngIf="guardandoProducto" class="mini-spinner-inline"></span>
             <span *ngIf="guardandoProducto"> Guardando...</span>
