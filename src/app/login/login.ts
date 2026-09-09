@@ -84,7 +84,7 @@ export class LoginComponent implements OnInit {
     );
   }
 
-  // Petición HTTP optimizada y veloz con fallback inmediato entre localhost y 127.0.0.1
+  // Petición HTTP a través del proxy de Angular (/backend)
   private async fastPost(urlPath: string, bodyObj: any): Promise<Response> {
     const options: RequestInit = {
       method: 'POST',
@@ -92,18 +92,15 @@ export class LoginComponent implements OnInit {
       body: JSON.stringify(bodyObj)
     };
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(`http://localhost/sistema-ventas/${urlPath}`, { ...options, signal: controller.signal });
+      const res = await fetch(`/backend/${urlPath}`, { ...options, signal: controller.signal });
       clearTimeout(timeoutId);
       return res;
-    } catch {
-      const controllerAlt = new AbortController();
-      const timeoutIdAlt = setTimeout(() => controllerAlt.abort(), 2500);
-      const resAlt = await fetch(`http://127.0.0.1/sistema-ventas/${urlPath}`, { ...options, signal: controllerAlt.signal });
-      clearTimeout(timeoutIdAlt);
-      return resAlt;
+    } catch (err) {
+      clearTimeout(timeoutId);
+      throw err;
     }
   }
 
@@ -228,7 +225,7 @@ export class LoginComponent implements OnInit {
       }
     } catch (err) {
       console.error('Error al conectar:', err);
-      this.errorMsg = 'No se pudo establecer conexión con el servidor (http://localhost/sistema-ventas/). Comprueba que Apache y MySQL estén iniciados en XAMPP.';
+      this.errorMsg = 'No se pudo establecer conexión con el servidor. Comprueba que Apache y MySQL estén iniciados en XAMPP.';
     } finally {
       this.loading = false;
     }
@@ -242,7 +239,7 @@ export class LoginComponent implements OnInit {
     this.loading    = true;
 
     try {
-      const response = await fetch('http://localhost/sistema-ventas/recuperar.php', {
+      const response = await fetch('/backend/recuperar.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ correo: this.forgotCorreo })
