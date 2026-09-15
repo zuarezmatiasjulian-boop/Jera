@@ -1,19 +1,21 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import { AuthService } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
 import { CarritoService } from '../services/carrito.service';
+import { ProductoAdminService } from '../services/producto-admin.service';
 import { Oferta } from '../models/oferta.model';
 
 export interface Product {
   id: string;
+  id_producto?: number;   // ID numérico real de la base de datos MySQL
   name: string;
   description: string;
   price: number;
-  stock: number;        // Stock disponible (real o estimado)
+  stock: number;        // Stock disponible real de la BD
   emoji: string;
   category?: string;
   subcategory?: string;
@@ -66,25 +68,6 @@ export const CATALOG_STRUCTURE: CategoryStructure[] = [
   }
 ];
 
-// Stock estimado por defecto (se usa si no hay backend)
-// Los productos de BD tendrán su stock real
-const DEFAULT_STOCK = 50;
-
-const DEFAULT_PRODUCTS: Product[] = [
-  { id: 'def-2', name: 'Chocolate Premium', description: 'Cacao de origen belga, intenso y cremoso. El favorito de siempre.', price: 420, stock: DEFAULT_STOCK, emoji: '🍫', isFeatured: true, category: 'Cremas Heladas', subcategory: 'Chocolates' },
-  { id: 'def-7', name: 'Chocolate con Almendras', description: 'Chocolate semiamargo con crocantes almendras tostadas.', price: 450, stock: DEFAULT_STOCK, emoji: '🍫', category: 'Cremas Heladas', subcategory: 'Chocolates' },
-  { id: 'def-8', name: 'Super Chocolate Suizo', description: 'Chocolate amargo 70% con dulce de leche natural veteado.', price: 460, stock: DEFAULT_STOCK, emoji: '🍫', isFeatured: true, category: 'Cremas Heladas', subcategory: 'Chocolates' },
-
-  { id: 'def-6', name: 'Dulce de Leche Clásico', description: 'El clásico argentino en su máxima expresión cremosa.', price: 380, stock: DEFAULT_STOCK, emoji: '🥜', category: 'Cremas Heladas', subcategory: 'Dulces de Leche' },
-  { id: 'def-9', name: 'Dulce de Leche Granizado', description: 'Con virutas de chocolate semiamargo crujiente.', price: 400, stock: DEFAULT_STOCK, emoji: '🥜', category: 'Cremas Heladas', subcategory: 'Dulces de Leche' },
-
-  { id: 'def-1', name: 'Frutilla Artesanal', description: 'Frutillas frescas de temporada con un toque de vainilla.', price: 350, stock: DEFAULT_STOCK, emoji: '🍓', category: 'Sorbetes & Frutales', subcategory: 'Frutales' },
-  { id: 'def-3', name: 'Mango & Maracuyá', description: 'Tropical y refrescante, perfecto para los días de calor.', price: 390, stock: DEFAULT_STOCK, emoji: '🥭', category: 'Sorbetes & Frutales', subcategory: 'Frutales' },
-  { id: 'def-4', name: 'Limón Sorbete', description: 'Cítrico y liviano, elaborado con limones exprimidos al momento.', price: 340, stock: DEFAULT_STOCK, emoji: '🍋', category: 'Sorbetes & Frutales', subcategory: 'Frutales' },
-
-  { id: 'def-5', name: 'Arándano & Crema', description: 'Mezcla perfecta de frutos del bosque con crema suave.', price: 410, stock: DEFAULT_STOCK, emoji: '🫐', category: 'Cremas Heladas', subcategory: 'Cremas' }
-];
-
 @Component({
   selector: 'app-productos',
   standalone: true,
@@ -95,6 +78,7 @@ const DEFAULT_PRODUCTS: Product[] = [
 export class ProductosComponent implements OnInit {
 
   products: Product[] = [];
+  cargandoProductos: boolean = false;
   isLoggedIn: boolean = false;
   isAdmin: boolean = false;
   isCliente: boolean = false;
@@ -113,7 +97,9 @@ export class ProductosComponent implements OnInit {
     public authService: AuthService,
     public ofertaService: OfertaService,
     public carritoService: CarritoService,
-    private route: ActivatedRoute
+    public productoAdminService: ProductoAdminService,
+    private route: ActivatedRoute,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
@@ -121,8 +107,8 @@ export class ProductosComponent implements OnInit {
     this.checkSession();
     this.subscribeOfertas();
     this.listenQueryParams();
-    // Si es cliente, cargar el carrito para el badge del navbar
-    if (this.isCliente) {
+    // Si es cliente y en el navegador, cargar el carrito para el badge del navbar
+    if (this.isCliente && isPlatformBrowser(this.platformId)) {
       this.carritoService.cargarCarrito().subscribe();
     }
   }
@@ -162,30 +148,61 @@ export class ProductosComponent implements OnInit {
     this.userName   = '';
   }
 
+  getEmoji(nombre: string): string {
+    const n = nombre.toLowerCase();
+    if (n.includes('chocolate'))      return '🍫';
+    if (n.includes('frutilla'))       return '🍓';
+    if (n.includes('mango'))          return '🥭';
+    if (n.includes('limón') || n.includes('limon')) return '🍋';
+    if (n.includes('arándano') || n.includes('arandano')) return '🫐';
+    if (n.includes('vainilla'))       return '🍦';
+    if (n.includes('dulce de leche')) return '🥜';
+    if (n.includes('palet'))          return '🍭';
+    if (n.includes('bombon'))         return '🍬';
+    if (n.includes('torta'))          return '🎂';
+    if (n.includes('copa'))           return '🍧';
+    return '🍨';
+  }
+
   loadProducts(): void {
-    let customProducts: Product[] = [];
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const data = localStorage.getItem('custom_products');
-      if (data) {
-        try {
-          const parsed = JSON.parse(data);
-          // Asegurar que tengan el campo stock
-          customProducts = parsed.map((p: any) => ({ ...p, stock: p.stock ?? DEFAULT_STOCK }));
-        } catch (e) {
-          console.error('Error reading custom products', e);
-        }
-      }
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
     }
-    // Inicializar campos de UI del carrito
-    const base = [...DEFAULT_PRODUCTS, ...customProducts].map(p => ({
-      ...p,
-      cantidadSeleccionada: 1,
-      agregandoAlCarrito: false,
-      mensajeCarrito: '',
-      mensajeCarritoTipo: undefined as 'success' | 'error' | undefined
-    }));
-    this.products = base;
-    this.generarSubcategoriasList();
+    this.cargandoProductos = true;
+    this.productoAdminService.getProductosPublicados().subscribe({
+      next: (res) => {
+        this.cargandoProductos = false;
+        if (res && res.status === 'success' && Array.isArray(res.data)) {
+          this.products = res.data
+            .filter((p: any) => Number(p.publicado) === 1 && Number(p.stock) > 0)
+            .map((p: any) => ({
+              id: String(p.id_producto),
+              id_producto: Number(p.id_producto),
+              name: p.nombre,
+              description: p.descripcion,
+              price: Number(p.precio),
+              stock: Number(p.stock),
+              emoji: this.getEmoji(p.nombre),
+              category: p.categoria_padre || 'Cremas Heladas',
+              subcategory: p.categoria || 'Clásicos',
+              id_categoria: p.id_categoria ? Number(p.id_categoria) : undefined,
+              cantidadSeleccionada: 1,
+              agregandoAlCarrito: false,
+              mensajeCarrito: '',
+              mensajeCarritoTipo: undefined as 'success' | 'error' | undefined
+            }));
+        } else {
+          this.products = [];
+        }
+        this.generarSubcategoriasList();
+      },
+      error: (err) => {
+        this.cargandoProductos = false;
+        console.error('Error al cargar productos desde la base de datos:', err);
+        this.products = [];
+        this.generarSubcategoriasList();
+      }
+    });
   }
 
   generarSubcategoriasList(): void {
@@ -277,20 +294,17 @@ export class ProductosComponent implements OnInit {
   }
 
   /**
-   * Agrega el producto al carrito usando el CarritoService.
-   * El ID del producto para el backend debe ser numérico.
-   * Los productos del catálogo hardcodeado tienen ids tipo "def-2";
-   * para esos, usamos un mapeo simple al índice.
-   * Los productos de BD tienen IDs numéricos directamente.
+   * Agrega el producto al carrito usando el id_producto numérico de la BD.
    */
   agregarAlCarrito(producto: Product): void {
-    if (!this.isCliente) return;
+    if (!this.isCliente) {
+      this.mostrarMensajeProducto(producto, 'error', 'Iniciá sesión como Cliente para agregar productos al carrito.');
+      return;
+    }
 
-    // Extraer id numérico
-    const idNumerico = this.extraerIdNumerico(producto.id);
-    if (idNumerico === null) {
-      this.mostrarMensajeProducto(producto, 'error',
-        'Este producto aún no está disponible en el sistema. Contactá con el local.');
+    const id_producto = producto.id_producto ?? Number(producto.id);
+    if (!id_producto || isNaN(id_producto)) {
+      this.mostrarMensajeProducto(producto, 'error', 'ID de producto no válido.');
       return;
     }
 
@@ -305,42 +319,31 @@ export class ProductosComponent implements OnInit {
     producto.agregandoAlCarrito = true;
     producto.mensajeCarrito = '';
 
-    this.carritoService.agregarProducto(idNumerico, cantidad).subscribe({
+    this.carritoService.agregarProducto(id_producto, cantidad).subscribe({
       next: (res) => {
         producto.agregandoAlCarrito = false;
-        if (res.status === 'success') {
+        if (res && res.status === 'success') {
           producto.cantidadSeleccionada = 1; // Resetear selector
           this.mostrarMensajeProducto(producto, 'success',
             res.accion === 'actualizado'
               ? `✅ Cantidad actualizada en el carrito.`
               : `✅ ¡Agregado al carrito!`);
         } else {
-          this.mostrarMensajeProducto(producto, 'error', res.mensaje || 'No se pudo agregar al carrito.');
+          this.mostrarMensajeProducto(producto, 'error', res?.mensaje || 'No se pudo agregar al carrito.');
         }
       },
-      error: () => {
+      error: (err) => {
         producto.agregandoAlCarrito = false;
+        console.error('[ProductosComponent] Error al agregar producto:', err);
         this.mostrarMensajeProducto(producto, 'error', 'Error de conexión. Verificá que el servidor esté activo.');
       }
     });
   }
 
-  /**
-   * Convierte el ID del producto al número esperado por el backend.
-   * IDs numéricos directos → retorna el número.
-   * IDs tipo "def-N" → retorna null (no existen en la BD aún).
-   */
-  private extraerIdNumerico(id: string): number | null {
-    if (/^\d+$/.test(id)) {
-      return parseInt(id, 10);
-    }
-    // Si tiene prefijo numérico como "123-algo", intentar parsear
-    const match = id.match(/^(\d+)/);
-    if (match) {
-      return parseInt(match[1], 10);
-    }
-    // IDs tipo "def-N" no tienen correspondencia en BD
-    return null;
+  abrirCarrito(event?: Event): void {
+    if (event) event.preventDefault();
+    this.carritoService.cargarCarrito().subscribe();
+    this.carritoService.openDrawer();
   }
 
   private mostrarMensajeProducto(

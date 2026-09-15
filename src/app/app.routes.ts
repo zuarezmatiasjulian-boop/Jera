@@ -14,7 +14,7 @@ export const routes: Routes = [
   { path: '',                 component: HomeComponent },
   { path: 'productos',        component: ProductosComponent },
   { path: 'login',            component: LoginComponent },
-  { path: 'carrito',          component: CarritoComponent,          canActivate: [clienteGuard] },
+  { path: 'carrito',          redirectTo: 'productos' },
   { path: 'admin',            component: AdminComponent,            canActivate: [adminGuard] },
   { path: 'dashboard',        component: DashboardComponent,        canActivate: [adminGuard] },
   { path: 'cargar-productos', component: CargarProductosComponent,  canActivate: [adminGuard] },

@@ -65,10 +65,10 @@ if ($method === 'GET') {
             exit;
         }
 
-        // ¿Solo publicados? (para el catálogo del cliente)
+        // ¿Solo publicados y con stock? (para el catálogo del cliente)
         $soloPublicados = !empty($_GET['publicados']) && $_GET['publicados'] == '1';
 
-        $wherePublicado = $soloPublicados ? "AND p.publicado = 1" : "";
+        $wherePublicado = $soloPublicados ? "AND p.publicado = 1 AND p.stock > 0" : "";
 
         if (!empty($_GET['id'])) {
             // Un producto específico por id

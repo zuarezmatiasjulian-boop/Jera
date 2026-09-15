@@ -13,14 +13,29 @@ export class CarritoService {
 
   // Signal reactivo con los items del carrito
   private _items = signal<CarritoItem[]>([]);
+  // Signal reactivo para el estado del carrito lateral (offcanvas)
+  private _isDrawerOpen = signal<boolean>(false);
 
   // Computed signals para totales (recalculan automáticamente al cambiar _items)
   readonly items         = this._items.asReadonly();
+  readonly isDrawerOpen  = this._isDrawerOpen.asReadonly();
   readonly totalItems    = computed(() => this._items().reduce((acc, i) => acc + i.cantidad, 0));
   readonly totalGeneral  = computed(() =>
     this._items().reduce((acc, i) => acc + (i.precio_unitario * i.cantidad), 0)
   );
   readonly cantidadLineas = computed(() => this._items().length);
+
+  openDrawer(): void {
+    this._isDrawerOpen.set(true);
+  }
+
+  closeDrawer(): void {
+    this._isDrawerOpen.set(false);
+  }
+
+  toggleDrawer(): void {
+    this._isDrawerOpen.update(v => !v);
+  }
 
   constructor(
     private http: HttpClient,
@@ -88,8 +103,9 @@ export class CarritoService {
     }).pipe(
       tap(res => {
         if (res && res.status === 'success') {
-          // Recargar para tener datos frescos del backend
+          // Recargar para tener datos frescos del backend y abrir el carrito lateral
           this.cargarCarrito().subscribe();
+          this.openDrawer();
         }
       }),
       catchError(err => {

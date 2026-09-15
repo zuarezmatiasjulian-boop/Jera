@@ -26,6 +26,16 @@ export class ProductoAdminService {
     );
   }
 
+  /** Obtiene únicamente los productos publicados y con stock desde la BD (para el cliente) */
+  getProductosPublicados(): Observable<ProductosAdminResponse> {
+    return this.http.get<ProductosAdminResponse>(`${this.apiUrl}?publicados=1`).pipe(
+      catchError(err => {
+        console.error('[ProductoAdminService] Error al cargar productos publicados:', err);
+        return of({ status: 'error', data: [] });
+      })
+    );
+  }
+
   /**
    * Actualiza el stock de un producto en la BD.
    * Solo Administradores. Valida en frontend antes de llamar al backend.

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 
 import { AuthService } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
+import { CarritoService } from '../services/carrito.service';
 import { Oferta } from '../models/oferta.model';
 
 export interface Product {
@@ -65,6 +66,7 @@ export class HomeComponent implements OnInit {
   navScrolled: boolean = false;
   isLoggedIn: boolean = false;
   isAdmin: boolean = false;
+  isCliente: boolean = false;
   userName: string = '';
 
   ofertasVigentes: Oferta[] = [];
@@ -74,12 +76,23 @@ export class HomeComponent implements OnInit {
 
   constructor(
     public authService: AuthService,
-    public ofertaService: OfertaService
+    public ofertaService: OfertaService,
+    public carritoService: CarritoService
   ) {}
 
   ngOnInit(): void {
     this.checkSession();
     this.subscribeOfertas();
+  }
+
+  get carritoTotalItems(): number {
+    return this.carritoService.totalItems();
+  }
+
+  abrirCarrito(event?: Event): void {
+    if (event) event.preventDefault();
+    this.carritoService.cargarCarrito().subscribe();
+    this.carritoService.openDrawer();
   }
 
   subscribeOfertas(): void {
@@ -90,8 +103,9 @@ export class HomeComponent implements OnInit {
 
   checkSession(): void {
     this.isLoggedIn = this.authService.isLoggedIn();
-    this.isAdmin = this.authService.isAdministrador();
-    const session = this.authService.getSession();
+    this.isAdmin    = this.authService.isAdministrador();
+    this.isCliente  = this.authService.isCliente();
+    const session   = this.authService.getSession();
     if (session) {
       this.userName = session.nombre || session.username;
     }

@@ -1,0 +1,108 @@
+<!-- Offcanvas Drawer Backdrop -->
+<div class="drawer-backdrop" [class.open]="isDrawerOpen" (click)="close()"></div>
+
+<!-- Offcanvas Side Drawer Panel -->
+<aside class="drawer-panel" [class.open]="isDrawerOpen">
+  
+  <!-- ===== HEADER DEL PANEL ===== -->
+  <div class="drawer-header">
+    <div class="header-title">
+      <span class="header-icon">🛒</span>
+      <h2>Mi Carrito</h2>
+      <span class="badge-count" *ngIf="totalItems > 0">{{ totalItems }}</span>
+    </div>
+    <button class="btn-close-drawer" (click)="close()" title="Cerrar carrito" aria-label="Cerrar carrito">
+      ✕
+    </button>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div class="drawer-toast" *ngIf="mensajeToast" [class.toast-error]="mensajeToastTipo === 'error'" [class.toast-success]="mensajeToastTipo === 'success'">
+    <span>{{ mensajeToast }}</span>
+  </div>
+
+  <!-- ===== CUERPO / LISTA DE PRODUCTOS ===== -->
+  <div class="drawer-body">
+
+    <!-- ESTADO VACÍO -->
+    <div class="empty-drawer" *ngIf="items.length === 0">
+      <div class="empty-icon">🍦</div>
+      <h3>Tu carrito está vacío</h3>
+      <p>Agregá tus helados favoritos desde el catálogo para iniciar tu pedido.</p>
+    </div>
+
+    <!-- LISTA DE ÍTEMS -->
+    <div class="items-list" *ngIf="items.length > 0">
+      <div class="drawer-item-card" *ngFor="let item of items" [class.item-removing]="itemEliminando === item.id_carrito">
+        
+        <!-- Emoji / Miniatura -->
+        <div class="item-thumb">
+          <span>{{ item.emoji || '🍨' }}</span>
+        </div>
+
+        <!-- Info del producto -->
+        <div class="item-details">
+          <h4 class="item-title">{{ item.nombre }}</h4>
+          <div class="item-price-row">
+            <span class="item-unit-price">${{ formatPrice(item.precio_unitario) }} c/u</span>
+          </div>
+
+          <!-- Selector de Cantidad (- / +) -->
+          <div class="item-qty-bar">
+            <button class="qty-btn"
+                    (click)="disminuirCantidad(item)"
+                    [disabled]="item.cantidad <= 1 || itemActualizando === item.id_carrito"
+                    title="Disminuir cantidad">
+              −
+            </button>
+            <span class="qty-val" [class.loading]="itemActualizando === item.id_carrito">
+              {{ item.cantidad }}
+            </span>
+            <button class="qty-btn"
+                    (click)="aumentarCantidad(item)"
+                    [disabled]="item.cantidad >= item.stock || itemActualizando === item.id_carrito"
+                    title="Aumentar cantidad">
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtotal & Acciones -->
+        <div class="item-actions-col">
+          <button class="btn-delete-item"
+                  (click)="eliminarItem(item)"
+                  [disabled]="itemEliminando === item.id_carrito"
+                  title="Eliminar producto"
+                  aria-label="Eliminar producto">
+            🗑️
+          </button>
+          <span class="item-subtotal-val">${{ formatPrice(item.precio_unitario * item.cantidad) }}</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== RESUMEN Y FOOTER ===== -->
+  <div class="drawer-footer" *ngIf="items.length > 0">
+    <div class="summary-section">
+      <div class="summary-row">
+        <span>Subtotal ({{ totalItems }} {{ totalItems === 1 ? 'unidad' : 'unidades' }})</span>
+        <span>${{ formatPrice(totalGeneral) }}</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <span class="total-price">${{ formatPrice(totalGeneral) }}</span>
+      </div>
+    </div>
+
+    <button class="btn-checkout-drawer"
+            (click)="iniciarCompra()"
+            [disabled]="procesandoPedido || items.length === 0">
+      <span *ngIf="!procesandoPedido">🛍️ Iniciar compra</span>
+      <span *ngIf="procesandoPedido" class="btn-spinner"></span>
+    </button>
+  </div>
+
+</aside>

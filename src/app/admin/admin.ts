@@ -6,19 +6,12 @@ import { AuthService, UserSession } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
 import { Oferta } from '../models/oferta.model';
 
+import { ProductoAdminService } from '../services/producto-admin.service';
+
 export interface ProductOption {
   id: string;
   name: string;
 }
-
-const DEFAULT_PRODUCTS: ProductOption[] = [
-  { id: 'def-1', name: 'Frutilla 🍓' },
-  { id: 'def-2', name: 'Chocolate Premium 🍫' },
-  { id: 'def-3', name: 'Mango & Maracuyá 🥭' },
-  { id: 'def-4', name: 'Limón Sorbete 🍋' },
-  { id: 'def-5', name: 'Arándano & Crema 🫐' },
-  { id: 'def-6', name: 'Dulce de Leche 🥜' }
-];
 
 @Component({
   selector: 'app-admin',
@@ -53,6 +46,7 @@ export class AdminComponent implements OnInit {
   constructor(
     public authService: AuthService,
     public ofertaService: OfertaService,
+    public productoAdminService: ProductoAdminService,
     private router: Router
   ) {}
 
@@ -65,18 +59,19 @@ export class AdminComponent implements OnInit {
   }
 
   cargarProductos(): void {
-    let custom: any[] = [];
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const stored = localStorage.getItem('custom_products');
-      if (stored) {
-        try { custom = JSON.parse(stored); } catch (e) {}
+    this.productoAdminService.getProductos().subscribe({
+      next: (res) => {
+        if (res && res.status === 'success' && Array.isArray(res.data)) {
+          this.productosDisponibles = res.data.map(p => ({
+            id: String(p.id_producto),
+            name: `${p.nombre}`
+          }));
+        }
+      },
+      error: (err) => {
+        console.error('Error al cargar productos en Admin:', err);
       }
-    }
-    const customOptions: ProductOption[] = custom.map(p => ({
-      id: String(p.id),
-      name: `${p.name} ${p.emoji || ''}`
-    }));
-    this.productosDisponibles = [...DEFAULT_PRODUCTS, ...customOptions];
+    });
   }
 
   setTab(tab: string): void {

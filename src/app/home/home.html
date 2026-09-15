@@ -69,6 +69,14 @@
         <span class="nav-label">PANEL ADMIN</span>
         <span class="nav-underline"></span>
       </a>
+
+      <!-- BOTÓN CARRITO EN NAVBAR — solo para clientes -->
+      <a (click)="abrirCarrito($event)" class="nav-item nav-carrito" *ngIf="isCliente" style="cursor: pointer;">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">MI CARRITO</span>
+        <span class="nav-underline"></span>
+        <span class="nav-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
+      </a>
     </nav>
 
     <div class="auth-buttons">
@@ -76,6 +84,10 @@
         <span class="user-greeting">👋 Hola, {{ userName }}</span>
         <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin">
           PANEL ADMIN
+        </button>
+        <button (click)="abrirCarrito($event)" class="btn-auth btn-carrito" *ngIf="isCliente">
+          🛒
+          <span class="btn-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
         </button>
         <button (click)="cerrarSesion()" class="btn-auth btn-logout">
           CERRAR SESIÓN
