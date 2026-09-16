@@ -291,9 +291,69 @@
   border-color: rgba(198, 156, 109, 0.4);
 }
 
+/* ── Tarjeta Destacada: tema marrón oscuro ── */
 .menu-card.featured {
-  background: linear-gradient(180deg, #ffffff 0%, #fffbf6 100%);
+  background: linear-gradient(160deg, #4a3525 0%, #3e2723 60%, #2e1c14 100%);
   border: 2px solid #c69c6d;
+  box-shadow:
+    0 8px 30px rgba(62, 39, 35, 0.45),
+    0 0 0 1px rgba(198, 156, 109, 0.25) inset;
+}
+
+.menu-card.featured:hover {
+  transform: translateY(-10px);
+  box-shadow:
+    0 18px 45px rgba(62, 39, 35, 0.6),
+    0 0 0 1px rgba(198, 156, 109, 0.4) inset;
+  border-color: #e8c27a;
+}
+
+/* Título del producto */
+.menu-card.featured h3 {
+  color: #f5ede3;
+}
+
+/* Descripción */
+.menu-card.featured p {
+  color: rgba(245, 237, 227, 0.7);
+}
+
+/* Badge de subcategoría */
+.menu-card.featured .menu-cat-badge {
+  background: rgba(198, 156, 109, 0.2);
+  color: #e8c27a;
+  border: 1px solid rgba(198, 156, 109, 0.3);
+}
+
+/* Precio normal */
+.menu-card.featured .menu-price {
+  color: #e8c27a;
+}
+
+/* Precio tachado (con oferta) */
+.menu-card.featured .menu-price-old {
+  color: rgba(245, 237, 227, 0.45);
+}
+
+/* Precio con descuento */
+.menu-card.featured .menu-price-new {
+  color: #ff8a80;
+}
+
+/* Separador de la sección carrito */
+.menu-card.featured .carrito-section {
+  border-top-color: rgba(198, 156, 109, 0.25);
+}
+
+/* Indicador de stock */
+.menu-card.featured .stock-indicator {
+  color: #81c784;
+}
+.menu-card.featured .stock-indicator.stock-low {
+  color: #ffb74d;
+}
+.menu-card.featured .stock-indicator.sin-stock {
+  color: #ef9a9a;
 }
 
 .menu-card.has-offer {
@@ -305,12 +365,20 @@
   position: absolute;
   top: 14px;
   right: 14px;
-  background: #3d2b1f;
-  color: #e8b88a;
+  background: linear-gradient(135deg, #c69c6d, #e8c27a);
+  color: #3d2b1f;
   font-size: 11px;
   font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: 5px 11px;
+  border-radius: 50px;
+  box-shadow: 0 3px 10px rgba(198, 156, 109, 0.45);
+  letter-spacing: 0.3px;
+  animation: shimmerBadge 3s ease-in-out infinite;
+}
+
+@keyframes shimmerBadge {
+  0%, 100% { box-shadow: 0 3px 10px rgba(198, 156, 109, 0.45); }
+  50%       { box-shadow: 0 4px 18px rgba(198, 156, 109, 0.75); }
 }
 
 .menu-badge-offer {

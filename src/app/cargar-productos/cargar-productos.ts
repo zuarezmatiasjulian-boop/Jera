@@ -233,6 +233,7 @@ export class CargarProductosComponent implements OnInit {
       precio:          this.precio,
       stock:           Number(this.stockInicial),
       publicado:       this.publicadoInicial ? 1 : 0,
+      es_destacado:    this.esDestacado ? 1 : 0,
       categoria_padre: this.categoriaSeleccionada
     };
 
@@ -260,6 +261,7 @@ export class CargarProductosComponent implements OnInit {
             precio: payload.precio,
             stock: payload.stock,
             publicado: payload.publicado,
+            es_destacado: payload.es_destacado,
             id_categoria: res.id_categoria || payload.id_categoria || 0,
             categoria: subcatNombre,
             categoria_padre: payload.categoria_padre || this.categoriaSeleccionada,

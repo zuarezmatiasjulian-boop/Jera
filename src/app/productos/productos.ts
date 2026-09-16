@@ -186,12 +186,23 @@ export class ProductosComponent implements OnInit {
               category: p.categoria_padre || 'Cremas Heladas',
               subcategory: p.categoria || 'Clásicos',
               id_categoria: p.id_categoria ? Number(p.id_categoria) : undefined,
+              isFeatured: Number(p.es_destacado) === 1 || p.es_destacado === true || p.es_destacado === '1',
               cantidadSeleccionada: 1,
               agregandoAlCarrito: false,
               mensajeCarrito: '',
               mensajeCarritoTipo: undefined as 'success' | 'error' | undefined
             }));
+
+          // 🔍 Diagnóstico: verifica en Consola del navegador qué llega del backend
+          console.log('[Catálogo] Productos con isFeatured:', this.products.map(p => ({
+            id: p.id,
+            nombre: p.name,
+            isFeatured: p.isFeatured,
+            raw_es_destacado: (res.data.find((r: any) => String(r.id_producto) === p.id) as any)?.es_destacado
+          })));
+
         } else {
+          console.warn('[Catálogo] Respuesta inesperada del backend:', res);
           this.products = [];
         }
         this.generarSubcategoriasList();

@@ -107,6 +107,7 @@ export class ProductoAdminService {
     nueva_subcategoria?: string;
     categoria_padre?: string;
     publicado: number;
+    es_destacado: number;   // 1 = destacado, 0 = normal
   }): Observable<any> {
     const session = this.authService.getSession();
     if (!session || session.rol !== 'Administrador') {
