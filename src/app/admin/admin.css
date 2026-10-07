@@ -662,3 +662,362 @@
   color: #3d2b1f;
   font-weight: 700;
 }
+
+/* ===== PEDIDOS — TABLA TIEMPO REAL ===== */
+
+/* Badge en sidebar */
+.pedidos-badge {
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: auto;
+  animation: pulseBadge 1.5s ease infinite;
+}
+
+@keyframes pulseBadge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* Botón de nav en alerta */
+.nav-btn-alert {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  animation: flashAlert 0.5s ease 3;
+}
+
+@keyframes flashAlert {
+  0%, 100% { background: rgba(239, 68, 68, 0.12); }
+  50%       { background: rgba(239, 68, 68, 0.28); }
+}
+
+/* SSE Indicator */
+.sse-indicator {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #f1f5f9;
+}
+
+.sse-indicator.sse-activo {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+/* Cargando */
+.pedidos-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #c69c6d;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Tabla de pedidos */
+.pedidos-table { width: 100%; }
+
+.pedido-id {
+  font-size: 1rem;
+  color: #3d2b1f;
+}
+
+.cliente-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cliente-avatar {
+  font-size: 1.4rem;
+}
+
+.cliente-cell strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+.cliente-cell small {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.fecha-cell {
+  font-size: 0.8rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.metodo-pago-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-efectivo {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge-alias {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.alias-cell {
+  display: block;
+  font-size: 0.72rem;
+  color: #6d28d9;
+  margin-top: 2px;
+}
+
+.total-cell strong {
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+.status-badge.pendiente {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Botón Aceptar Pedido */
+.btn-aceptar-pedido {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 90px;
+  min-height: 36px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
+}
+
+.btn-aceptar-pedido:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+}
+
+.btn-aceptar-pedido:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Fila nueva (flash) */
+.row-nuevo {
+  animation: rowFlash 0.6s ease 3;
+}
+
+@keyframes rowFlash {
+  0%, 100% { background: transparent; }
+  50%       { background: #fef3c7; }
+}
+
+/* Mini spinner en botones */
+.mini-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* ===== MODAL FACTURA ===== */
+
+.factura-modal {
+  max-width: 740px !important;
+  width: 95vw !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.factura-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.factura-header h3 { margin: 0; }
+
+.comprobante-num {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #c69c6d;
+  margin-top: 2px;
+  display: block;
+}
+
+.factura-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.factura-seccion { }
+
+.factura-seccion-titulo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 10px;
+  border-bottom: 1px dashed #e2e8f0;
+  padding-bottom: 6px;
+}
+
+.factura-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+
+.factura-grid-2 > div {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+}
+
+.factura-grid-2 .full-row {
+  grid-column: 1 / -1;
+}
+
+.fl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+/* Tabla de items del comprobante */
+.factura-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.factura-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.factura-table td {
+  padding: 10px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+.factura-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Totales */
+.factura-totales {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.factura-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.descuento-val { color: #16a34a; font-weight: 700; }
+
+.factura-grand-total {
+  border-top: 2px solid #e2e8f0;
+  padding-top: 10px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+/* Pago info */
+.factura-pago-info {
+  font-size: 0.875rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Stock alerts */
+.stock-alerts {
+  background: #fff7ed;
+  border-left: 4px solid #f59e0b;
+  padding: 12px 16px;
+  margin: 0 24px;
+  border-radius: 0 8px 8px 0;
+}
+
+.stock-alert-title {
+  font-weight: 700;
+  color: #92400e;
+  font-size: 0.875rem;
+  margin-bottom: 6px;
+}
+
+.stock-alert-item {
+  font-size: 0.8rem;
+  color: #78350f;
+  margin-bottom: 2px;
+}

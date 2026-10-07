@@ -139,34 +139,32 @@ export class LoginComponent implements OnInit {
       } catch {
         resultado = { mensaje: 'Respuesta inválida del servidor.' };
       }
+
+      if (responseOk && resultado) {
+        // Almacenar la sesión usando AuthService
+        this.authService.setSession({
+          id_usuario: resultado.id_usuario,
+          nombre:     resultado.nombre,
+          apellido:   resultado.apellido,
+          correo:     resultado.correo,
+          rol:        resultado.rol,
+          username:   resultado.nombre || resultado.correo
+        });
+
+        // Redirección condicionada según el rol del usuario
+        if (resultado.rol === 'Administrador') {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/']);
+        }
+      } else {
+        this.errorMsg = resultado?.mensaje || 'Correo o contraseña incorrectos.';
+      }
     } catch (err) {
       console.error('Error al conectar:', err);
       this.errorMsg = 'No se pudo establecer conexión con el servidor. Comprueba que Apache y MySQL estén iniciados en XAMPP.';
+    } finally {
       this.loading = false;
-      return;
-    }
-
-    this.loading = false;
-
-    if (responseOk && resultado) {
-      // Almacenar la sesión usando AuthService
-      this.authService.setSession({
-        id_usuario: resultado.id_usuario,
-        nombre:     resultado.nombre,
-        apellido:   resultado.apellido,
-        correo:     resultado.correo,
-        rol:        resultado.rol,
-        username:   resultado.nombre || resultado.correo
-      });
-
-      // Redirección condicionada según el rol del usuario
-      if (resultado.rol === 'Administrador') {
-        this.router.navigate(['/admin']);
-      } else {
-        this.router.navigate(['/']);
-      }
-    } else {
-      this.errorMsg = resultado?.mensaje || 'Correo o contraseña incorrectos.';
     }
   }
 

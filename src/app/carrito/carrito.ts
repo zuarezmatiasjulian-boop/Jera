@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
 import { CarritoService } from '../services/carrito.service';
@@ -63,21 +64,19 @@ export class CarritoComponent implements OnInit, OnDestroy {
 
   // ─── Carga ───────────────────────────────────────────────
 
-  cargarCarrito(): void {
+  async cargarCarrito(): Promise<void> {
     this.cargando = true;
     this.mensajeError = '';
-    this.carritoService.cargarCarrito().subscribe({
-      next: (res) => {
-        this.cargando = false;
-        if (res.status !== 'success') {
-          this.mensajeError = 'No se pudo cargar el carrito. Verificá tu conexión.';
-        }
-      },
-      error: () => {
-        this.cargando = false;
-        this.mensajeError = 'Error de conexión con el servidor.';
+    try {
+      const res = await firstValueFrom(this.carritoService.cargarCarrito());
+      if (res.status !== 'success') {
+        this.mensajeError = 'No se pudo cargar el carrito. Verificá tu conexión.';
       }
-    });
+    } catch {
+      this.mensajeError = 'Error de conexión con el servidor.';
+    } finally {
+      this.cargando = false;
+    }
   }
 
   // ─── Getters reactivos para la template ─────────────────
@@ -178,24 +177,21 @@ export class CarritoComponent implements OnInit, OnDestroy {
     this.mostrarConfirmVaciar = false;
   }
 
-  confirmarVaciar(): void {
+  async confirmarVaciar(): Promise<void> {
     this.mostrarConfirmVaciar = false;
     this.cargando = true;
-
-    this.carritoService.vaciarCarrito().subscribe({
-      next: (res) => {
-        this.cargando = false;
-        if (res.status === 'success') {
-          this.mostrarExito('El carrito fue vaciado.');
-        } else {
-          this.mostrarError(res.mensaje || 'No se pudo vaciar el carrito.');
-        }
-      },
-      error: () => {
-        this.cargando = false;
-        this.mostrarError('Error de conexión al vaciar el carrito.');
+    try {
+      const res = await firstValueFrom(this.carritoService.vaciarCarrito());
+      if (res.status === 'success') {
+        this.mostrarExito('El carrito fue vaciado.');
+      } else {
+        this.mostrarError(res.mensaje || 'No se pudo vaciar el carrito.');
       }
-    });
+    } catch {
+      this.mostrarError('Error de conexión al vaciar el carrito.');
+    } finally {
+      this.cargando = false;
+    }
   }
 
   // ─── Helpers UI ─────────────────────────────────────────

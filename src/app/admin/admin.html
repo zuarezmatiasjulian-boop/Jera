@@ -23,10 +23,13 @@
         <span>Promociones y Ofertas</span>
       </button>
 
-      <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')">
+      <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')"
+              [class.nav-btn-alert]="nuevoPedidoFlash">
         <span class="btn-icon">🛒</span>
         <span>Gestión de Pedidos</span>
-        <span class="tab-tag">Próximamente</span>
+        <span class="pedidos-badge" *ngIf="pedidosPendientes.length > 0">
+          {{ pedidosPendientes.length }}
+        </span>
       </button>
 
       <button class="nav-btn" [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">
@@ -185,13 +188,93 @@
 
     </section>
 
-    <!-- ===== TAB: PEDIDOS ===== -->
+    <!-- ===== TAB: PEDIDOS EN TIEMPO REAL ===== -->
     <section class="tab-content" *ngIf="activeTab === 'pedidos'">
-      <div class="placeholder-card">
-        <div class="placeholder-icon">🛒</div>
-        <h3>Gestión de Pedidos (Próximamente)</h3>
-        <p>Esta sección está reservada para consultar e interactuar con los pedidos realizados por clientes.</p>
+
+      <div class="section-header-admin">
+        <div>
+          <h3>🛒 Gestión de Pedidos — Tiempo Real</h3>
+          <p>
+            Pedidos entrantes con estado
+            <strong>Pendiente</strong>.
+            <span class="sse-indicator" [class.sse-activo]="haySseConectado">
+              {{ haySseConectado ? '🟢 Conectado (SSE)' : '🔴 Sin conexión' }}
+            </span>
+          </p>
+        </div>
+        <button class="btn-action-primary" (click)="cargarPedidosPendientes()">
+          🔄 Actualizar
+        </button>
       </div>
+
+      <!-- Cargando -->
+      <div class="pedidos-loading" *ngIf="cargandoPedidos">
+        <div class="loading-spinner"></div>
+        <span>Cargando pedidos pendientes...</span>
+      </div>
+
+      <!-- Tabla de pedidos -->
+      <div class="table-container" *ngIf="!cargandoPedidos">
+        <table class="data-table pedidos-table" *ngIf="pedidosPendientes.length > 0; else noPedidos">
+          <thead>
+            <tr>
+              <th>#Pedido</th>
+              <th>Cliente</th>
+              <th>Fecha</th>
+              <th>Método de Pago</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of pedidosPendientes"
+                [class.row-nuevo]="nuevoPedidoFlash">
+              <td><strong class="pedido-id">#{{ p.id_pedido }}</strong></td>
+              <td>
+                <div class="cliente-cell">
+                  <span class="cliente-avatar">👤</span>
+                  <div>
+                    <strong>{{ p.nombre_cliente }} {{ p.apellido_cliente }}</strong>
+                    <small>{{ p.correo_cliente }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="fecha-cell">{{ formatFecha(p.fecha) }}</td>
+              <td>
+                <span class="metodo-pago-badge"
+                      [class.badge-efectivo]="p.metodo_pago === 'Efectivo'"
+                      [class.badge-alias]="p.metodo_pago === 'Alias'">
+                  {{ p.metodo_pago === 'Efectivo' ? '💵' : '📱' }} {{ p.metodo_pago }}
+                </span>
+                <small *ngIf="p.alias_pago" class="alias-cell">{{ p.alias_pago }}</small>
+              </td>
+              <td class="total-cell"><strong>${{ formatPrice(p.total) }}</strong></td>
+              <td>
+                <span class="status-badge pendiente">⏳ Pendiente</span>
+              </td>
+              <td class="actions-col">
+                <button class="btn-aceptar-pedido"
+                        id="btn-aceptar-{{ p.id_pedido }}"
+                        (click)="aceptarPedido(p)"
+                        [disabled]="aceptandoPedidoId === p.id_pedido">
+                  <span *ngIf="aceptandoPedidoId !== p.id_pedido">✅ Aceptar</span>
+                  <span *ngIf="aceptandoPedidoId === p.id_pedido" class="mini-spinner"></span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ng-template #noPedidos>
+          <div class="empty-state">
+            <span class="empty-icon">🎉</span>
+            <h4>No hay pedidos pendientes</h4>
+            <p>Todos los pedidos fueron procesados. El sistema notificará automáticamente cuando llegue uno nuevo.</p>
+          </div>
+        </ng-template>
+      </div>
+
     </section>
 
     <!-- ===== TAB: USUARIOS & PERMISOS ===== -->
@@ -290,6 +373,102 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: COMPROBANTE DE VENTA / FACTURA ===== -->
+  <div class="modal-backdrop" *ngIf="mostrarModalFactura && facturaActual">
+    <div class="modal-card factura-modal">
+
+      <div class="modal-header factura-header">
+        <div>
+          <h3>🧾 Comprobante de Venta</h3>
+          <span class="comprobante-num">N° {{ facturaActual.num_formateado || facturaActual.num_comprobante }}</span>
+        </div>
+        <button class="btn-close-modal" (click)="cerrarModalFactura()">✕</button>
+      </div>
+
+      <!-- Alertas de stock bajo -->
+      <div class="stock-alerts" *ngIf="alertasStockBajo.length > 0">
+        <div class="stock-alert-title">⚠️ Alertas de Stock Bajo</div>
+        <div class="stock-alert-item" *ngFor="let a of alertasStockBajo">
+          <strong>{{ a.nombre }}</strong> — quedan <strong>{{ a.stock }}</strong> unidades
+        </div>
+      </div>
+
+      <div class="factura-body">
+
+        <!-- Datos del cliente -->
+        <div class="factura-seccion">
+          <h4 class="factura-seccion-titulo">👤 Datos del Cliente</h4>
+          <div class="factura-grid-2">
+            <div><span class="fl">Nombre y Apellido</span><span>{{ facturaActual.cliente.nombre }} {{ facturaActual.cliente.apellido }}</span></div>
+            <div><span class="fl">CUIL</span><span>{{ facturaActual.cliente.cuil }}</span></div>
+            <div><span class="fl">Correo</span><span>{{ facturaActual.cliente.correo }}</span></div>
+            <div><span class="fl">Teléfono</span><span>{{ facturaActual.cliente.telefono }}</span></div>
+            <div class="full-row"><span class="fl">Dirección</span><span>{{ facturaActual.cliente.direccion }}, {{ facturaActual.cliente.ciudad }}</span></div>
+          </div>
+        </div>
+
+        <!-- Detalle de productos -->
+        <div class="factura-seccion">
+          <h4 class="factura-seccion-titulo">📦 Detalle de Productos</h4>
+          <table class="factura-table">
+            <thead>
+              <tr>
+                <th>Cód.</th>
+                <th>Descripción</th>
+                <th>Cant.</th>
+                <th>P. Unit.</th>
+                <th>Desc.</th>
+                <th>Importe</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of facturaActual.items">
+                <td>{{ item.codigo }}</td>
+                <td>{{ item.descripcion }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>${{ formatPrice(item.precio_unitario) }}</td>
+                <td>${{ formatPrice(item.descuento) }}</td>
+                <td><strong>${{ formatPrice(item.importe) }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totales -->
+        <div class="factura-totales">
+          <div class="factura-total-row">
+            <span>Subtotal</span>
+            <span>${{ formatPrice(facturaActual.subtotal) }}</span>
+          </div>
+          <div class="factura-total-row" *ngIf="facturaActual.descuento_total > 0">
+            <span>Descuentos aplicados</span>
+            <span class="descuento-val">- ${{ formatPrice(facturaActual.descuento_total) }}</span>
+          </div>
+          <div class="factura-total-row">
+            <span>IVA</span>
+            <span>Incluido en precio</span>
+          </div>
+          <div class="factura-total-row factura-grand-total">
+            <span>TOTAL</span>
+            <strong>${{ formatPrice(facturaActual.total) }}</strong>
+          </div>
+        </div>
+
+        <!-- Método de pago -->
+        <div class="factura-pago-info">
+          <span>Método de pago:</span>
+          <strong>{{ facturaActual.metodo_pago }}</strong>
+          <span *ngIf="facturaActual.alias_pago"> — Alias: <em>{{ facturaActual.alias_pago }}</em></span>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cerrarModalFactura()">Cerrar</button>
+      </div>
     </div>
   </div>
 

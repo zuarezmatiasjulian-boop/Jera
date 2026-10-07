@@ -58,9 +58,7 @@
   gap: 10px;
 }
 
-.header-icon {
-  font-size: 1.5rem;
-}
+.header-icon { font-size: 1.5rem; }
 
 .header-title h2 {
   margin: 0;
@@ -129,10 +127,7 @@
   background: #f8fafc;
 }
 
-.drawer-body::-webkit-scrollbar {
-  width: 6px;
-}
-
+.drawer-body::-webkit-scrollbar { width: 6px; }
 .drawer-body::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 3px;
@@ -230,7 +225,6 @@
   color: #64748b;
 }
 
-/* BARRA DE CANTIDAD */
 .item-qty-bar {
   display: inline-flex;
   align-items: center;
@@ -258,14 +252,8 @@
   transition: all 0.15s ease;
 }
 
-.qty-btn:hover:not(:disabled) {
-  background: #e2e8f0;
-}
-
-.qty-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+.qty-btn:hover:not(:disabled) { background: #e2e8f0; }
+.qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .qty-val {
   min-width: 28px;
@@ -275,11 +263,8 @@
   color: #0f172a;
 }
 
-.qty-val.loading {
-  opacity: 0.5;
-}
+.qty-val.loading { opacity: 0.5; }
 
-/* COLUMNA ACCIONES / SUBTOTAL */
 .item-actions-col {
   display: flex;
   flex-direction: column;
@@ -310,7 +295,7 @@
   color: #0f172a;
 }
 
-/* ===== FOOTER RESUMEN ===== */
+/* ===== FOOTER RESUMEN (paso carrito) ===== */
 .drawer-footer {
   padding: 20px;
   background: #ffffff;
@@ -340,9 +325,7 @@
   border-top: 1px dashed #cbd5e1;
 }
 
-.total-price {
-  color: #0284c7;
-}
+.total-price { color: #0284c7; }
 
 .btn-checkout-drawer {
   width: 100%;
@@ -372,22 +355,470 @@
   transform: none;
 }
 
+.checkout-note {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ===== PASO 2 — PAGO ===== */
+.pago-body {
+  background: #f8fafc;
+}
+
+.pago-resumen-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.pago-resumen-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pago-resumen-monto {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.pago-items-count {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Error de checkout */
+.checkout-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%       { transform: translateX(-4px); }
+  75%       { transform: translateX(4px); }
+}
+
+/* Sección de método de pago */
+.metodo-pago-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metodo-pago-title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.metodo-option {
+  cursor: pointer;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  display: block;
+}
+
+.metodo-option:hover {
+  border-color: #0284c7;
+  box-shadow: 0 2px 12px rgba(2, 132, 199, 0.12);
+}
+
+.metodo-option.selected {
+  border-color: #0284c7;
+  background: #f0f9ff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.metodo-option input[type="radio"] {
+  display: none;
+}
+
+.metodo-option-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.metodo-icon {
+  font-size: 1.75rem;
+  width: 44px;
+  height: 44px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metodo-option.selected .metodo-icon {
+  background: #e0f2fe;
+}
+
+.metodo-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metodo-info strong {
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.metodo-info small {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.metodo-check {
+  font-size: 1.1rem;
+  color: #0284c7;
+  font-weight: 800;
+}
+
+/* Input de alias */
+.alias-input-wrapper {
+  background: #ffffff;
+  border: 2px solid #0284c7;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 4px;
+  animation: slideDown 0.25s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.alias-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.alias-required {
+  font-size: 0.7rem;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.alias-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #0f172a;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.alias-input:focus {
+  border-color: #0284c7;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+}
+
+.alias-input.input-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.alias-hint {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* Footer paso pago */
+.pago-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-volver {
+  background: transparent;
+  border: 2px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.btn-volver:hover {
+  border-color: #94a3b8;
+  color: #334155;
+  background: #f8fafc;
+}
+
+.btn-confirmar-pedido {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+}
+
+.btn-confirmar-pedido:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.45);
+}
+
+.btn-confirmar-pedido:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== PASO 3 — CONFIRMADO ===== */
+.confirmado-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+}
+
+.confirmado-content {
+  text-align: center;
+  padding: 20px;
+}
+
+.confirmado-icon {
+  font-size: 4.5rem;
+  margin-bottom: 16px;
+  animation: bounceIn 0.5s ease;
+}
+
+@keyframes bounceIn {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.confirmado-titulo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #15803d;
+  margin: 0 0 12px;
+}
+
+.confirmado-desc {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.estado-badge {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.confirmado-detalle {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 20px 0;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirmado-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.confirmado-row.total-row {
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 10px;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.total-confirmado {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.confirmado-nota {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 10px 14px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+/* ===== SPINNER ===== */
 .btn-spinner {
   width: 20px;
   height: 20px;
   border: 3px solid rgba(255, 255, 255, 0.3);
   border-top-color: #ffffff;
   border-radius: 50%;
-  animation: drawerSpinner 0.8s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
-@keyframes drawerSpinner {
+@keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* RESPONSIVE */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 480px) {
-  .drawer-panel {
-    max-width: 100%;
-  }
+  .drawer-panel { max-width: 100%; }
+}
+
+/* ===== INFO CONDICIONAL DE PAGO ===== */
+.info-pago {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 4px;
+  animation: slideDown 0.25s ease;
+}
+
+/* Efectivo — verde suave */
+.info-efectivo {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+}
+
+.info-efectivo strong {
+  color: #15803d;
+}
+
+/* Alias — violeta suave */
+.info-alias {
+  background: #faf5ff;
+  border: 1.5px solid #c4b5fd;
+}
+
+.info-alias strong {
+  color: #6d28d9;
+}
+
+.info-pago-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.info-pago-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-pago-texto strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.info-pago-texto span {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* Alias de cuenta con botón de copiar */
+.alias-cuenta-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.alias-cuenta-valor {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4c1d95;
+  background: #ede9fe;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.03em;
+}
+
+.btn-copiar-alias {
+  background: transparent;
+  border: 1.5px solid #c4b5fd;
+  color: #6d28d9;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-copiar-alias:hover {
+  background: #ede9fe;
+  border-color: #7c3aed;
 }

@@ -3,106 +3,283 @@
 
 <!-- Offcanvas Side Drawer Panel -->
 <aside class="drawer-panel" [class.open]="isDrawerOpen">
-  
+
   <!-- ===== HEADER DEL PANEL ===== -->
   <div class="drawer-header">
     <div class="header-title">
-      <span class="header-icon">🛒</span>
-      <h2>Mi Carrito</h2>
-      <span class="badge-count" *ngIf="totalItems > 0">{{ totalItems }}</span>
+      <span class="header-icon">
+        <span *ngIf="paso === 'carrito'">🛒</span>
+        <span *ngIf="paso === 'pago'">💳</span>
+        <span *ngIf="paso === 'confirmado'">✅</span>
+      </span>
+      <h2>
+        <span *ngIf="paso === 'carrito'">Mi Carrito</span>
+        <span *ngIf="paso === 'pago'">Método de Pago</span>
+        <span *ngIf="paso === 'confirmado'">¡Pedido Enviado!</span>
+      </h2>
+      <span class="badge-count" *ngIf="totalItems > 0 && paso === 'carrito'">{{ totalItems }}</span>
     </div>
-    <button class="btn-close-drawer" (click)="close()" title="Cerrar carrito" aria-label="Cerrar carrito">
-      ✕
-    </button>
+    <button class="btn-close-drawer" (click)="close()" title="Cerrar" aria-label="Cerrar carrito">✕</button>
   </div>
 
   <!-- TOAST FEEDBACK -->
-  <div class="drawer-toast" *ngIf="mensajeToast" [class.toast-error]="mensajeToastTipo === 'error'" [class.toast-success]="mensajeToastTipo === 'success'">
+  <div class="drawer-toast"
+       *ngIf="mensajeToast"
+       [class.toast-error]="mensajeToastTipo === 'error'"
+       [class.toast-success]="mensajeToastTipo === 'success'">
     <span>{{ mensajeToast }}</span>
   </div>
 
-  <!-- ===== CUERPO / LISTA DE PRODUCTOS ===== -->
-  <div class="drawer-body">
+  <!-- ========================================================
+       PASO 1 — CARRITO (lista de productos)
+  ========================================================= -->
+  <ng-container *ngIf="paso === 'carrito'">
+    <div class="drawer-body">
 
-    <!-- ESTADO VACÍO -->
-    <div class="empty-drawer" *ngIf="items.length === 0">
-      <div class="empty-icon">🍦</div>
-      <h3>Tu carrito está vacío</h3>
-      <p>Agregá tus helados favoritos desde el catálogo para iniciar tu pedido.</p>
-    </div>
+      <!-- ESTADO VACÍO -->
+      <div class="empty-drawer" *ngIf="items.length === 0">
+        <div class="empty-icon">🍦</div>
+        <h3>Tu carrito está vacío</h3>
+        <p>Agregá tus helados favoritos desde el catálogo para iniciar tu pedido.</p>
+      </div>
 
-    <!-- LISTA DE ÍTEMS -->
-    <div class="items-list" *ngIf="items.length > 0">
-      <div class="drawer-item-card" *ngFor="let item of items" [class.item-removing]="itemEliminando === item.id_carrito">
-        
-        <!-- Emoji / Miniatura -->
-        <div class="item-thumb">
-          <span>{{ item.emoji || '🍨' }}</span>
-        </div>
+      <!-- LISTA DE ÍTEMS -->
+      <div class="items-list" *ngIf="items.length > 0">
+        <div class="drawer-item-card"
+             *ngFor="let item of items"
+             [class.item-removing]="itemEliminando === item.id_carrito">
 
-        <!-- Info del producto -->
-        <div class="item-details">
-          <h4 class="item-title">{{ item.nombre }}</h4>
-          <div class="item-price-row">
-            <span class="item-unit-price">${{ formatPrice(item.precio_unitario) }} c/u</span>
+          <!-- Emoji / Miniatura -->
+          <div class="item-thumb">
+            <span>{{ item.emoji || '🍨' }}</span>
           </div>
 
-          <!-- Selector de Cantidad (- / +) -->
-          <div class="item-qty-bar">
-            <button class="qty-btn"
-                    (click)="disminuirCantidad(item)"
-                    [disabled]="item.cantidad <= 1 || itemActualizando === item.id_carrito"
-                    title="Disminuir cantidad">
-              −
-            </button>
-            <span class="qty-val" [class.loading]="itemActualizando === item.id_carrito">
-              {{ item.cantidad }}
-            </span>
-            <button class="qty-btn"
-                    (click)="aumentarCantidad(item)"
-                    [disabled]="item.cantidad >= item.stock || itemActualizando === item.id_carrito"
-                    title="Aumentar cantidad">
-              +
-            </button>
+          <!-- Info del producto -->
+          <div class="item-details">
+            <h4 class="item-title">{{ item.nombre }}</h4>
+            <div class="item-price-row">
+              <span class="item-unit-price">${{ formatPrice(item.precio_unitario) }} c/u</span>
+            </div>
+
+            <!-- Selector de Cantidad -->
+            <div class="item-qty-bar">
+              <button class="qty-btn"
+                      (click)="disminuirCantidad(item)"
+                      [disabled]="item.cantidad <= 1 || itemActualizando === item.id_carrito"
+                      title="Disminuir cantidad">−</button>
+              <span class="qty-val" [class.loading]="itemActualizando === item.id_carrito">
+                {{ item.cantidad }}
+              </span>
+              <button class="qty-btn"
+                      (click)="aumentarCantidad(item)"
+                      [disabled]="item.cantidad >= item.stock || itemActualizando === item.id_carrito"
+                      title="Aumentar cantidad">+</button>
+            </div>
+          </div>
+
+          <!-- Subtotal & Acciones -->
+          <div class="item-actions-col">
+            <button class="btn-delete-item"
+                    (click)="eliminarItem(item)"
+                    [disabled]="itemEliminando === item.id_carrito"
+                    title="Eliminar producto"
+                    aria-label="Eliminar producto">🗑️</button>
+            <span class="item-subtotal-val">${{ formatPrice(item.precio_unitario * item.cantidad) }}</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer del carrito -->
+    <div class="drawer-footer" *ngIf="items.length > 0">
+      <div class="summary-section">
+        <div class="summary-row">
+          <span>Subtotal ({{ totalItems }} {{ totalItems === 1 ? 'unidad' : 'unidades' }})</span>
+          <span>${{ formatPrice(totalGeneral) }}</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total estimado</span>
+          <span class="total-price">${{ formatPrice(totalGeneral) }}</span>
+        </div>
+      </div>
+
+      <button class="btn-checkout-drawer"
+              id="btn-iniciar-compra"
+              (click)="irAPago()"
+              [disabled]="items.length === 0">
+        🛍️ Iniciar compra
+      </button>
+      <p class="checkout-note">El total final será calculado por el servidor al confirmar.</p>
+    </div>
+  </ng-container>
+
+  <!-- ========================================================
+       PASO 2 — SELECCIÓN DE MÉTODO DE PAGO
+  ========================================================= -->
+  <ng-container *ngIf="paso === 'pago'">
+    <div class="drawer-body pago-body">
+
+      <!-- Resumen compacto del total -->
+      <div class="pago-resumen-card">
+        <span class="pago-resumen-label">Total del pedido</span>
+        <span class="pago-resumen-monto">${{ formatPrice(totalGeneral) }}</span>
+        <span class="pago-items-count">{{ totalItems }} {{ totalItems === 1 ? 'producto' : 'productos' }}</span>
+      </div>
+
+      <!-- Error de checkout -->
+      <div class="checkout-error" *ngIf="errorCheckout">
+        <span>⚠️</span>
+        <span>{{ errorCheckout }}</span>
+      </div>
+
+      <!-- Selector de método de pago -->
+      <div class="metodo-pago-section">
+        <h4 class="metodo-pago-title">¿Cómo vas a pagar?</h4>
+
+        <!-- Opción: Efectivo -->
+        <label class="metodo-option" [class.selected]="metodoPago === 'Efectivo'">
+          <input type="radio"
+                 id="radio-efectivo"
+                 name="metodoPago"
+                 value="Efectivo"
+                 [(ngModel)]="metodoPago">
+          <div class="metodo-option-content">
+            <span class="metodo-icon">💵</span>
+            <div class="metodo-info">
+              <strong>Efectivo</strong>
+              <small>Pagás en el local al retirar</small>
+            </div>
+            <span class="metodo-check" *ngIf="metodoPago === 'Efectivo'">✓</span>
+          </div>
+        </label>
+
+        <!-- Opción: Alias -->
+        <label class="metodo-option" [class.selected]="metodoPago === 'Alias'">
+          <input type="radio"
+                 id="radio-alias"
+                 name="metodoPago"
+                 value="Alias"
+                 [(ngModel)]="metodoPago">
+          <div class="metodo-option-content">
+            <span class="metodo-icon">📱</span>
+            <div class="metodo-info">
+              <strong>Alias / CBU</strong>
+              <small>Transferencia bancaria o billetera virtual</small>
+            </div>
+            <span class="metodo-check" *ngIf="metodoPago === 'Alias'">✓</span>
+          </div>
+        </label>
+
+        <!-- ── Información condicional según método seleccionado ── -->
+
+        <!-- EFECTIVO: mensaje de retiro en local -->
+        <div class="info-pago info-efectivo" *ngIf="metodoPago === 'Efectivo'">
+          <span class="info-pago-icon">🏪</span>
+          <div class="info-pago-texto">
+            <strong>Te llega al local</strong>
+            <span>Podés pasar a retirar tu pedido una vez que el administrador lo confirme.</span>
           </div>
         </div>
 
-        <!-- Subtotal & Acciones -->
-        <div class="item-actions-col">
-          <button class="btn-delete-item"
-                  (click)="eliminarItem(item)"
-                  [disabled]="itemEliminando === item.id_carrito"
-                  title="Eliminar producto"
-                  aria-label="Eliminar producto">
-            🗑️
-          </button>
-          <span class="item-subtotal-val">${{ formatPrice(item.precio_unitario * item.cantidad) }}</span>
+        <!-- ALIAS: datos reales de la cuenta -->
+        <div class="info-pago info-alias" *ngIf="metodoPago === 'Alias'">
+          <span class="info-pago-icon">📲</span>
+          <div class="info-pago-texto">
+            <strong>Transferí a este alias</strong>
+            <div class="alias-cuenta-display">
+              <code class="alias-cuenta-valor">{{ aliasCuenta }}</code>
+              <button class="btn-copiar-alias"
+                      type="button"
+                      (click)="copiarAlias()"
+                      title="Copiar alias">
+                {{ aliasCopiadoMsg || '📋 Copiar' }}
+              </button>
+            </div>
+            <span>Mercado Pago — una vez enviada la transferencia, completá tu alias abajo.</span>
+          </div>
         </div>
 
+        <!-- Input de alias (solo cuando se selecciona 'Alias') -->
+        <div class="alias-input-wrapper" *ngIf="aliasRequerido">
+          <label class="alias-label" for="input-alias">
+            Ingresá tu alias / CBU
+            <span class="alias-required">*obligatorio</span>
+          </label>
+          <input type="text"
+                 id="input-alias"
+                 class="alias-input"
+                 [(ngModel)]="aliasPago"
+                 placeholder="ej: helados.jera.mp"
+                 maxlength="100"
+                 autocomplete="off"
+                 [class.input-error]="errorCheckout && !aliasPago.trim()">
+          <p class="alias-hint">
+            💡 El alias de tu cuenta bancaria o billetera virtual (Mercado Pago, Naranja X, etc.)
+          </p>
+        </div>
       </div>
     </div>
 
-  </div>
+    <!-- Footer del paso pago -->
+    <div class="drawer-footer pago-footer">
+      <button class="btn-volver" (click)="volverAlCarrito()">
+        ← Volver al carrito
+      </button>
+      <button class="btn-confirmar-pedido"
+              id="btn-confirmar-pedido"
+              (click)="confirmarPedido()"
+              [disabled]="enviandoPedido || (aliasRequerido && !aliasPago.trim())">
+        <span *ngIf="!enviandoPedido">✅ Confirmar pedido</span>
+        <span *ngIf="enviandoPedido" class="btn-spinner"></span>
+      </button>
+    </div>
+  </ng-container>
 
-  <!-- ===== RESUMEN Y FOOTER ===== -->
-  <div class="drawer-footer" *ngIf="items.length > 0">
-    <div class="summary-section">
-      <div class="summary-row">
-        <span>Subtotal ({{ totalItems }} {{ totalItems === 1 ? 'unidad' : 'unidades' }})</span>
-        <span>${{ formatPrice(totalGeneral) }}</span>
-      </div>
-      <div class="summary-row summary-total">
-        <span>Total</span>
-        <span class="total-price">${{ formatPrice(totalGeneral) }}</span>
+  <!-- ========================================================
+       PASO 3 — PEDIDO CONFIRMADO (éxito)
+  ========================================================= -->
+  <ng-container *ngIf="paso === 'confirmado'">
+    <div class="drawer-body confirmado-body">
+
+      <div class="confirmado-content">
+        <div class="confirmado-icon">🎉</div>
+        <h3 class="confirmado-titulo">¡Tu pedido fue enviado!</h3>
+        <p class="confirmado-desc">
+          Tu pedido <strong>#{{ idPedidoConfirmado }}</strong> fue recibido correctamente
+          y está en estado <span class="estado-badge">Pendiente</span>.
+        </p>
+        <p class="confirmado-desc">
+          El administrador lo revisará y lo aceptará en breve.
+          ¡Gracias por elegirnos! 🍦
+        </p>
+
+        <div class="confirmado-detalle">
+          <div class="confirmado-row">
+            <span>Método de pago</span>
+            <strong>{{ metodoPago }}</strong>
+          </div>
+          <div class="confirmado-row" *ngIf="aliasPago">
+            <span>Alias ingresado</span>
+            <strong>{{ aliasPago }}</strong>
+          </div>
+          <div class="confirmado-row total-row">
+            <span>Total</span>
+            <strong class="total-confirmado">${{ formatPrice(totalConfirmado) }}</strong>
+          </div>
+        </div>
+
+        <div class="confirmado-nota">
+          💡 El total definitivo puede variar si se aplicaron descuentos o promociones activas.
+        </div>
       </div>
     </div>
 
-    <button class="btn-checkout-drawer"
-            (click)="iniciarCompra()"
-            [disabled]="procesandoPedido || items.length === 0">
-      <span *ngIf="!procesandoPedido">🛍️ Iniciar compra</span>
-      <span *ngIf="procesandoPedido" class="btn-spinner"></span>
-    </button>
-  </div>
+    <div class="drawer-footer">
+      <button class="btn-checkout-drawer" (click)="cerrarYReiniciar()">
+        Cerrar
+      </button>
+    </div>
+  </ng-container>
 
 </aside>
