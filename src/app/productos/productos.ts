@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -73,7 +73,9 @@ export const CATALOG_STRUCTURE: CategoryStructure[] = [
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './productos.html',
-  styleUrl: './productos.css'
+  styleUrl: './productos.css',
+  // ── NG0100 Fix: OnPush evita ciclos de CD espurios ──────────
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductosComponent implements OnInit {
 
@@ -93,12 +95,21 @@ export class ProductosComponent implements OnInit {
   activeSubcategory: string = 'TODOS';
   subcategoriesList: string[] = ['TODOS'];
 
+  /**
+   * Cache de grupos filtrados.
+   * Se recalcula explícitamente en setSubcategory() y loadProducts()
+   * para evitar que el template llame a un método que devuelve
+   * nuevos arrays en cada ciclo de CD → causa NG0100.
+   */
+  filteredGroups: SubcategoryGroup[] = [];
+
   constructor(
     public authService: AuthService,
     public ofertaService: OfertaService,
     public carritoService: CarritoService,
     public productoAdminService: ProductoAdminService,
     private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -126,6 +137,7 @@ export class ProductosComponent implements OnInit {
   subscribeOfertas(): void {
     this.ofertaService.ofertas$.subscribe(() => {
       this.ofertasVigentes = this.ofertaService.getOfertasVigentes();
+      this.cdr.markForCheck();
     });
   }
 
@@ -146,6 +158,7 @@ export class ProductosComponent implements OnInit {
     this.isAdmin    = false;
     this.isCliente  = false;
     this.userName   = '';
+    this.cdr.markForCheck();
   }
 
   getEmoji(nombre: string): string {
@@ -206,12 +219,16 @@ export class ProductosComponent implements OnInit {
           this.products = [];
         }
         this.generarSubcategoriasList();
+        this.recalcularGrupos();  // Actualizar cache tras cargar productos
+        this.cdr.markForCheck();  // Notificar vista (OnPush)
       },
       error: (err) => {
         this.cargandoProductos = false;
         console.error('Error al cargar productos desde la base de datos:', err);
         this.products = [];
         this.generarSubcategoriasList();
+        this.recalcularGrupos();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -232,19 +249,16 @@ export class ProductosComponent implements OnInit {
 
   setSubcategory(sub: string): void {
     this.activeSubcategory = sub;
+    this.recalcularGrupos();  // Recalcular cache al cambiar filtro
+    this.cdr.markForCheck();
   }
 
-  getSubcategoryIcon(name: string): string {
-    const lower = name.toLowerCase();
-    if (lower.includes('choc')) return '🍫';
-    if (lower.includes('dulce')) return '🥜';
-    if (lower.includes('frut') || lower.includes('sorbet')) return '🍓';
-    if (lower.includes('crem')) return '🥛';
-    if (lower.includes('palet') || lower.includes('bomb')) return '🍭';
-    return '🍦';
-  }
-
-  getFilteredSubcategoryGroups(): SubcategoryGroup[] {
+  /**
+   * Recalcula filteredGroups.
+   * Llamado explícitamente en vez de ejecutarse en cada ciclo de CD.
+   * Esto elimina el NG0100 que producía getFilteredSubcategoryGroups().
+   */
+  private recalcularGrupos(): void {
     const groupsMap = new Map<string, Product[]>();
 
     this.products.forEach(p => {
@@ -272,7 +286,17 @@ export class ProductosComponent implements OnInit {
       });
     });
 
-    return groups;
+    this.filteredGroups = groups;
+  }
+
+  getSubcategoryIcon(name: string): string {
+    const lower = name.toLowerCase();
+    if (lower.includes('choc')) return '🍫';
+    if (lower.includes('dulce')) return '🥜';
+    if (lower.includes('frut') || lower.includes('sorbet')) return '🍓';
+    if (lower.includes('crem')) return '🥛';
+    if (lower.includes('palet') || lower.includes('bomb')) return '🍭';
+    return '🍦';
   }
 
   getOfertaProducto(productoId: string): Oferta | undefined {
@@ -294,14 +318,16 @@ export class ProductosComponent implements OnInit {
 
   aumentarCantidadSeleccionada(producto: Product): void {
     const cant = (producto.cantidadSeleccionada ?? 1) + 1;
-    if (cant > producto.stock) return; // No superar el stock
+    if (cant > producto.stock) return;
     producto.cantidadSeleccionada = cant;
+    this.cdr.markForCheck();
   }
 
   disminuirCantidadSeleccionada(producto: Product): void {
     const cant = (producto.cantidadSeleccionada ?? 1) - 1;
-    if (cant < 1) return; // Mínimo 1
+    if (cant < 1) return;
     producto.cantidadSeleccionada = cant;
+    this.cdr.markForCheck();
   }
 
   /**
@@ -329,6 +355,7 @@ export class ProductosComponent implements OnInit {
 
     producto.agregandoAlCarrito = true;
     producto.mensajeCarrito = '';
+    this.cdr.markForCheck();
 
     this.carritoService.agregarProducto(id_producto, cantidad).subscribe({
       next: (res) => {
@@ -362,11 +389,17 @@ export class ProductosComponent implements OnInit {
     tipo: 'success' | 'error',
     mensaje: string
   ): void {
-    producto.mensajeCarrito     = mensaje;
-    producto.mensajeCarritoTipo = tipo;
+    // setTimeout(0) difiere la mutación fuera del ciclo de CD actual → elimina NG0100
     setTimeout(() => {
-      producto.mensajeCarrito     = '';
-      producto.mensajeCarritoTipo = undefined;
-    }, 4000);
+      producto.mensajeCarrito     = mensaje;
+      producto.mensajeCarritoTipo = tipo;
+      this.cdr.markForCheck();
+
+      setTimeout(() => {
+        producto.mensajeCarrito     = '';
+        producto.mensajeCarritoTipo = undefined;
+        this.cdr.markForCheck();
+      }, 4000);
+    }, 0);
   }
 }

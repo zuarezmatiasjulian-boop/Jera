@@ -125,7 +125,7 @@
 
       <!-- Bloques agrupados por Subcategoría -->
       <div class="groups-container">
-        <div class="subcategory-group-block" *ngFor="let group of getFilteredSubcategoryGroups()">
+        <div class="subcategory-group-block" *ngFor="let group of filteredGroups">
           <div class="group-header">
             <span class="group-icon">{{ group.icon }}</span>
             <h2 class="group-title">Variedades de {{ group.name }}</h2>

@@ -1,0 +1,159 @@
+<!-- ============================================================
+     COMPROBANTE / PRESUPUESTO X — Plantilla imprimible
+     Renderizado con html2canvas para generar PNG/PDF
+     ============================================================ -->
+<div class="comprobante-wrapper" #comprobanteRef>
+
+  <!-- ══════════════ ENCABEZADO ══════════════ -->
+  <header class="comp-header">
+
+    <!-- Columna Izquierda -->
+    <div class="comp-header-left">
+      <div class="comp-tipo-tag">PRESUPUESTO</div>
+      <div class="comp-emisor-sub">ORIGINAL</div>
+      <div class="comp-emisor-info">
+        <p class="comp-emisor-nombre">HELADOS JERA</p>
+        <p>Lomas de Zamora, Buenos Aires</p>
+        <p>IVA: Responsable Inscripto</p>
+      </div>
+    </div>
+
+    <!-- Columna Centro: Letra grande X -->
+    <div class="comp-header-center">
+      <div class="comp-letra-grande">X</div>
+    </div>
+
+    <!-- Columna Derecha: Número y fecha -->
+    <div class="comp-header-right">
+      <div class="comp-num-box">
+        <div class="comp-num-label">Nro. Comprobante</div>
+        <div class="comp-num-valor">0002-{{ padLeft(factura.num_comprobante, 8) }}</div>
+      </div>
+      <div class="comp-fecha-box">
+        <div class="comp-fecha-label">Fecha de Emisión:</div>
+        <div class="comp-fecha-valor">{{ formatFechaComprobante(factura.fecha) }}</div>
+      </div>
+      <div class="comp-cond-box">
+        <span>Condición IVA:</span>
+        <strong>Consumidor Final</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════ DATOS DEL CLIENTE ══════════════ -->
+  <section class="comp-cliente">
+    <div class="comp-cliente-row">
+      <div class="comp-cliente-campo wide">
+        <span class="comp-label">Sr/es:</span>
+        <span class="comp-valor">{{ factura.cliente.nombre }} {{ factura.cliente.apellido }}</span>
+      </div>
+      <div class="comp-cliente-campo">
+        <span class="comp-label">CUIT / DNI:</span>
+        <span class="comp-valor">{{ factura.cliente.cuil || '—' }}</span>
+      </div>
+    </div>
+    <div class="comp-cliente-row">
+      <div class="comp-cliente-campo wide">
+        <span class="comp-label">Dirección:</span>
+        <span class="comp-valor">{{ factura.cliente.direccion || '—' }}</span>
+      </div>
+      <div class="comp-cliente-campo">
+        <span class="comp-label">Localidad:</span>
+        <span class="comp-valor">{{ factura.cliente.ciudad || '—' }}</span>
+      </div>
+    </div>
+    <div class="comp-cliente-row">
+      <div class="comp-cliente-campo">
+        <span class="comp-label">Teléfono:</span>
+        <span class="comp-valor">{{ factura.cliente.telefono || '—' }}</span>
+      </div>
+      <div class="comp-cliente-campo wide">
+        <span class="comp-label">Correo:</span>
+        <span class="comp-valor">{{ factura.cliente.correo || '—' }}</span>
+      </div>
+      <div class="comp-cliente-campo">
+        <span class="comp-label">IVA:</span>
+        <span class="comp-valor">Consumidor Final</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ TABLA DE PRODUCTOS ══════════════ -->
+  <section class="comp-productos">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th class="col-cant">Cant.</th>
+          <th class="col-cod">Código</th>
+          <th class="col-desc">Descripción</th>
+          <th class="col-precio">P. Unitario</th>
+          <th class="col-dto">Desc.</th>
+          <th class="col-importe">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of factura.items; let i = index"
+            [class.comp-row-alt]="i % 2 !== 0">
+          <td class="col-cant">{{ item.cantidad }}</td>
+          <td class="col-cod">{{ item.codigo }}</td>
+          <td class="col-desc">{{ item.descripcion | uppercase }}</td>
+          <td class="col-precio">${{ formatPrice(item.precio_unitario) }}</td>
+          <td class="col-dto">${{ formatPrice(item.descuento) }}</td>
+          <td class="col-importe">${{ formatPrice(item.importe) }}</td>
+        </tr>
+        <tr *ngFor="let f of fillerRows" class="comp-row-filler">
+          <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════ PIE: TOTALES ══════════════ -->
+  <footer class="comp-footer">
+
+    <div class="comp-footer-left">
+      <div class="comp-footer-nota">
+        <p><strong>Forma de Pago:</strong> {{ factura.metodo_pago }}
+          <span *ngIf="factura.alias_pago"> — {{ factura.alias_pago }}</span>
+        </p>
+        <p class="comp-footer-obs">Precios con IVA incluido. No válido como Factura Oficial.</p>
+        <div class="comp-footer-saldo">
+          <div class="comp-saldo-row"><span>Baldes Entregados:</span><span class="comp-saldo-linea">___________</span></div>
+          <div class="comp-saldo-row"><span>Baldes en el Cliente:</span><span class="comp-saldo-linea">___________</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-footer-right">
+      <div class="comp-total-row">
+        <span class="comp-total-label">Subtotal:</span>
+        <span class="comp-total-val">${{ formatPrice(factura.subtotal) }}</span>
+      </div>
+      <div class="comp-total-row" *ngIf="factura.descuento_total > 0">
+        <span class="comp-total-label">Descuento:</span>
+        <span class="comp-total-val comp-descuento">- ${{ formatPrice(factura.descuento_total) }}</span>
+      </div>
+      <div class="comp-total-row">
+        <span class="comp-total-label">IVA:</span>
+        <span class="comp-total-val">Incluido</span>
+      </div>
+      <div class="comp-total-row comp-grand-total">
+        <span class="comp-total-label">TOTAL:</span>
+        <span class="comp-total-val comp-total-amount">${{ formatPrice(factura.total) }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firmas -->
+  <div class="comp-firmas">
+    <div class="comp-firma-box">
+      <div class="comp-firma-linea"></div>
+      <span>Firma y Aclaración</span>
+    </div>
+    <div class="comp-firma-box">
+      <div class="comp-firma-linea"></div>
+      <span>Recibí Conforme</span>
+    </div>
+  </div>
+
+</div>

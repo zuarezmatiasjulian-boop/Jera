@@ -261,6 +261,14 @@
                   <span *ngIf="aceptandoPedidoId !== p.id_pedido">✅ Aceptar</span>
                   <span *ngIf="aceptandoPedidoId === p.id_pedido" class="mini-spinner"></span>
                 </button>
+                <!-- Solo muestra el botón de comprobante si ya existe factura para este pedido en sesión -->
+                <button class="btn-generar-factura"
+                        id="btn-factura-{{ p.id_pedido }}"
+                        title="Ver y descargar comprobante del pedido aceptado"
+                        *ngIf="facturaActual && pedidoIdComprobante === p.id_pedido"
+                        (click)="generarComprobante(facturaActual!, p.id_pedido)">
+                  📄 Ver Comprobante
+                </button>
               </td>
             </tr>
           </tbody>
@@ -468,8 +476,58 @@
 
       <div class="modal-footer">
         <button type="button" class="btn-cancel" (click)="cerrarModalFactura()">Cerrar</button>
+        <button type="button" class="btn-generar-factura"
+                id="btn-open-comprobante"
+                style="width:auto; padding: 10px 20px;"
+                (click)="cerrarModalFactura(); generarComprobante(facturaActual!, pedidoIdComprobante)">
+          📄 Generar Comprobante X
+        </button>
       </div>
     </div>
   </div>
 
+</div>
+
+<!-- ===== MODAL: COMPROBANTE / PRESUPUESTO X ===== -->
+<div class="comp-modal-overlay" *ngIf="mostrarModalComprobante && facturaActual"
+     (click)="cerrarModalComprobante()">
+  <div class="comp-modal-panel" (click)="$event.stopPropagation()">
+
+    <!-- Barra de acciones del modal -->
+    <div class="comp-modal-topbar">
+      <span class="comp-modal-title">📄 Comprobante / Presupuesto X — Pedido #{{ pedidoIdComprobante }}</span>
+      <div class="comp-modal-actions">
+        <button class="btn-descargar-png"
+                id="btn-descargar-png"
+                (click)="compRef.descargarPNG()"
+                [disabled]="compRef.generando">
+          🖼️ Descargar PNG
+        </button>
+        <button class="btn-descargar-pdf"
+                id="btn-descargar-pdf"
+                (click)="compRef.descargarPDF()"
+                [disabled]="compRef.generando">
+          📑 Descargar PDF
+        </button>
+        <button class="btn-cerrar-comp" (click)="cerrarModalComprobante()">
+          ✕ Cerrar
+        </button>
+      </div>
+    </div>
+
+    <!-- Mensaje de error de generación -->
+    <div class="comp-error-msg" *ngIf="compRef?.errorMsg">
+      ⚠️ {{ compRef.errorMsg }}
+    </div>
+
+    <!-- Vista previa del comprobante scrollable -->
+    <div class="comp-scroll-area">
+      <app-comprobante
+        #compRef
+        [factura]="facturaActual!"
+        [idPedido]="pedidoIdComprobante">
+      </app-comprobante>
+    </div>
+
+  </div>
 </div>

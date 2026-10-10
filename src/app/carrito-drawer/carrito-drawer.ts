@@ -62,7 +62,7 @@ export class CarritoDrawerComponent implements OnInit {
   get items(): CarritoItem[]  { return this.carritoService.items(); }
   get totalItems(): number    { return this.carritoService.totalItems(); }
   get totalGeneral(): number  { return this.carritoService.totalGeneral(); }
-  get aliasRequerido(): boolean { return this.metodoPago === 'Alias'; }
+
 
   // ─── Control del drawer ─────────────────────────────────
 
@@ -155,11 +155,6 @@ export class CarritoDrawerComponent implements OnInit {
 
   /** Paso 2 → 3: Confirmar y enviar pedido al backend */
   async confirmarPedido(): Promise<void> {
-    // Validar alias si el método es Alias
-    if (this.metodoPago === 'Alias' && !this.aliasPago.trim()) {
-      this.errorCheckout = 'El alias de pago es obligatorio cuando se paga por Alias.';
-      return;
-    }
 
     const session = this.authService.getSession();
     if (!session) {
@@ -173,7 +168,7 @@ export class CarritoDrawerComponent implements OnInit {
     const payload: CrearPedidoPayload = {
       id_usuario:  parseInt(session.id_usuario),
       metodo_pago: this.metodoPago,
-      alias_pago:  this.metodoPago === 'Alias' ? this.aliasPago.trim() : null,
+      alias_pago:  this.metodoPago === 'Alias' ? ALIAS_CUENTA : null,
       // Solo IDs y cantidades — el backend calcula precios y descuentos
       items: this.items.map(i => ({
         id_producto: i.id_producto,

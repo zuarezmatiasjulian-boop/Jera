@@ -10,6 +10,7 @@ import { Oferta } from '../models/oferta.model';
 import { ProductoAdminService } from '../services/producto-admin.service';
 import { PedidoService } from '../services/pedido.service';
 import { Pedido, Factura } from '../models/pedido.model';
+import { ComprobanteComponent } from '../comprobante/comprobante';
 
 export interface ProductOption {
   id: string;
@@ -19,7 +20,7 @@ export interface ProductOption {
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, ComprobanteComponent],
   templateUrl: './admin.html',
   styleUrl: './admin.css'
 })
@@ -47,11 +48,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   /** Indica que llegaron pedidos nuevos por SSE (pulso visual) */
   nuevoPedidoFlash  = false;
 
-  // ─── Factura modal ─────────────────────────────────────
+  // ─── Factura modal (al aceptar pedido) ─────────────────
   mostrarModalFactura = false;
   facturaActual: Factura | null = null;
   aceptandoPedidoId   = -1;
   alertasStockBajo: Array<{ id_producto: number; nombre: string; stock: number }> = [];
+
+  // ─── Comprobante / Presupuesto X ─────────────────────────
+  mostrarModalComprobante = false;
+  pedidoIdComprobante     = 0;
 
   // ─── Mensajes generales ────────────────────────────────
   errorMsg   = '';
@@ -148,11 +153,13 @@ export class AdminComponent implements OnInit, OnDestroy {
           );
           // Mostrar modal de factura
           if (res.factura) {
-            this.facturaActual        = res.factura;
-            this.alertasStockBajo     = (res as any).alertas_stock_bajo || [];
-            this.mostrarModalFactura  = true;
+            this.facturaActual           = res.factura;
+            this.pedidoIdComprobante     = pedido.id_pedido;
+            this.alertasStockBajo        = (res as any).alertas_stock_bajo || [];
+            this.mostrarModalFactura     = true;
           }
           this.mostrarExito(`✅ Pedido #${pedido.id_pedido} aceptado exitosamente.`);
+
         } else {
           this.mostrarError(res.mensaje || 'No se pudo aceptar el pedido.');
         }
@@ -168,6 +175,19 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.mostrarModalFactura = false;
     this.facturaActual       = null;
     this.alertasStockBajo    = [];
+  }
+
+  // ─── Comprobante ─────────────────────────────────────────
+
+  /** Abre el modal del comprobante con los datos del pedido ya aceptado */
+  generarComprobante(factura: Factura, idPedido: number): void {
+    this.facturaActual          = factura;
+    this.pedidoIdComprobante    = idPedido;
+    this.mostrarModalComprobante = true;
+  }
+
+  cerrarModalComprobante(): void {
+    this.mostrarModalComprobante = false;
   }
 
   // ─── Helpers de UI ──────────────────────────────────────

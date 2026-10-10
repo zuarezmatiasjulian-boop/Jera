@@ -196,27 +196,8 @@
                 {{ aliasCopiadoMsg || '📋 Copiar' }}
               </button>
             </div>
-            <span>Mercado Pago — una vez enviada la transferencia, completá tu alias abajo.</span>
+            <span>Mercado Pago — realizá la transferencia y confirmá tu pedido.</span>
           </div>
-        </div>
-
-        <!-- Input de alias (solo cuando se selecciona 'Alias') -->
-        <div class="alias-input-wrapper" *ngIf="aliasRequerido">
-          <label class="alias-label" for="input-alias">
-            Ingresá tu alias / CBU
-            <span class="alias-required">*obligatorio</span>
-          </label>
-          <input type="text"
-                 id="input-alias"
-                 class="alias-input"
-                 [(ngModel)]="aliasPago"
-                 placeholder="ej: helados.jera.mp"
-                 maxlength="100"
-                 autocomplete="off"
-                 [class.input-error]="errorCheckout && !aliasPago.trim()">
-          <p class="alias-hint">
-            💡 El alias de tu cuenta bancaria o billetera virtual (Mercado Pago, Naranja X, etc.)
-          </p>
         </div>
       </div>
     </div>
@@ -229,7 +210,7 @@
       <button class="btn-confirmar-pedido"
               id="btn-confirmar-pedido"
               (click)="confirmarPedido()"
-              [disabled]="enviandoPedido || (aliasRequerido && !aliasPago.trim())">
+              [disabled]="enviandoPedido">
         <span *ngIf="!enviandoPedido">✅ Confirmar pedido</span>
         <span *ngIf="enviandoPedido" class="btn-spinner"></span>
       </button>
@@ -259,9 +240,9 @@
             <span>Método de pago</span>
             <strong>{{ metodoPago }}</strong>
           </div>
-          <div class="confirmado-row" *ngIf="aliasPago">
-            <span>Alias ingresado</span>
-            <strong>{{ aliasPago }}</strong>
+          <div class="confirmado-row" *ngIf="metodoPago === 'Alias'">
+            <span>Alias del negocio</span>
+            <strong>{{ aliasCuenta }}</strong>
           </div>
           <div class="confirmado-row total-row">
             <span>Total</span>

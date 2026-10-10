@@ -34,10 +34,21 @@ export class PedidoService implements OnDestroy {
 
   // ─── SSE — Iniciar escucha de pedidos en tiempo real ─────
 
+  /** Número máximo de reconexiones para evitar bucles infinitos */
+  private sseRetryCount  = 0;
+  private readonly MAX_SSE_RETRIES = 5;
+  private sseRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
   iniciarSSE(): void {
     const session = this.authService.getSession();
     if (!session || session.rol !== 'Administrador') return;
     if (this.eventSource) return; // Ya conectado
+
+    // Si se superó el límite de reintentos, detener silenciosamente
+    if (this.sseRetryCount >= this.MAX_SSE_RETRIES) {
+      console.warn('[SSE] Límite de reintentos alcanzado. SSE deshabilitado hasta recargar la página.');
+      return;
+    }
 
     const url = `${this.apiUrl}?stream=1&id_usuario=${session.id_usuario}`;
     this.eventSource = new EventSource(url);
@@ -51,14 +62,39 @@ export class PedidoService implements OnDestroy {
       } catch { /* Ignorar parse errors */ }
     });
 
-    this.eventSource.onerror = () => {
-      // Reconectar automáticamente después de 5 segundos si la conexión cae
+    // El stream PHP termina limpiamente con evento 'end' (luego de 60s)
+    // → reconectar inmediatamente sin contar como error
+    this.eventSource.addEventListener('end', () => {
       this.cerrarSSE();
-      setTimeout(() => this.iniciarSSE(), 5000);
+      this.sseRetryCount = 0; // Reset: fin limpio del stream
+      this.sseRetryTimer = setTimeout(() => this.iniciarSSE(), 1000);
+    });
+
+    this.eventSource.onopen = () => {
+      this.sseRetryCount = 0; // Conexión exitosa → reset de reintentos
+    };
+
+    this.eventSource.onerror = () => {
+      this.cerrarSSE();
+      this.sseRetryCount++;
+
+      if (this.sseRetryCount >= this.MAX_SSE_RETRIES) {
+        console.warn(`[SSE] Error persistente tras ${this.sseRetryCount} intentos. Se detiene la reconexión.`);
+        return;
+      }
+
+      // Backoff exponencial: 5s, 10s, 20s, 40s, 80s
+      const delay = Math.min(5000 * Math.pow(2, this.sseRetryCount - 1), 60000);
+      console.warn(`[SSE] Error de conexión. Reintento ${this.sseRetryCount}/${this.MAX_SSE_RETRIES} en ${delay / 1000}s`);
+      this.sseRetryTimer = setTimeout(() => this.iniciarSSE(), delay);
     };
   }
 
   cerrarSSE(): void {
+    if (this.sseRetryTimer) {
+      clearTimeout(this.sseRetryTimer);
+      this.sseRetryTimer = null;
+    }
     if (this.eventSource) {
       this.eventSource.close();
       this.eventSource = null;
