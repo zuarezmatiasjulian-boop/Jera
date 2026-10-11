@@ -27,8 +27,8 @@
               [class.nav-btn-alert]="nuevoPedidoFlash">
         <span class="btn-icon">🛒</span>
         <span>Gestión de Pedidos</span>
-        <span class="pedidos-badge" *ngIf="pedidosPendientes.length > 0">
-          {{ pedidosPendientes.length }}
+        <span class="pedidos-badge" *ngIf="totalPendientes > 0">
+          {{ totalPendientes }}
         </span>
       </button>
 
@@ -195,27 +195,42 @@
         <div>
           <h3>🛒 Gestión de Pedidos — Tiempo Real</h3>
           <p>
-            Pedidos entrantes con estado
-            <strong>Pendiente</strong>.
+            Monitoreo en vivo de pedidos entrantes y registro histórico.
             <span class="sse-indicator" [class.sse-activo]="haySseConectado">
               {{ haySseConectado ? '🟢 Conectado (SSE)' : '🔴 Sin conexión' }}
             </span>
           </p>
         </div>
-        <button class="btn-action-primary" (click)="cargarPedidosPendientes()">
-          🔄 Actualizar
+      </div>
+
+      <!-- Filtros rápidos de estado -->
+      <div class="pedidos-filter-bar">
+        <button type="button" class="filter-pill"
+                [class.active]="filtroEstadoPedido === 'todos'"
+                (click)="filtroEstadoPedido = 'todos'">
+          📋 Todos ({{ totalPedidos }})
+        </button>
+        <button type="button" class="filter-pill"
+                [class.active]="filtroEstadoPedido === 'Pendiente'"
+                (click)="filtroEstadoPedido = 'Pendiente'">
+          ⏳ Pendientes ({{ totalPendientes }})
+        </button>
+        <button type="button" class="filter-pill"
+                [class.active]="filtroEstadoPedido === 'Aceptado'"
+                (click)="filtroEstadoPedido = 'Aceptado'">
+          ✅ Aceptados ({{ totalAceptados }})
         </button>
       </div>
 
       <!-- Cargando -->
-      <div class="pedidos-loading" *ngIf="cargandoPedidos">
+      <div class="pedidos-loading" *ngIf="cargandoPedidos || cargando">
         <div class="loading-spinner"></div>
-        <span>Cargando pedidos pendientes...</span>
+        <span>Cargando pedidos...</span>
       </div>
 
       <!-- Tabla de pedidos -->
-      <div class="table-container" *ngIf="!cargandoPedidos">
-        <table class="data-table pedidos-table" *ngIf="pedidosPendientes.length > 0; else noPedidos">
+      <div class="table-container" *ngIf="!cargandoPedidos && !cargando">
+        <table class="data-table pedidos-table" *ngIf="pedidosFiltrados.length > 0; else noPedidos">
           <thead>
             <tr>
               <th>#Pedido</th>
@@ -224,11 +239,11 @@
               <th>Método de Pago</th>
               <th>Total</th>
               <th>Estado</th>
-              <th>Acción</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of pedidosPendientes"
+            <tr *ngFor="let p of pedidosFiltrados"
                 [class.row-nuevo]="nuevoPedidoFlash">
               <td><strong class="pedido-id">#{{ p.id_pedido }}</strong></td>
               <td>
@@ -251,23 +266,38 @@
               </td>
               <td class="total-cell"><strong>${{ formatPrice(p.total) }}</strong></td>
               <td>
-                <span class="status-badge pendiente">⏳ Pendiente</span>
+                <span class="status-badge"
+                      [class.pendiente]="p.estado === 'Pendiente'"
+                      [class.aceptado]="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                      [class.preparando]="p.estado === 'Preparando'"
+                      [class.entregado]="p.estado === 'Entregado'"
+                      [class.cancelado]="p.estado === 'Cancelado'">
+                  <ng-container *ngIf="p.estado === 'Pendiente'">⏳ Pendiente</ng-container>
+                  <ng-container *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'">✅ {{ p.estado }}</ng-container>
+                  <ng-container *ngIf="p.estado !== 'Pendiente' && p.estado !== 'Aceptado' && p.estado !== 'Confirmado'">{{ p.estado }}</ng-container>
+                </span>
               </td>
               <td class="actions-col">
+                <!-- Botón Aceptar: visible si el pedido está Pendiente -->
                 <button class="btn-aceptar-pedido"
                         id="btn-aceptar-{{ p.id_pedido }}"
+                        *ngIf="p.estado === 'Pendiente'"
                         (click)="aceptarPedido(p)"
-                        [disabled]="aceptandoPedidoId === p.id_pedido">
+                        [disabled]="aceptandoPedidoId === p.id_pedido"
+                        title="Aceptar pedido y registrar venta">
                   <span *ngIf="aceptandoPedidoId !== p.id_pedido">✅ Aceptar</span>
                   <span *ngIf="aceptandoPedidoId === p.id_pedido" class="mini-spinner"></span>
                 </button>
-                <!-- Solo muestra el botón de comprobante si ya existe factura para este pedido en sesión -->
+
+                <!-- Botón Generar Factura: visible si el pedido ya fue Aceptado o Confirmado -->
                 <button class="btn-generar-factura"
                         id="btn-factura-{{ p.id_pedido }}"
-                        title="Ver y descargar comprobante del pedido aceptado"
-                        *ngIf="facturaActual && pedidoIdComprobante === p.id_pedido"
-                        (click)="generarComprobante(facturaActual!, p.id_pedido)">
-                  📄 Ver Comprobante
+                        *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                        (click)="generarFacturaDePedido(p)"
+                        [disabled]="cargandoFacturaId === p.id_pedido"
+                        title="Ver, descargar o imprimir comprobante fiscal del pedido">
+                  <span *ngIf="cargandoFacturaId !== p.id_pedido">🧾 Generar Factura</span>
+                  <span *ngIf="cargandoFacturaId === p.id_pedido" class="mini-spinner"></span>
                 </button>
               </td>
             </tr>
@@ -276,9 +306,9 @@
 
         <ng-template #noPedidos>
           <div class="empty-state">
-            <span class="empty-icon">🎉</span>
-            <h4>No hay pedidos pendientes</h4>
-            <p>Todos los pedidos fueron procesados. El sistema notificará automáticamente cuando llegue uno nuevo.</p>
+            <span class="empty-icon">📦</span>
+            <h4>No hay pedidos para mostrar</h4>
+            <p>Los pedidos entrantes se actualizarán automáticamente en tiempo real mediante SSE.</p>
           </div>
         </ng-template>
       </div>

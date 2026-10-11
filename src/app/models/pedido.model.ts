@@ -8,6 +8,7 @@
 export type EstadoPedido =
   | 'Pendiente'
   | 'Aceptado'
+  | 'Confirmado'
   | 'Preparando'
   | 'Entregado'
   | 'Cancelado';

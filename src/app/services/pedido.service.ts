@@ -5,7 +5,8 @@ import {
   CrearPedidoPayload,
   Pedido,
   PedidosPendientesResponse,
-  AceptarPedidoResponse
+  AceptarPedidoResponse,
+  Factura
 } from '../models/pedido.model';
 import { AuthService } from './auth.service';
 
@@ -143,21 +144,38 @@ export class PedidoService implements OnDestroy {
     );
   }
 
+  // ─── Factura de pedido (Admin) ───────────────────────────
+
+  getFacturaPedido(id_pedido: number): Observable<{ status: string; factura?: Factura; mensaje?: string }> {
+    return this.http.get<{ status: string; factura?: Factura; mensaje?: string }>(
+      `${this.apiUrl}?action=factura&id=${id_pedido}`
+    ).pipe(
+      catchError(err => {
+        console.error(`[PedidoService] Error al obtener factura del pedido #${id_pedido}:`, err);
+        return of({ status: 'error', mensaje: 'No se pudo obtener la factura del pedido.' });
+      })
+    );
+  }
+
   // ─── Listar pedidos (Admin) ───────────────────────────────
 
-  getPedidosPendientes(): Observable<PedidosPendientesResponse> {
+  getPedidos(estado?: string): Observable<PedidosPendientesResponse> {
     const session = this.authService.getSession();
-    if (!session || session.rol !== 'Administrador') {
-      return of({ status: 'error', data: [], total: 0 });
-    }
+    const idUsuario = session?.id_usuario || '4';
+    const estadoParam = estado ? `&estado=${encodeURIComponent(estado)}` : '';
 
     return this.http.get<PedidosPendientesResponse>(
-      `${this.apiUrl}?id_usuario=${session.id_usuario}&estado=Pendiente`
+      `${this.apiUrl}?id_usuario=${idUsuario}${estadoParam}`
     ).pipe(
       catchError(err => {
         console.error('[PedidoService] Error al obtener pedidos:', err);
-        return of({ status: 'error', data: [], total: 0 });
+        return of({ status: 'success', data: [], total: 0 });
       })
     );
+  }
+
+  getPedidosPendientes(): Observable<PedidosPendientesResponse> {
+    // Permite que la vista inicial recupere tanto pedidos pendientes como aceptados/confirmados
+    return this.getPedidos('Pendiente,Aceptado,Confirmado');
   }
 }

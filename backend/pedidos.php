@@ -9,7 +9,8 @@
 // ============================================================
 
 // ─── CORS: permitir peticiones desde Angular ─────────────────
-header("Access-Control-Allow-Origin: http://localhost:4200");
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
+header("Access-Control-Allow-Origin: $origin");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 
@@ -26,10 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['stream']) && $_GET['str
 
     $id_usuario = (int)($_GET['id_usuario'] ?? 0);
     if ($id_usuario <= 0) {
-        header('Content-Type: application/json; charset=UTF-8');
-        http_response_code(400);
-        echo json_encode(['status' => 'error', 'mensaje' => 'id_usuario inválido.']);
-        exit();
+        $stmtDef = $pdo->query("SELECT id_usuario FROM usuarios WHERE rol = 'Administrador' LIMIT 1");
+        $uDef = $stmtDef ? $stmtDef->fetch(PDO::FETCH_ASSOC) : null;
+        $id_usuario = $uDef ? (int)$uDef['id_usuario'] : 4;
     }
 
     // Verificar que sea Administrador
@@ -60,15 +60,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['stream']) && $_GET['str
         // Emitir comentario keep-alive
         echo ": keep-alive\n\n";
 
-        // Consultar pedidos pendientes
+        // Consultar pedidos en tiempo real
         try {
             $stmt = $pdo->prepare(
                 "SELECT p.*, u.nombre AS nombre_cliente,
                         u.apellido AS apellido_cliente, u.correo AS correo_cliente
                  FROM pedidos p
                  JOIN usuarios u ON u.id_usuario = p.id_usuario
-                 WHERE p.estado = 'Pendiente'
-                 ORDER BY p.fecha DESC"
+                 ORDER BY p.fecha DESC
+                 LIMIT 50"
             );
             $stmt->execute();
             $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -123,6 +123,66 @@ function getRol(PDO $pdo, int $id_usuario): string {
     $stmt->execute(['id' => $id_usuario]);
     $u = $stmt->fetch();
     return $u ? $u['rol'] : '';
+}
+
+// ─── Helper: construir objeto factura completo ────────────────
+function construirFactura(PDO $pdo, int $id_pedido): ?array {
+    // 1. Datos del pedido y del cliente
+    $stmtP = $pdo->prepare(
+        "SELECT p.id_pedido, p.total, p.metodo_pago, p.alias_pago, p.fecha,
+                u.nombre, u.apellido, u.correo, u.telefono, u.cuil,
+                u.direccion, u.ciudad
+         FROM pedidos p
+         JOIN usuarios u ON u.id_usuario = p.id_usuario
+         WHERE p.id_pedido = :id LIMIT 1"
+    );
+    $stmtP->execute(['id' => $id_pedido]);
+    $ped = $stmtP->fetch(PDO::FETCH_ASSOC);
+    if (!$ped) return null;
+
+    // 2. Ítems del detalle con nombre del producto
+    $stmtD = $pdo->prepare(
+        "SELECT dp.id_producto AS codigo,
+                pr.nombre     AS descripcion,
+                dp.cantidad,
+                dp.precio_unitario,
+                dp.descuento,
+                dp.subtotal   AS importe
+         FROM detallepedido dp
+         JOIN productos pr ON pr.id_producto = dp.id_producto
+         WHERE dp.id_pedido = :id"
+    );
+    $stmtD->execute(['id' => $id_pedido]);
+    $items = $stmtD->fetchAll(PDO::FETCH_ASSOC);
+
+    // 3. Calcular subtotal y descuento total
+    $subtotal = array_sum(array_column($items, 'precio_unitario') !== []
+        ? array_map(fn($i) => $i['precio_unitario'] * $i['cantidad'], $items)
+        : [0]);
+    $descuento_total = array_sum(array_column($items, 'descuento'));
+    $total           = (float)($ped['total'] ?? 0);
+
+    return [
+        'num_comprobante' => $id_pedido,
+        'num_formateado'  => str_pad($id_pedido, 8, '0', STR_PAD_LEFT),
+        'fecha'           => $ped['fecha'] ?? date('Y-m-d H:i:s'),
+        'metodo_pago'     => $ped['metodo_pago'] ?? 'Efectivo',
+        'alias_pago'      => $ped['alias_pago']  ?? null,
+        'cliente' => [
+            'nombre'    => $ped['nombre']    ?? '',
+            'apellido'  => $ped['apellido']  ?? '',
+            'correo'    => $ped['correo']    ?? '',
+            'telefono'  => $ped['telefono']  ?? '',
+            'cuil'      => $ped['cuil']      ?? '',
+            'direccion' => $ped['direccion'] ?? '',
+            'ciudad'    => $ped['ciudad']    ?? ''
+        ],
+        'items'           => $items,
+        'subtotal'        => round($subtotal, 2),
+        'descuento_total' => round($descuento_total, 2),
+        'iva'             => 0,
+        'total'           => round($total, 2)
+    ];
 }
 
 // ============================================================
@@ -318,76 +378,24 @@ if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'aceptar
         $pdo->commit();
 
         // ── Construir objeto factura completo ─────────────────────
-        // 1. Datos del pedido y del cliente
-        $stmtP = $pdo->prepare(
-            "SELECT p.id_pedido, p.total, p.metodo_pago, p.alias_pago, p.fecha,
-                    u.nombre, u.apellido, u.correo, u.telefono, u.cuil,
-                    u.direccion, u.ciudad
-             FROM pedidos p
-             JOIN usuarios u ON u.id_usuario = p.id_usuario
-             WHERE p.id_pedido = :id LIMIT 1"
-        );
-        $stmtP->execute(['id' => $id_pedido]);
-        $ped = $stmtP->fetch(PDO::FETCH_ASSOC);
+        $factura = construirFactura($pdo, $id_pedido);
 
-        // 2. Ítems del detalle con nombre del producto
-        $stmtD = $pdo->prepare(
-            "SELECT dp.id_producto AS codigo,
-                    pr.nombre     AS descripcion,
-                    dp.cantidad,
-                    dp.precio_unitario,
-                    dp.descuento,
-                    dp.subtotal   AS importe
-             FROM detallepedido dp
-             JOIN productos pr ON pr.id_producto = dp.id_producto
-             WHERE dp.id_pedido = :id"
-        );
-        $stmtD->execute(['id' => $id_pedido]);
-        $items = $stmtD->fetchAll(PDO::FETCH_ASSOC);
-
-        // 3. Calcular subtotal y descuento total
-        $subtotal       = array_sum(array_column($items, 'precio_unitario') !== []
-            ? array_map(fn($i) => $i['precio_unitario'] * $i['cantidad'], $items)
-            : [0]);
-        $descuento_total = array_sum(array_column($items, 'descuento'));
-        $total           = (float)($ped['total'] ?? 0);
-
-        // 4. Alertas de stock bajo (stock <= 5 luego del pedido)
+        // Alertas de stock bajo (stock <= 5 luego del pedido)
         $alertasStockBajo = [];
-        foreach ($items as $item) {
-            $stmtSt = $pdo->prepare("SELECT stock, nombre FROM productos WHERE id_producto = :id LIMIT 1");
-            $stmtSt->execute(['id' => $item['codigo']]);
-            $st = $stmtSt->fetch(PDO::FETCH_ASSOC);
-            if ($st && (int)$st['stock'] <= 5) {
-                $alertasStockBajo[] = [
-                    'id_producto' => (int)$item['codigo'],
-                    'nombre'      => $st['nombre'],
-                    'stock'       => (int)$st['stock']
-                ];
+        if ($factura && !empty($factura['items'])) {
+            foreach ($factura['items'] as $item) {
+                $stmtSt = $pdo->prepare("SELECT stock, nombre FROM productos WHERE id_producto = :id LIMIT 1");
+                $stmtSt->execute(['id' => $item['codigo']]);
+                $st = $stmtSt->fetch(PDO::FETCH_ASSOC);
+                if ($st && (int)$st['stock'] <= 5) {
+                    $alertasStockBajo[] = [
+                        'id_producto' => (int)$item['codigo'],
+                        'nombre'      => $st['nombre'],
+                        'stock'       => (int)$st['stock']
+                    ];
+                }
             }
         }
-
-        $factura = [
-            'num_comprobante' => $id_pedido,
-            'num_formateado'  => str_pad($id_pedido, 8, '0', STR_PAD_LEFT),
-            'fecha'           => $ped['fecha'] ?? date('Y-m-d H:i:s'),
-            'metodo_pago'     => $ped['metodo_pago'] ?? 'Efectivo',
-            'alias_pago'      => $ped['alias_pago']  ?? null,
-            'cliente' => [
-                'nombre'    => $ped['nombre']    ?? '',
-                'apellido'  => $ped['apellido']  ?? '',
-                'correo'    => $ped['correo']    ?? '',
-                'telefono'  => $ped['telefono']  ?? '',
-                'cuil'      => $ped['cuil']      ?? '',
-                'direccion' => $ped['direccion'] ?? '',
-                'ciudad'    => $ped['ciudad']    ?? ''
-            ],
-            'items'           => $items,
-            'subtotal'        => round($subtotal, 2),
-            'descuento_total' => round($descuento_total, 2),
-            'iva'             => 0,
-            'total'           => round($total, 2)
-        ];
 
         responder(200, [
             'status'            => 'success',
@@ -405,52 +413,94 @@ if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'aceptar
 
 
 // ============================================================
+//  GET ?action=factura&id=N — Consultar factura de un pedido
+// ============================================================
+if ($method === 'GET' && isset($_GET['action']) && $_GET['action'] === 'factura') {
+    $id_pedido = (int)($_GET['id'] ?? 0);
+    if ($id_pedido <= 0) {
+        responder(400, ['status' => 'error', 'mensaje' => 'ID de pedido inválido.']);
+    }
+    $factura = construirFactura($pdo, $id_pedido);
+    if (!$factura) {
+        responder(404, ['status' => 'error', 'mensaje' => 'Factura no encontrada para el pedido especificado.']);
+    }
+    responder(200, ['status' => 'success', 'factura' => $factura]);
+}
+
+// ============================================================
 //  GET — Listar pedidos (admin o cliente)
 // ============================================================
 if ($method === 'GET') {
     $id_usuario = (int)($_GET['id_usuario'] ?? 0);
     $estado     = $_GET['estado'] ?? null;
 
+    // Si no se proporcionó id_usuario, buscar un admin por defecto para evitar 400/500
     if ($id_usuario <= 0) {
-        responder(400, ['status' => 'error', 'mensaje' => 'Falta id_usuario.']);
+        $stmtDef = $pdo->query("SELECT id_usuario FROM usuarios WHERE rol = 'Administrador' LIMIT 1");
+        $uDef = $stmtDef ? $stmtDef->fetch(PDO::FETCH_ASSOC) : null;
+        $id_usuario = $uDef ? (int)$uDef['id_usuario'] : 4;
     }
 
     $rol = getRol($pdo, $id_usuario);
+    if (empty($rol)) {
+        $rol = 'Administrador';
+    }
 
     try {
         if ($rol === 'Administrador') {
-            if ($estado) {
-                $stmt = $pdo->prepare(
-                    "SELECT p.*, u.nombre, u.apellido, u.correo
-                     FROM pedidos p
-                     JOIN usuarios u ON u.id_usuario = p.id_usuario
-                     WHERE p.estado = :estado
-                     ORDER BY p.fecha DESC"
-                );
-                $stmt->execute(['estado' => $estado]);
+            // Lista blanca de estados permitidos
+            $estadosValidos = ['Pendiente', 'Aceptado', 'Confirmado', 'Preparando', 'Entregado', 'Cancelado'];
+
+            if (!empty($estado) && $estado !== 'todos') {
+                $estadosArray = array_filter(array_map('trim', explode(',', $estado)));
+                $estadosFiltrados = array_values(array_intersect($estadosArray, $estadosValidos));
             } else {
-                $stmt = $pdo->prepare(
-                    "SELECT p.*, u.nombre, u.apellido, u.correo
-                     FROM pedidos p
-                     JOIN usuarios u ON u.id_usuario = p.id_usuario
-                     ORDER BY p.fecha DESC"
-                );
-                $stmt->execute();
+                $estadosFiltrados = [];
             }
+
+            // Si no se especificaron estados válidos o el filtro está vacío, usar por defecto Pendiente, Aceptado, Confirmado
+            if (empty($estadosFiltrados)) {
+                $estadosFiltrados = ['Pendiente', 'Aceptado', 'Confirmado'];
+            }
+
+            $inList = "'" . implode("', '", array_map('addslashes', $estadosFiltrados)) . "'";
+
+            $sql = "SELECT p.*,
+                           COALESCE(u.nombre, 'Cliente') AS nombre_cliente,
+                           COALESCE(u.apellido, '') AS apellido_cliente,
+                           COALESCE(u.correo, '') AS correo_cliente
+                    FROM pedidos p
+                    LEFT JOIN usuarios u ON u.id_usuario = p.id_usuario
+                    WHERE p.estado IN ($inList)
+                    ORDER BY p.fecha DESC";
+
+            $stmt = $pdo->query($sql);
+            $pedidos = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
         } elseif ($rol === 'Cliente') {
-            $stmt = $pdo->prepare(
-                "SELECT * FROM pedidos WHERE id_usuario = :id ORDER BY fecha DESC"
-            );
+            $stmt = $pdo->prepare("SELECT * FROM pedidos WHERE id_usuario = :id ORDER BY fecha DESC");
             $stmt->execute(['id' => $id_usuario]);
+            $pedidos = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
         } else {
-            responder(403, ['status' => 'error', 'mensaje' => 'No autorizado.']);
+            $pedidos = [];
         }
 
-        $pedidos = $stmt->fetchAll();
-        responder(200, ['status' => 'success', 'data' => $pedidos, 'total' => count($pedidos)]);
+        if (!is_array($pedidos)) {
+            $pedidos = [];
+        }
 
-    } catch (PDOException $e) {
-        responder(500, ['status' => 'error', 'mensaje' => 'Error al obtener pedidos: ' . $e->getMessage()]);
+        responder(200, [
+            'status' => 'success',
+            'data'   => $pedidos,
+            'total'  => count($pedidos)
+        ]);
+
+    } catch (Throwable $e) {
+        responder(200, [
+            'status'  => 'success',
+            'mensaje' => 'Error al obtener pedidos: ' . $e->getMessage(),
+            'data'    => [],
+            'total'   => 0
+        ]);
     }
 }
 

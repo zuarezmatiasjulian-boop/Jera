@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 import { AuthService, UserSession } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
@@ -27,7 +27,7 @@ export interface ProductOption {
 export class AdminComponent implements OnInit, OnDestroy {
 
   adminUser: UserSession | null = null;
-  activeTab: string = 'resumen';
+  activeTab: string = 'pedidos';
 
   // ─── Ofertas ───────────────────────────────────────────
   ofertas: Oferta[] = [];
@@ -41,14 +41,20 @@ export class AdminComponent implements OnInit, OnDestroy {
   fecha_final: string = '';
   id_producto_sel: string = '';
 
-  // ─── Pedidos (SSE) ─────────────────────────────────────
-  pedidosPendientes: Pedido[] = [];
+  // ─── Pedidos (SSE & Historial) ─────────────────────────
+  pedidos: Pedido[] = [];
+  filtroEstadoPedido: 'todos' | 'Pendiente' | 'Aceptado' = 'todos';
   cargandoPedidos   = false;
+  cargando          = false;
   haySseConectado   = false;
   /** Indica que llegaron pedidos nuevos por SSE (pulso visual) */
   nuevoPedidoFlash  = false;
 
-  // ─── Factura modal (al aceptar pedido) ─────────────────
+  // Mapa en memoria para guardar las facturas por ID de pedido
+  facturasPorPedido: Map<number, Factura> = new Map();
+  cargandoFacturaId = -1;
+
+  // ─── Factura modal (al aceptar pedido o generar factura) ─
   mostrarModalFactura = false;
   facturaActual: Factura | null = null;
   aceptandoPedidoId   = -1;
@@ -64,6 +70,37 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   private sseSubscription?: Subscription;
 
+  // Accesores y contadores
+  get pedidosPendientes(): Pedido[] {
+    return this.pedidos;
+  }
+
+  get totalPedidos(): number {
+    return this.pedidos ? this.pedidos.length : 0;
+  }
+
+  get totalPendientes(): number {
+    if (!this.pedidos) return 0;
+    return this.pedidos.filter(p => p.estado === 'Pendiente').length;
+  }
+
+  get totalAceptados(): number {
+    if (!this.pedidos) return 0;
+    return this.pedidos.filter(p => p.estado === 'Aceptado' || p.estado === 'Confirmado').length;
+  }
+
+  get pedidosFiltrados(): Pedido[] {
+    if (this.filtroEstadoPedido === 'todos') {
+      return this.pedidos;
+    }
+    return this.pedidos.filter(p => {
+      if (this.filtroEstadoPedido === 'Aceptado') {
+        return p.estado === 'Aceptado' || p.estado === 'Confirmado';
+      }
+      return p.estado === this.filtroEstadoPedido;
+    });
+  }
+
   constructor(
     public  authService:         AuthService,
     public  ofertaService:       OfertaService,
@@ -77,8 +114,8 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.cargarProductos();
     this.ofertaService.ofertas$.subscribe(data => { this.ofertas = data; });
 
-    // Cargar pedidos iniciales y conectar SSE
-    this.cargarPedidosPendientes();
+    // Cargar pedidos iniciales (pendientes + aceptados) y conectar SSE en tiempo real
+    this.cargarPedidos();
     this.conectarSSE();
   }
 
@@ -93,21 +130,39 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.pedidoService.iniciarSSE();
     this.haySseConectado = true;
 
-    // Suscribirse al Subject de nuevos pedidos
-    this.sseSubscription = this.pedidoService.nuevoPedido$.subscribe(pedidos => {
-      // Agregar solo los que no existen ya en la lista (por id_pedido)
-      const existentes = new Set(this.pedidosPendientes.map(p => p.id_pedido));
-      const novedades  = pedidos.filter(p => !existentes.has(p.id_pedido));
+    // Suscribirse al Subject de pedidos en tiempo real
+    this.sseSubscription = this.pedidoService.nuevoPedido$.subscribe(pedidosSSE => {
+      if (!pedidosSSE || pedidosSSE.length === 0) return;
+
+      const mapaExistentes = new Map(this.pedidos.map((p, idx) => [p.id_pedido, idx]));
+      const novedades: Pedido[] = [];
+
+      for (const p of pedidosSSE) {
+        if (!mapaExistentes.has(p.id_pedido)) {
+          novedades.push(p);
+        } else {
+          // Si ya existe en la lista, sincronizar su estado de forma reactiva si cambió
+          const idx = mapaExistentes.get(p.id_pedido)!;
+          const actual = this.pedidos[idx];
+          if (actual.estado !== p.estado || actual.total !== p.total) {
+            this.pedidos[idx] = { ...actual, ...p };
+          }
+        }
+      }
 
       if (novedades.length > 0) {
-        this.pedidosPendientes = [...novedades, ...this.pedidosPendientes];
+        // Incorporar pedidos nuevos al inicio de la lista
+        this.pedidos = [...novedades, ...this.pedidos];
+
         // Pulso visual para alertar al admin
         this.nuevoPedidoFlash = true;
         setTimeout(() => { this.nuevoPedidoFlash = false; }, 3000);
 
-        // Mostrar mensaje de alerta
+        // Notificación de nuevo pedido
+        const primerNuevo = novedades[0];
+        const nomCliente = [primerNuevo.nombre_cliente, primerNuevo.apellido_cliente].filter(Boolean).join(' ') || 'Cliente';
         this.mostrarExito(
-          `🔔 Nuevo pedido entrante: #${novedades[0].id_pedido} — ${novedades[0].nombre_cliente} ${novedades[0].apellido_cliente}`
+          `🔔 Nuevo pedido entrante: #${primerNuevo.id_pedido} — ${nomCliente}`
         );
 
         // Cambiar a la pestaña de pedidos automáticamente si no está activa
@@ -120,20 +175,43 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   // ─── Cargar pedidos iniciales ────────────────────────────
 
-  cargarPedidosPendientes(): void {
+  cargarPedidos(): void {
     this.cargandoPedidos = true;
-    this.pedidoService.getPedidosPendientes().subscribe({
-      next: (res) => {
-        this.cargandoPedidos = false;
-        if (res.status === 'success') {
-          this.pedidosPendientes = res.data;
+    this.cargando        = true;
+
+    this.pedidoService.getPedidos('Pendiente,Aceptado,Confirmado')
+      .pipe(
+        finalize(() => {
+          this.cargandoPedidos = false;
+          this.cargando        = false;
+        })
+      )
+      .subscribe({
+        next: (res) => {
+          this.cargandoPedidos = false;
+          this.cargando        = false;
+          if (res && res.status === 'success' && Array.isArray(res.data)) {
+            this.pedidos = res.data;
+          } else if (res && Array.isArray((res as any).pedidos)) {
+            this.pedidos = (res as any).pedidos;
+          } else if (res && Array.isArray(res.data)) {
+            this.pedidos = res.data;
+          } else {
+            this.pedidos = [];
+          }
+        },
+        error: (err) => {
+          this.cargandoPedidos = false;
+          this.cargando        = false;
+          console.error('[AdminComponent] Error al cargar pedidos:', err);
+          this.mostrarError('No se pudieron cargar los pedidos.');
         }
-      },
-      error: () => {
-        this.cargandoPedidos = false;
-        this.mostrarError('No se pudieron cargar los pedidos pendientes.');
-      }
-    });
+      });
+  }
+
+  // Alias para retrocompatibilidad
+  cargarPedidosPendientes(): void {
+    this.cargarPedidos();
   }
 
   // ─── Aceptar pedido ─────────────────────────────────────
@@ -147,12 +225,20 @@ export class AdminComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.aceptandoPedidoId = -1;
         if (res.status === 'success') {
-          // Quitar el pedido de la lista de pendientes
-          this.pedidosPendientes = this.pedidosPendientes.filter(
-            p => p.id_pedido !== pedido.id_pedido
-          );
-          // Mostrar modal de factura
+          // a) Actualización inmediata en el estado local del componente:
+          // El pedido permanece visible en la tabla con estado 'Aceptado'
+          const idx = this.pedidos.findIndex(p => p.id_pedido === pedido.id_pedido);
+          if (idx !== -1) {
+            this.pedidos[idx] = {
+              ...this.pedidos[idx],
+              estado: 'Aceptado'
+            };
+            this.pedidos = [...this.pedidos];
+          }
+
+          // b) Guardar la factura en caché local y abrir modal
           if (res.factura) {
+            this.facturasPorPedido.set(pedido.id_pedido, res.factura);
             this.facturaActual           = res.factura;
             this.pedidoIdComprobante     = pedido.id_pedido;
             this.alertasStockBajo        = (res as any).alertas_stock_bajo || [];
@@ -169,6 +255,90 @@ export class AdminComponent implements OnInit, OnDestroy {
         this.mostrarError('Error de conexión al aceptar el pedido.');
       }
     });
+  }
+
+  // ─── Generar Factura de pedido aceptado ──────────────────
+
+  /**
+   * Abre o genera la factura completa para un pedido aceptado directamente desde su fila
+   */
+  generarFacturaDePedido(pedido: Pedido): void {
+    // 1. Si ya tenemos la factura en memoria
+    if (this.facturasPorPedido.has(pedido.id_pedido)) {
+      this.facturaActual           = this.facturasPorPedido.get(pedido.id_pedido)!;
+      this.pedidoIdComprobante     = pedido.id_pedido;
+      this.mostrarModalFactura     = true;
+      return;
+    }
+
+    // 2. Si no, consultar la API para obtener el comprobante completo
+    this.cargandoFacturaId = pedido.id_pedido;
+    this.pedidoService.getFacturaPedido(pedido.id_pedido).subscribe({
+      next: (res) => {
+        this.cargandoFacturaId = -1;
+        if (res.status === 'success' && res.factura) {
+          this.facturasPorPedido.set(pedido.id_pedido, res.factura);
+          this.facturaActual           = res.factura;
+          this.pedidoIdComprobante     = pedido.id_pedido;
+          this.mostrarModalFactura     = true;
+        } else {
+          // Fallback con los datos disponibles del pedido
+          const facturaFallback = this.construirFacturaFallback(pedido);
+          this.facturasPorPedido.set(pedido.id_pedido, facturaFallback);
+          this.facturaActual           = facturaFallback;
+          this.pedidoIdComprobante     = pedido.id_pedido;
+          this.mostrarModalFactura     = true;
+        }
+      },
+      error: () => {
+        this.cargandoFacturaId = -1;
+        const facturaFallback = this.construirFacturaFallback(pedido);
+        this.facturasPorPedido.set(pedido.id_pedido, facturaFallback);
+        this.facturaActual           = facturaFallback;
+        this.pedidoIdComprobante     = pedido.id_pedido;
+        this.mostrarModalFactura     = true;
+      }
+    });
+  }
+
+  private construirFacturaFallback(pedido: Pedido): Factura {
+    return {
+      num_comprobante:  pedido.id_pedido,
+      num_formateado:   String(pedido.id_pedido).padStart(8, '0'),
+      fecha:            pedido.fecha || new Date().toISOString(),
+      metodo_pago:      pedido.metodo_pago || 'Efectivo',
+      alias_pago:       pedido.alias_pago || null,
+      cliente: {
+        nombre:    pedido.nombre_cliente || 'Cliente',
+        apellido:  pedido.apellido_cliente || '',
+        correo:    pedido.correo_cliente || '',
+        cuil:      '',
+        telefono:  '',
+        direccion: '',
+        ciudad:    ''
+      },
+      items: pedido.detalles && pedido.detalles.length > 0
+        ? pedido.detalles.map(d => ({
+            codigo:          d.id_producto,
+            descripcion:     d.nombre || `Producto #${d.id_producto}`,
+            cantidad:        d.cantidad,
+            precio_unitario: d.precio_unitario,
+            descuento:       d.descuento || 0,
+            importe:         d.subtotal
+          }))
+        : [{
+            codigo:          pedido.id_pedido,
+            descripcion:     `Pedido #${pedido.id_pedido}`,
+            cantidad:        1,
+            precio_unitario: Number(pedido.total),
+            descuento:       0,
+            importe:         Number(pedido.total)
+          }],
+      subtotal:        Number(pedido.total),
+      descuento_total: 0,
+      iva:             0,
+      total:           Number(pedido.total)
+    };
   }
 
   cerrarModalFactura(): void {
@@ -194,8 +364,8 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   setTab(tab: string): void {
     this.activeTab = tab;
-    if (tab === 'pedidos' && this.pedidosPendientes.length === 0) {
-      this.cargarPedidosPendientes();
+    if (tab === 'pedidos' && this.pedidos.length === 0) {
+      this.cargarPedidos();
     }
   }
 
