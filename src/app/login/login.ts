@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -51,17 +51,20 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
     // Si el usuario ya está autenticado en sessionStorage, ingresar automáticamente
     if (this.authService.isLoggedIn()) {
-      if (this.authService.isAdministrador()) {
-        this.router.navigate(['/admin']);
-      } else {
-        this.router.navigate(['/']);
-      }
+      this.ngZone.run(() => {
+        if (this.authService.isAdministrador()) {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/']);
+        }
+      });
     }
   }
 
@@ -151,12 +154,14 @@ export class LoginComponent implements OnInit {
           username:   resultado.nombre || resultado.correo
         });
 
-        // Redirección condicionada según el rol del usuario
-        if (resultado.rol === 'Administrador') {
-          this.router.navigate(['/admin']);
-        } else {
-          this.router.navigate(['/']);
-        }
+        // Redirección condicionada según el rol del usuario asegurando el contexto de NgZone
+        this.ngZone.run(() => {
+          if (resultado.rol === 'Administrador') {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/']);
+          }
+        });
       } else {
         this.errorMsg = resultado?.mensaje || 'Correo o contraseña incorrectos.';
       }

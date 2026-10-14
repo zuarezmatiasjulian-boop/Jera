@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -69,6 +69,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   successMsg = '';
 
   private sseSubscription?: Subscription;
+  private pedidosSubscription?: Subscription;
 
   // Accesores y contadores
   get pedidosPendientes(): Pedido[] {
@@ -106,15 +107,21 @@ export class AdminComponent implements OnInit, OnDestroy {
     public  ofertaService:       OfertaService,
     public  productoAdminService: ProductoAdminService,
     private pedidoService:       PedidoService,
-    private router:              Router
+    private router:              Router,
+    private cdr:                 ChangeDetectorRef,
+    private ngZone:              NgZone
   ) {}
 
   ngOnInit(): void {
     this.adminUser = this.authService.getSession();
     this.cargarProductos();
-    this.ofertaService.ofertas$.subscribe(data => { this.ofertas = data; });
+    this.ofertaService.ofertas$.subscribe(data => {
+      this.ofertas = data;
+      this.cdr.detectChanges();
+    });
 
-    // Cargar pedidos iniciales (pendientes + aceptados) y conectar SSE en tiempo real
+    // Cargar pedidos iniciales (pendientes + aceptados) por HTTP GET de respaldo
+    // e iniciar la suscripción SSE en tiempo real de forma paralela
     this.cargarPedidos();
     this.conectarSSE();
   }
@@ -122,6 +129,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.pedidoService.cerrarSSE();
     this.sseSubscription?.unsubscribe();
+    this.pedidosSubscription?.unsubscribe();
   }
 
   // ─── SSE — Conexión tiempo real ─────────────────────────
@@ -131,45 +139,59 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.haySseConectado = true;
 
     // Suscribirse al Subject de pedidos en tiempo real
+    this.sseSubscription?.unsubscribe();
     this.sseSubscription = this.pedidoService.nuevoPedido$.subscribe(pedidosSSE => {
-      if (!pedidosSSE || pedidosSSE.length === 0) return;
+      this.ngZone.run(() => {
+        if (!pedidosSSE || pedidosSSE.length === 0) return;
 
-      const mapaExistentes = new Map(this.pedidos.map((p, idx) => [p.id_pedido, idx]));
-      const novedades: Pedido[] = [];
+        const mapaExistentes = new Map(this.pedidos.map((p, idx) => [p.id_pedido, idx]));
+        const novedades: Pedido[] = [];
 
-      for (const p of pedidosSSE) {
-        if (!mapaExistentes.has(p.id_pedido)) {
-          novedades.push(p);
-        } else {
-          // Si ya existe en la lista, sincronizar su estado de forma reactiva si cambió
-          const idx = mapaExistentes.get(p.id_pedido)!;
-          const actual = this.pedidos[idx];
-          if (actual.estado !== p.estado || actual.total !== p.total) {
-            this.pedidos[idx] = { ...actual, ...p };
+        for (const p of pedidosSSE) {
+          if (!mapaExistentes.has(p.id_pedido)) {
+            novedades.push(p);
+          } else {
+            // Si ya existe en la lista, sincronizar su estado de forma reactiva si cambió
+            const idx = mapaExistentes.get(p.id_pedido)!;
+            const actual = this.pedidos[idx];
+            if (actual.estado !== p.estado || actual.total !== p.total) {
+              this.pedidos[idx] = { ...actual, ...p };
+            }
           }
         }
-      }
 
-      if (novedades.length > 0) {
-        // Incorporar pedidos nuevos al inicio de la lista
-        this.pedidos = [...novedades, ...this.pedidos];
+        if (novedades.length > 0) {
+          // Incorporar pedidos nuevos al inicio de la lista
+          this.pedidos = [...novedades, ...this.pedidos];
 
-        // Pulso visual para alertar al admin
-        this.nuevoPedidoFlash = true;
-        setTimeout(() => { this.nuevoPedidoFlash = false; }, 3000);
+          // Pulso visual para alertar al admin
+          this.nuevoPedidoFlash = true;
+          setTimeout(() => {
+            this.nuevoPedidoFlash = false;
+            this.cdr.detectChanges();
+          }, 3000);
 
-        // Notificación de nuevo pedido
-        const primerNuevo = novedades[0];
-        const nomCliente = [primerNuevo.nombre_cliente, primerNuevo.apellido_cliente].filter(Boolean).join(' ') || 'Cliente';
-        this.mostrarExito(
-          `🔔 Nuevo pedido entrante: #${primerNuevo.id_pedido} — ${nomCliente}`
-        );
+          // Notificación de nuevo pedido
+          const primerNuevo = novedades[0];
+          const nomCliente = [primerNuevo.nombre_cliente, primerNuevo.apellido_cliente].filter(Boolean).join(' ') || 'Cliente';
+          this.mostrarExito(
+            `🔔 Nuevo pedido entrante: #${primerNuevo.id_pedido} — ${nomCliente}`
+          );
 
-        // Cambiar a la pestaña de pedidos automáticamente si no está activa
-        if (this.activeTab !== 'pedidos') {
-          this.activeTab = 'pedidos';
+          // Cambiar a la pestaña de pedidos automáticamente si no está activa
+          if (this.activeTab !== 'pedidos') {
+            this.activeTab = 'pedidos';
+          }
         }
-      }
+
+        // Si la carga inicial aún estaba pendiente cuando llegó el evento SSE, finalizar spinner
+        if (this.cargandoPedidos || this.cargando) {
+          this.cargandoPedidos = false;
+          this.cargando        = false;
+        }
+
+        this.cdr.detectChanges();
+      });
     });
   }
 
@@ -178,12 +200,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   cargarPedidos(): void {
     this.cargandoPedidos = true;
     this.cargando        = true;
+    this.cdr.detectChanges();
 
-    this.pedidoService.getPedidos('Pendiente,Aceptado,Confirmado')
+    this.pedidosSubscription?.unsubscribe();
+    this.pedidosSubscription = this.pedidoService.getPedidos('Pendiente,Aceptado,Confirmado')
       .pipe(
         finalize(() => {
           this.cargandoPedidos = false;
           this.cargando        = false;
+          this.cdr.detectChanges();
         })
       )
       .subscribe({
@@ -199,12 +224,14 @@ export class AdminComponent implements OnInit, OnDestroy {
           } else {
             this.pedidos = [];
           }
+          this.cdr.detectChanges();
         },
         error: (err) => {
           this.cargandoPedidos = false;
           this.cargando        = false;
           console.error('[AdminComponent] Error al cargar pedidos:', err);
           this.mostrarError('No se pudieron cargar los pedidos.');
+          this.cdr.detectChanges();
         }
       });
   }
@@ -249,10 +276,12 @@ export class AdminComponent implements OnInit, OnDestroy {
         } else {
           this.mostrarError(res.mensaje || 'No se pudo aceptar el pedido.');
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         this.aceptandoPedidoId = -1;
         this.mostrarError('Error de conexión al aceptar el pedido.');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -268,11 +297,13 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.facturaActual           = this.facturasPorPedido.get(pedido.id_pedido)!;
       this.pedidoIdComprobante     = pedido.id_pedido;
       this.mostrarModalFactura     = true;
+      this.cdr.detectChanges();
       return;
     }
 
     // 2. Si no, consultar la API para obtener el comprobante completo
     this.cargandoFacturaId = pedido.id_pedido;
+    this.cdr.detectChanges();
     this.pedidoService.getFacturaPedido(pedido.id_pedido).subscribe({
       next: (res) => {
         this.cargandoFacturaId = -1;
@@ -289,6 +320,7 @@ export class AdminComponent implements OnInit, OnDestroy {
           this.pedidoIdComprobante     = pedido.id_pedido;
           this.mostrarModalFactura     = true;
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         this.cargandoFacturaId = -1;
@@ -297,6 +329,7 @@ export class AdminComponent implements OnInit, OnDestroy {
         this.facturaActual           = facturaFallback;
         this.pedidoIdComprobante     = pedido.id_pedido;
         this.mostrarModalFactura     = true;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -345,6 +378,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.mostrarModalFactura = false;
     this.facturaActual       = null;
     this.alertasStockBajo    = [];
+    this.cdr.detectChanges();
   }
 
   // ─── Comprobante ─────────────────────────────────────────
@@ -354,10 +388,12 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.facturaActual          = factura;
     this.pedidoIdComprobante    = idPedido;
     this.mostrarModalComprobante = true;
+    this.cdr.detectChanges();
   }
 
   cerrarModalComprobante(): void {
     this.mostrarModalComprobante = false;
+    this.cdr.detectChanges();
   }
 
   // ─── Helpers de UI ──────────────────────────────────────
@@ -367,6 +403,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (tab === 'pedidos' && this.pedidos.length === 0) {
       this.cargarPedidos();
     }
+    this.cdr.detectChanges();
   }
 
   logout(): void {

@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, catchError, of, tap } from 'rxjs';
 import {
@@ -26,7 +26,8 @@ export class PedidoService implements OnDestroy {
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService
+    private authService: AuthService,
+    private ngZone: NgZone
   ) {}
 
   ngOnDestroy(): void {
@@ -45,6 +46,11 @@ export class PedidoService implements OnDestroy {
     if (!session || session.rol !== 'Administrador') return;
     if (this.eventSource) return; // Ya conectado
 
+    if (this.sseRetryTimer) {
+      clearTimeout(this.sseRetryTimer);
+      this.sseRetryTimer = null;
+    }
+
     // Si se superó el límite de reintentos, detener silenciosamente
     if (this.sseRetryCount >= this.MAX_SSE_RETRIES) {
       console.warn('[SSE] Límite de reintentos alcanzado. SSE deshabilitado hasta recargar la página.');
@@ -58,7 +64,10 @@ export class PedidoService implements OnDestroy {
       try {
         const payload = JSON.parse(event.data);
         if (payload.pedidos && payload.pedidos.length > 0) {
-          this._nuevoPedido$.next(payload.pedidos);
+          // Ejecutar dentro de NgZone para asegurar que Angular detecte los cambios del SSE
+          this.ngZone.run(() => {
+            this._nuevoPedido$.next(payload.pedidos);
+          });
         }
       } catch { /* Ignorar parse errors */ }
     });
