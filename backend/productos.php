@@ -14,13 +14,14 @@
 // ============================================================
 
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Auth-Token");
 header("Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit(0); }
 
 require_once 'conexion.php';
+require_once 'auth_helper.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -69,11 +70,20 @@ if ($method === 'GET') {
         $soloPublicados = !empty($_GET['publicados']) && $_GET['publicados'] == '1';
         $wherePublicado = $soloPublicados ? "AND p.publicado = 1 AND p.stock > 0" : "";
 
+        // ─── Validación estricta de seguridad en el servidor ───
+        // Verifica si la petición incluye un token/sesión de usuario válido.
+        $usuarioAutenticado = verificarUsuarioAutenticado($pdo);
+        $estaAutenticado    = ($usuarioAutenticado !== null);
+
+        // Si NO está autenticado: omite o anula la columna precio en la consulta
+        // para asegurar que el dato no viaje por la red ni se filtre en DevTools.
+        $colPrecio = $estaAutenticado ? "p.precio" : "NULL AS precio";
+
         if (!empty($_GET['id'])) {
             // Un producto específico por id
             $id   = (int) $_GET['id'];
             $stmt = $pdo->prepare(
-                "SELECT p.id_producto, p.nombre, p.descripcion, p.precio,
+                "SELECT p.id_producto, p.nombre, p.descripcion, $colPrecio,
                         p.stock, p.publicado, p.es_destacado, p.id_categoria,
                         c.nombre AS categoria
                  FROM productos p
@@ -86,6 +96,11 @@ if ($method === 'GET') {
 
             if ($producto) {
                 $producto['es_destacado'] = (int) $producto['es_destacado'];
+                if ($estaAutenticado && $producto['precio'] !== null) {
+                    $producto['precio'] = (float) $producto['precio'];
+                } else {
+                    $producto['precio'] = null;
+                }
                 echo json_encode(["status" => "success", "data" => $producto]);
             } else {
                 http_response_code(404);
@@ -94,7 +109,7 @@ if ($method === 'GET') {
 
         } else {
             // Todos los productos
-            $sql = "SELECT p.id_producto, p.nombre, p.descripcion, p.precio,
+            $sql = "SELECT p.id_producto, p.nombre, p.descripcion, $colPrecio,
                            p.stock, p.publicado, p.es_destacado, p.id_categoria,
                            COALESCE(c.nombre, 'General') AS categoria,
                            COALESCE(c.categoria_padre, 'Especialidades') AS categoria_padre
@@ -103,12 +118,17 @@ if ($method === 'GET') {
                     WHERE 1=1 $wherePublicado
                     ORDER BY c.nombre ASC, p.nombre ASC";
 
-            $stmt     = $pdo->query($sql);
+            $stmt      = $pdo->query($sql);
             $productos = $stmt->fetchAll();
 
-            // Garantizar que es_destacado sea siempre un entero en el JSON
+            // Garantizar que es_destacado sea entero y precio sea null si no está autenticado
             foreach ($productos as &$p) {
                 $p['es_destacado'] = (int) $p['es_destacado'];
+                if ($estaAutenticado && $p['precio'] !== null) {
+                    $p['precio'] = (float) $p['precio'];
+                } else {
+                    $p['precio'] = null;
+                }
             }
             unset($p);
 

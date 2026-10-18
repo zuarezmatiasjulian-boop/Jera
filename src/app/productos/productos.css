@@ -786,3 +786,77 @@
   color: #c0392b;
   border: 1px solid #ffcdd2;
 }
+
+/* ─── Botón / Texto interactivo 'Inicia sesión para ver el precio' ─── */
+.btn-login-precio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(198, 156, 109, 0.12);
+  color: #8c6339;
+  border: 1.5px dashed rgba(198, 156, 109, 0.5);
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.btn-login-precio:hover {
+  background: #c69c6d;
+  color: white;
+  border-style: solid;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(198, 156, 109, 0.35);
+}
+.menu-card.featured .btn-login-precio {
+  background: rgba(232, 194, 122, 0.15);
+  color: #e8c27a;
+  border-color: rgba(232, 194, 122, 0.4);
+}
+.menu-card.featured .btn-login-precio:hover {
+  background: #e8c27a;
+  color: #3d2b1f;
+}
+
+/* ─── Sección acción para invitados (reemplaza 'Agregar al carrito') ─── */
+.guest-section {
+  width: 100%;
+}
+
+.btn-login-action {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 50px;
+  border: 1.5px solid #c69c6d;
+  background: transparent;
+  color: #c69c6d;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  letter-spacing: 0.3px;
+  box-sizing: border-box;
+}
+.btn-login-action:hover {
+  background: linear-gradient(135deg, #c69c6d, #d4a96a);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(198, 156, 109, 0.35);
+}
+.menu-card.featured .btn-login-action {
+  border-color: #e8c27a;
+  color: #e8c27a;
+}
+.menu-card.featured .btn-login-action:hover {
+  background: linear-gradient(135deg, #c69c6d, #e8c27a);
+  color: #3d2b1f;
+}

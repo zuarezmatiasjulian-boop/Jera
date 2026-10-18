@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matriz de Requerimientos de Software — Helados Jera</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    @page {
+      size: A3 landscape;
+      margin: 12mm 10mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #1e293b;
+      background-color: #f8fafc;
+      padding: 20px;
+    }
+
+    .document-header {
+      background: linear-gradient(135deg, #2b3a67 0%, #3e4f88 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .document-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .document-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .table-container {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      overflow-x: auto;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+
+    thead th {
+      background: #3b4252;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      padding: 10px 8px;
+      border: 1px solid #4c566a;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Anchos de columnas balanceados */
+    th.col-epica     { width: 11%; }
+    th.col-feature   { width: 11%; }
+    th.col-us        { width: 17%; }
+    th.col-ca        { width: 17%; }
+    th.col-func      { width: 17%; }
+    th.col-nofunc    { width: 13%; }
+    th.col-error     { width: 14%; }
+
+    tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    td {
+      padding: 8px 10px;
+      vertical-align: top;
+      border: 1px solid #e2e8f0;
+      word-wrap: break-word;
+    }
+
+    .epica-badge {
+      display: inline-block;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #dbeafe;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      margin-bottom: 4px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .feature-name {
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .us-id, .f-id, .nf-id {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .highlight-gherkin {
+      font-style: normal;
+    }
+    .highlight-gherkin strong {
+      color: #0284c7;
+    }
+
+    .code-pill {
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9.5px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .error-cell {
+      color: #991b1b;
+      background-color: #fff7ed;
+      border-left: 3px solid #f97316;
+      border-radius: 2px;
+      padding: 6px 8px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 10px;
+      color: #64748b;
+      text-align: right;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #ffffff;
+      }
+      .document-header {
+        border-radius: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      thead th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .epica-badge, .error-cell {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="document-header">
+    <div class="document-title">
+      🍦 REQUERIMIENTOS DE ENTRADAS — HELADOS JERA
+    </div>
+    <div class="document-badge">
+      VERSIÓN 2.0 (ACTUALIZADA OCTUBRE 2026)
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-epica">Épicas</th>
+          <th class="col-feature">Features</th>
+          <th class="col-us">User Stories</th>
+          <th class="col-ca">C.A (Criterios de Aceptación)</th>
+          <th class="col-func">Funcionales</th>
+          <th class="col-nofunc">No Funcionales</th>
+          <th class="col-error">Manejo de Error (Error Handling)</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- ========================================== -->
+        <!-- E1: REGISTRO DE USUARIOS -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E1- Registro</span><br><strong>Registro de Usuarios</strong></td>
+          <td><span class="feature-name">F1-Btn Volver</span></td>
+          <td><span class="us-id">US1-</span> Como usuario quiero poder regresar al HOME, para seguir navegando o cancelar el registro.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema brinda un botón para volver al sitio principal, <strong>Cuando</strong> le doy clic, <strong>Entonces</strong> me redirige al HOME (<code>/</code>) cancelando cualquier dato tipeado previamente.</span></td>
+          <td><strong>F1-</strong> El botón debe ser visible durante todo el flujo de registro.<br><strong>F2-</strong> La acción limpia los inputs y cancela el proceso.</td>
+          <td><strong>NF1-</strong> Tiempo de redirección menor a 1 segundo.<br><strong>NF2-</strong> Contraste visual claro y accesible ante el fondo.</td>
+          <td><div class="error-cell">Si la redirección falla o la página no carga, el sistema debe reintentar o enviar al HOME de forma segura.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E1- Registro</span></td>
+          <td><span class="feature-name">F2-Inputs Datos</span></td>
+          <td><span class="us-id">US2-</span> Como usuario quiero ingresar mis datos personales para completar mi registro de cliente.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema presenta campos para Nombre, Apellido, Teléfono, CUIL, Dirección y Ciudad, <strong>Cuando</strong> hago clic en ellos, <strong>Entonces</strong> debo completarlos siendo todos obligatorios.</span></td>
+          <td><strong>F1-</strong> Campos visibles todo el tiempo.<br><strong>F2-</strong> Validación de Nombre y Apellido (solo letras y espacios).<br><strong>F3-</strong> Teléfono (numérico).<br><strong>F4-</strong> CUIL (11 dígitos numéricos sin guiones).<br><strong>F5-</strong> Dirección y Ciudad (alfanumérico).</td>
+          <td><strong>NF1-</strong> Placeholders claros y descriptivos.<br><strong>NF2-</strong> Navegación por teclado (tabulación fluida).</td>
+          <td><div class="error-cell">El sistema detecta campos vacíos o con formato inválido, señalándolos en rojo y bloqueando el alta hasta su corrección.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E1- Registro</span></td>
+          <td><span class="feature-name">F3-Input Contraseña</span></td>
+          <td><span class="us-id">US3-</span> Como usuario quiero ingresar una contraseña y confirmarla para asegurar mi cuenta.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema brinda los campos "contraseña" y "confirmar contraseña", <strong>Cuando</strong> los completo, <strong>Entonces</strong> deben coincidir y respetar los estándares de seguridad mínimos.</span></td>
+          <td><strong>F1-</strong> Mínimo 8 caracteres, alfanumérico (letras y números).<br><strong>F2-</strong> Validar coincidencia idéntica entre ambos campos.<br><strong>F3-</strong> Botón para alternar visibilidad (icono de ojo).</td>
+          <td><strong>NF1-</strong> Encriptación hash segura en el backend (bcrypt).<br><strong>NF2-</strong> Tiempo de validación de contraseña menor a 500 ms.</td>
+          <td><div class="error-cell">Si la clave no cumple las directivas de seguridad o no coincide la confirmación, se muestra alerta y se deshabilita el guardado.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E1- Registro</span></td>
+          <td><span class="feature-name">F4-Input Correo</span></td>
+          <td><span class="us-id">US4-</span> Como usuario quiero ingresar mi correo electrónico para identificar mi cuenta.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema solicita el correo, <strong>Cuando</strong> lo ingreso, <strong>Entonces</strong> se valida su sintaxis y se corrobora que no exista previamente en la base de datos.</span></td>
+          <td><strong>F1-</strong> Validación de formato <code>nombre@dominio.com</code>.<br><strong>F2-</strong> Verificación de no duplicidad en la tabla <code>usuarios</code>.<br><strong>F3-</strong> Asignación automática del rol <code>Cliente</code>.</td>
+          <td><strong>NF1-</strong> Restricción de unicidad estricta en base de datos.<br><strong>NF2-</strong> Validación no bloqueante menor a 1 segundo.</td>
+          <td><div class="error-cell">Si el correo ya está registrado en el sistema, se inhabilita el alta mostrando aviso de duplicado y link para iniciar sesión.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E1- Registro</span></td>
+          <td><span class="feature-name">F5-Btn Registrarse</span></td>
+          <td><span class="us-id">US5-</span> Como usuario quiero tocar el botón para finalizar el registro y crear mi cuenta.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> completé correctamente todos los campos obligatorios, <strong>Cuando</strong> hago clic en "Registrarse", <strong>Entonces</strong> se guarda en la BD y se despliega modal de éxito.</span></td>
+          <td><strong>F1-</strong> Botón activo solo si el formulario es válido.<br><strong>F2-</strong> Petición POST a <code>/backend/registro.php</code>.<br><strong>F3-</strong> Modal de felicitaciones con botón para ir al login.</td>
+          <td><strong>NF1-</strong> Spinner de espera en el botón durante la petición.<br><strong>NF2-</strong> Contraste visual destacado para el botón de acción principal.</td>
+          <td><div class="error-cell">Si ocurre un fallo en el servidor o red, se notifica claramente al usuario permitiéndole reintentar sin perder los datos tipeados.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E2: INICIAR SESIÓN -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E2- Iniciar Sesión</span><br><strong>Autenticación y Roles</strong></td>
+          <td><span class="feature-name">F1-Input Correo Login</span></td>
+          <td><span class="us-id">US1-</span> Como usuario quiero ingresar mi correo para iniciar sesión en mi cuenta.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema brinda el campo de correo, <strong>Cuando</strong> lo completo, <strong>Entonces</strong> se valida el formato estándar de email.</span></td>
+          <td><strong>F1-</strong> Validación de estructura <code>usuario@dominio.ext</code>.<br><strong>F2-</strong> Autocompletado y placeholder de guía.<br><strong>F3-</strong> Persistencia en pantalla mientras se completa la clave.</td>
+          <td><strong>NF1-</strong> Enfoque automático al abrir la pantalla de login.<br><strong>NF2-</strong> Recorte de espacios en blanco automáticos (trim).</td>
+          <td><div class="error-cell">Si el correo está mal escrito, el sistema indica el error de formato antes de realizar la petición al servidor.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E2- Iniciar Sesión</span></td>
+          <td><span class="feature-name">F2-Input Contraseña Login</span></td>
+          <td><span class="us-id">US2-</span> Como usuario quiero ingresar mi clave para validar mi identidad.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> el sistema brinda el campo contraseña, <strong>Cuando</strong> escribo, <strong>Entonces</strong> los caracteres se ocultan con opción de alternar su visualización.</span></td>
+          <td><strong>F1-</strong> Ocultamiento de caracteres por seguridad.<br><strong>F2-</strong> Opción de ver/ocultar mediante icono de ojo.<br><strong>F3-</strong> Campo requerido para el envío.</td>
+          <td><strong>NF1-</strong> Sugerencia y placeholder orientador.<br><strong>NF2-</strong> Ocultamiento activo por defecto para privacidad.</td>
+          <td><div class="error-cell">Si el campo está vacío, se resalta en rojo indicando que la contraseña es obligatoria.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E2- Iniciar Sesión</span></td>
+          <td><span class="feature-name">F3-Btn Entrar & Roles</span></td>
+          <td><span class="us-id">US3-</span> Como usuario quiero presionar "Entrar" para acceder a la aplicación según mi rol asignado.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> completé mis credenciales, <strong>Cuando</strong> pulso "Entrar", <strong>Entonces</strong> el sistema valida contra MySQL, almacena la sesión en <code>sessionStorage</code> y redirige (Admin a <code>/admin</code>, Cliente a <code>/</code>).</span></td>
+          <td><strong>F1-</strong> Petición POST a <code>/backend/login.php</code>.<br><strong>F2-</strong> Almacenamiento de <code>id_usuario</code>, <code>nombre</code>, <code>apellido</code> y <code>rol</code>.<br><strong>F3-</strong> Redirección inteligente: Administrador a <code>/admin</code>, Cliente a <code>/</code>.<br><strong>F4-</strong> Protección de rutas por Guards.</td>
+          <td><strong>NF1-</strong> Tiempo de respuesta menor a 1 segundo.<br><strong>NF2-</strong> Botón con contraste visual y estado de carga durante el login.</td>
+          <td><div class="error-cell">Si las credenciales no coinciden, se muestra "Correo o contraseña incorrectos". Ante múltiples intentos fallidos se activa bloqueo temporal.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E2- Iniciar Sesión</span></td>
+          <td><span class="feature-name">F4-Btn ¿Olvidó su contraseña?</span></td>
+          <td><span class="us-id">US4-</span> Como usuario quiero un enlace de recuperación para restablecer mi contraseña olvidada.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> olvidé mi clave, <strong>Cuando</strong> pulso "¿Olvidó su contraseña?", <strong>Entonces</strong> se abre la opción para enviar un enlace/token temporal a mi correo electrónico.</span></td>
+          <td><strong>F1-</strong> Enlace accesible permanentemente en el formulario.<br><strong>F2-</strong> Petición a <code>/backend/recuperar.php</code>.<br><strong>F3-</strong> Envío de link/código de recuperación temporal.<br><strong>F4-</strong> Ingreso de la nueva clave dos veces para validarla.</td>
+          <td><strong>NF1-</strong> Límite de validez del enlace de 30 minutos.<br><strong>NF2-</strong> Envío en menos de 10 segundos.</td>
+          <td><div class="error-cell">Si el correo ingresado no es válido o el token expiró, se notifica y se solicita iniciar nuevamente la recuperación.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E3: PÁGINA DE INICIO (HOME) -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E3- Inicio / Home</span><br><strong>Tienda Pública y Navegación</strong></td>
+          <td><span class="feature-name">F1-Navbar con Hover Dropdown</span></td>
+          <td><span class="us-id">US1-</span> Como usuario quiero una barra de navegación completa con menú desplegable para explorar los sabores por categoría.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> navego en la tienda, <strong>Cuando</strong> paso el mouse sobre "PRODUCTOS", <strong>Entonces</strong> se despliegan en cascada las categorías (Cremas Heladas, Sorbetes, etc.) y sus subcategorías.</span></td>
+          <td><strong>F1-</strong> Navbar superior sticky con estilo dinámico al scrollear.<br><strong>F2-</strong> Menú desplegable multinivel con hover (Nivel 1 Categorías, Nivel 2 Subcategorías).<br><strong>F3-</strong> Enlaces directos a <code>#inicio</code>, <code>#promociones</code>, <code>#nosotros</code> y <code>#contacto</code>.</td>
+          <td><strong>NF1-</strong> Subrayado elegante del enlace activo.<br><strong>NF2-</strong> Animaciones suaves de apertura del menú desplegable.</td>
+          <td><div class="error-cell">Si el enlace o ancla no responde, el sistema recarga o conduce a la sección principal de forma segura.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E3- Inicio / Home</span></td>
+          <td><span class="feature-name">F2-Hero Section & Call to Action</span></td>
+          <td><span class="us-id">US2-</span> Como visitante quiero un banner de bienvenida atractivo con botones de compra directa.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> ingreso a la portada, <strong>Cuando</strong> veo la portada, <strong>Entonces</strong> visualizo el eslogan de marca y botones para ir al catálogo o contactar.</span></td>
+          <td><strong>F1-</strong> Banner con eslogan "Sabor que enamora".<br><strong>F2-</strong> Botón "VER PRODUCTOS" hacia <code>/productos</code>.<br><strong>F3-</strong> Botón "ORDENAR AHORA" hacia sección contacto.</td>
+          <td><strong>NF1-</strong> Carga optimizada de imágenes de fondo.<br><strong>NF2-</strong> Diseño responsivo adaptado a tablets y smartphones.</td>
+          <td><div class="error-cell">Si falla la carga de gráficos, se mantiene fondo en degradé garantizando la legibilidad total del contenido.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E3- Inicio / Home</span></td>
+          <td><span class="feature-name">F3-Promociones del Día (BD)</span></td>
+          <td><span class="us-id">US3-</span> Como cliente quiero ver las ofertas vigentes en el inicio para aprovechar descuentos del día.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> existen promociones vigentes en MySQL, <strong>Cuando</strong> veo la sección Promociones, <strong>Entonces</strong> se listan tarjetas con % de descuento y fecha límite.</span></td>
+          <td><strong>F1-</strong> Consumo reactivo de <code>ofertaService</code> (tabla <code>ofertas</code>).<br><strong>F2-</strong> Filtrado automático mostrando únicamente ofertas no caducadas.<br><strong>F3-</strong> Indicador <code>🔥 X% OFF</code>, producto asociado y vigencia.</td>
+          <td><strong>NF1-</strong> Actualización sin recargar la página.<br><strong>NF2-</strong> Renderizado alternativo amigable si no hay ofertas vigentes.</td>
+          <td><div class="error-cell">Si la consulta de promociones falla por red, se exhibe el bloque informativo sin interrumpir la navegación del resto de la página.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E3- Inicio / Home</span></td>
+          <td><span class="feature-name">F4-Control de Sesión y Carrito en Navbar</span></td>
+          <td><span class="us-id">US4-</span> Como usuario logueado quiero ver mi perfil, carrito o panel de administración en la cabecera.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> tengo sesión iniciada, <strong>Cuando</strong> visualizo la cabecera, <strong>Entonces</strong> se muestra mi saludo, accesos por rol y botón para cerrar sesión.</span></td>
+          <td><strong>F1-</strong> Muestra "👋 Hola, {Nombre}" para usuarios autenticados.<br><strong>F2-</strong> Botón "PANEL ADMIN" visible solo para Administrador.<br><strong>F3-</strong> Botón "🛒 MI CARRITO" con badge contador para Cliente.<br><strong>F4-</strong> Botón "CERRAR SESIÓN" que limpia sesión y carrito local.</td>
+          <td><strong>NF1-</strong> Sincronización en tiempo real del badge contador de items.<br><strong>NF2-</strong> Transición inmediata del navbar al cambiar el estado de sesión.</td>
+          <td><div class="error-cell">Si se detecta sesión inválida o caducada, el sistema la resetea automáticamente a estado visitante.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E4: CATÁLOGO DE PRODUCTOS -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E4- Catálogo</span><br><strong>Catálogo y Sabores (/productos)</strong></td>
+          <td><span class="feature-name">F1-Carga Reactiva de Sabores</span></td>
+          <td><span class="us-id">US1-</span> Como cliente quiero consultar el catálogo de sabores con sus precios, stock e insignias.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> visito el catálogo, <strong>Cuando</strong> carga la pantalla, <strong>Entonces</strong> se obtienen de MySQL los productos publicados (<code>publicado = 1</code>) con <code>stock > 0</code>.</span></td>
+          <td><strong>F1-</strong> Petición GET a <code>/backend/productos.php?publicados=1</code>.<br><strong>F2-</strong> Renderizado de cards con emoji, nombre, descripción y precio.<br><strong>F3-</strong> Insignia ⭐ Popular si el producto tiene <code>es_destacado = 1</code>.<br><strong>F4-</strong> Detección de ofertas y cálculo automático del precio con descuento.</td>
+          <td><strong>NF1-</strong> Detección de cambios OnPush para evitar renders innecesarios.<br><strong>NF2-</strong> Indicador visual de spinner mientras cargan los productos.</td>
+          <td><div class="error-cell">Si el backend no está disponible (XAMPP caído), se muestra aviso amigable de conexión con botón para reintentar.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E4- Catálogo</span></td>
+          <td><span class="feature-name">F2-Filtros por Categoría y Subcategoría</span></td>
+          <td><span class="us-id">US2-</span> Como cliente quiero filtrar los helados por grupo para elegir más rápido.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy en el catálogo, <strong>Cuando</strong> selecciono una píldora o vengo con parámetros en la URL, <strong>Entonces</strong> la grilla se filtra instantáneamente.</span></td>
+          <td><strong>F1-</strong> Barra de píldoras con "TODOS" y cada subcategoría activa.<br><strong>F2-</strong> Soporte de parámetros en la URL (<code>?cat=...</code> o <code>?sub=...</code>).<br><strong>F3-</strong> Agrupamiento con ícono representativo.</td>
+          <td><strong>NF1-</strong> Filtrado reactivo en memoria con latencia cero.<br><strong>NF2-</strong> Píldora activa resaltada con contraste claro.</td>
+          <td><div class="error-cell">Si el parámetro de URL no coincide con ninguna subcategoría, el sistema muestra el catálogo completo por defecto.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E4- Catálogo</span></td>
+          <td><span class="feature-name">F3-Selector de Cantidad por Stock</span></td>
+          <td><span class="us-id">US3-</span> Como cliente quiero elegir la cantidad de potes o unidades antes de agregarlo al carrito.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> quiero comprar unidades de un sabor, <strong>Cuando</strong> uso los controles (+) y (-), <strong>Entonces</strong> la cantidad se ajusta sin superar el stock disponible en BD.</span></td>
+          <td><strong>F1-</strong> Botón (-) con límite mínimo en 1 unidad.<br><strong>F2-</strong> Botón (+) bloqueado al alcanzar el límite de <code>stock</code> en BD.<br><strong>F3-</strong> Feedback visual del stock restante disponible.</td>
+          <td><strong>NF1-</strong> Ajuste inmediato sin llamadas de red previas.<br><strong>NF2-</strong> Validación de tipos evitando números no enteros.</td>
+          <td><div class="error-cell">Si el usuario intenta superar el stock físico disponible, el botón (+) se deshabilita y se avisa el límite de unidades.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E4- Catálogo</span></td>
+          <td><span class="feature-name">F4-Agregar al Carrito</span></td>
+          <td><span class="us-id">US4-</span> Como cliente quiero presionar "Agregar al Carrito" para reservar mis productos y seguir comprando.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> seleccioné la cantidad y soy Cliente logueado, <strong>Cuando</strong> presiono "Agregar al Carrito", <strong>Entonces</strong> el ítem se guarda en MySQL (<code>carrito</code>) y se actualiza el badge del Navbar.</span></td>
+          <td><strong>F1-</strong> Petición POST a <code>/backend/carrito.php</code> con <code>id_producto</code> y <code>cantidad</code>.<br><strong>F2-</strong> Incremento de cantidad si ya estaba en el carrito.<br><strong>F3-</strong> Actualización inmediata del contador del Navbar.<br><strong>F4-</strong> Toast de feedback: "✅ ¡Agregado al carrito!".</td>
+          <td><strong>NF1-</strong> Mini spinner en botón mientras dura la petición.<br><strong>NF2-</strong> Ocultamiento automático del toast a los 4 segundos.</td>
+          <td><div class="error-cell">Si no inició sesión como Cliente, se muestra: "Iniciá sesión como Cliente para agregar productos al carrito". Si falta stock, rechaza la operación.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E5: CARRITO Y CHECKOUT -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E5- Carrito</span><br><strong>Carrito y Checkout (Drawer)</strong></td>
+          <td><span class="feature-name">F1-Drawer Lateral Desplegable</span></td>
+          <td><span class="us-id">US1-</span> Como cliente quiero abrir el carrito en un panel lateral para ver mis compras sin salir de la página.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy navegando, <strong>Cuando</strong> toco el carrito en la cabecera, <strong>Entonces</strong> se abre fluidamente el panel lateral con los productos cargados.</span></td>
+          <td><strong>F1-</strong> Panel deslizante con backdrop y cierre al tocar fuera o presionar Esc.<br><strong>F2-</strong> Carga asíncrona de ítems desde MySQL vía <code>carrito.php</code>.<br><strong>F3-</strong> Muestra cada producto: emoji, nombre, precio, cantidad y subtotal.</td>
+          <td><strong>NF1-</strong> Animación a 60 fps con sombra y transparencia.<br><strong>NF2-</strong> Estado vacío ilustrado si no hay productos cargados.</td>
+          <td><div class="error-cell">Si hay error de red al consultar el carrito, se notifica y se permite reintentar la apertura.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E5- Carrito</span></td>
+          <td><span class="feature-name">F2-Modificar y Eliminar Ítems</span></td>
+          <td><span class="us-id">US2-</span> Como cliente quiero modificar cantidades o quitar productos de mi carrito.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> tengo productos en el carrito, <strong>Cuando</strong> pulso (+) o (-) o el tacho de basura, <strong>Entonces</strong> se actualiza en la BD y se recalcula el total general en tiempo real.</span></td>
+          <td><strong>F1-</strong> Petición PUT a <code>carrito.php</code> validando stock en backend.<br><strong>F2-</strong> Botón eliminar (<code>🗑️</code>) ejecuta DELETE en la BD.<br><strong>F3-</strong> Recálculo instantáneo del total general de la orden.</td>
+          <td><strong>NF1-</strong> Feedback visual individual por fila mientras se modifica.<br><strong>NF2-</strong> Confirmación toast al eliminar un ítem.</td>
+          <td><div class="error-cell">Si se intenta superar el stock existente, el backend rechaza la actualización y se muestra aviso de stock máximo.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E5- Carrito</span></td>
+          <td><span class="feature-name">F3-Checkout: Medios de Pago</span></td>
+          <td><span class="us-id">US3-</span> Como cliente quiero elegir entre Efectivo o Transferencia para abonar mi pedido.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> revisé mi carrito, <strong>Cuando</strong> presiono "Continuar al Pago", <strong>Entonces</strong> el Drawer pasa al paso de pago permitiéndome elegir Efectivo o Alias.</span></td>
+          <td><strong>F1-</strong> Opciones de pago: <strong>Efectivo</strong> (contra entrega) o <strong>Alias</strong> (<code>heladosjera.mp</code>).<br><strong>F2-</strong> Botón para copiar el Alias al portapapeles.<br><strong>F3-</strong> Botón "Volver al Carrito" para corregir pedidos.</td>
+          <td><strong>NF1-</strong> Feedback "✅ Copiado" al tocar el botón de copiar alias.<br><strong>NF2-</strong> Botón de confirmación con estado de envío seguro.</td>
+          <td><div class="error-cell">Si la sesión del usuario expiró durante el checkout, se solicita iniciar sesión nuevamente para proteger la orden.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E5- Carrito</span></td>
+          <td><span class="feature-name">F4-Confirmación y Descuento de Stock</span></td>
+          <td><span class="us-id">US4-</span> Como cliente quiero presionar "Confirmar Pedido" para finalizar mi compra.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> seleccioné el pago, <strong>Cuando</strong> pulso "Confirmar Pedido", <strong>Entonces</strong> se crea el pedido en la BD, se descuenta el stock, se vacía el carrito y se muestra el comprobante.</span></td>
+          <td><strong>F1-</strong> Petición POST a <code>/backend/pedidos.php</code> (solo IDs y cantidades).<br><strong>F2-</strong> Transacción atómica en MySQL (tabla <code>pedidos</code> y <code>detallepedido</code>).<br><strong>F3-</strong> Descuento automático de unidades en <code>productos.stock</code>.<br><strong>F4-</strong> Pantalla de éxito con número de orden <code>#ID</code> y total.</td>
+          <td><strong>NF1-</strong> Bloqueo estricto de doble clic con spinner activo.<br><strong>NF2-</strong> Vaciado automático del carrito local y en la BD.</td>
+          <td><div class="error-cell">Si un producto se agota durante el proceso, el backend hace ROLLBACK y alerta al cliente para que ajuste su pedido.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E6: PANEL ADMIN - PEDIDOS EN VIVO -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E6- Pedidos Admin</span><br><strong>Gestión en Tiempo Real (/admin)</strong></td>
+          <td><span class="feature-name">F1-Protección y Verificación Rol</span></td>
+          <td><span class="us-id">US1-</span> Como sistema quiero proteger las rutas de administración para que solo ingresen usuarios autorizados.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> un usuario intenta entrar a <code>/admin</code>, <strong>Cuando</strong> se carga la ruta, <strong>Entonces</strong> <code>AdminGuard</code> y el backend verifican el rol 'Administrador'.</span></td>
+          <td><strong>F1-</strong> Guard valida sesión de Administrador.<br><strong>F2-</strong> Petición cruzada a <code>verificar_rol.php</code>.<br><strong>F3-</strong> Redirección forzosa al inicio si no es admin.</td>
+          <td><strong>NF1-</strong> Verificación en milisegundos.<br><strong>NF2-</strong> Respuestas del backend protegidas con código HTTP 403 Forbidden.</td>
+          <td><div class="error-cell">Si un usuario sin permisos intenta forzar la URL, es expulsado al HOME con mensaje de acceso restringido.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E6- Pedidos Admin</span></td>
+          <td><span class="feature-name">F2-Monitor en Tiempo Real (SSE)</span></td>
+          <td><span class="us-id">US2-</span> Como Administrador quiero recibir los pedidos nuevos al instante sin tener que recargar la página.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy en el panel, <strong>Cuando</strong> entra un nuevo pedido, <strong>Entonces</strong> aparece automáticamente en la tabla con un pulso visual de alerta.</span></td>
+          <td><strong>F1-</strong> Conexión vía <strong>Server-Sent Events (SSE)</strong> a <code>pedidos.php?stream=1</code>.<br><strong>F2-</strong> Inserción instantánea en la tabla con detección de cambios <code>NgZone</code>.<br><strong>F3-</strong> Pulso visual <code>nuevoPedidoFlash</code> y badge numérico en sidebar.<br><strong>F4-</strong> Reconexión automática ante cortes de red.</td>
+          <td><strong>NF1-</strong> Sin sobrecarga de polling HTTP repetitivo.<br><strong>NF2-</strong> Indicador de estado: <code>🟢 Conectado (SSE)</code> / <code>🔴 Sin conexión</code>.</td>
+          <td><div class="error-cell">Si la conexión SSE cae, se efectúan hasta 5 reintentos con backoff exponencial sin interrumpir el funcionamiento general.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E6- Pedidos Admin</span></td>
+          <td><span class="feature-name">F3-Filtros y Métricas de Pedidos</span></td>
+          <td><span class="us-id">US3-</span> Como Administrador quiero filtrar pedidos por estado (Todos, Pendientes, Aceptados) para organizar los despachos.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> tengo múltiples órdenes, <strong>Cuando</strong> elijo un filtro, <strong>Entonces</strong> la tabla muestra únicamente los pedidos en ese estado con contadores actualizados.</span></td>
+          <td><strong>F1-</strong> Filtros rápidos: <strong>Todos</strong>, <strong>Pendientes</strong> y <strong>Aceptados</strong>.<br><strong>F2-</strong> Contadores numéricos en tiempo real en cada píldora.<br><strong>F3-</strong> Columnas: #Pedido, Cliente, Fecha, Pago, Total, Estado y Acciones.</td>
+          <td><strong>NF1-</strong> Filtrado reactivo en memoria.<br><strong>NF2-</strong> Badges distintivos de Efectivo / Alias y estados por color.</td>
+          <td><div class="error-cell">Si no existen registros en el estado seleccionado, se muestra un mensaje informativo indicándolo.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E6- Pedidos Admin</span></td>
+          <td><span class="feature-name">F4-Aceptar Pedido y Alertas de Stock</span></td>
+          <td><span class="us-id">US4-</span> Como Administrador quiero presionar "Aceptar" para confirmar un pedido y controlar el stock remanente.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> un pedido está en estado "Pendiente", <strong>Cuando</strong> pulso "✅ Aceptar", <strong>Entonces</strong> pasa a "Aceptado", se habilita la facturación y se advierte si hay stock bajo.</span></td>
+          <td><strong>F1-</strong> Petición POST a <code>pedidos.php?action=aceptar&id={id}</code>.<br><strong>F2-</strong> Transición de estado a 'Aceptado' en MySQL.<br><strong>F3-</strong> El botón conmuta a "🧾 Generar Factura".<br><strong>F4-</strong> Detección de alerta de stock bajo si algún producto quedó con ≤ 5 unidades.</td>
+          <td><strong>NF1-</strong> Mini spinner para evitar ejecuciones duplicadas.<br><strong>NF2-</strong> Actualización inmediata de contadores en pantalla.</td>
+          <td><div class="error-cell">Si falla la actualización en la BD, se conserva el estado original y se notifica el problema mediante toast de error.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E7: FACTURACIÓN Y COMPROBANTE X -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E7- Facturación</span><br><strong>Comprobante y Factura Fiscal</strong></td>
+          <td><span class="feature-name">F1-Modal de Factura Comercial</span></td>
+          <td><span class="us-id">US1-</span> Como Administrador quiero visualizar el desglose comercial de una venta aceptada.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> un pedido fue aceptado, <strong>Cuando</strong> presiono "🧾 Generar Factura", <strong>Entonces</strong> se abre el modal con datos del cliente, productos, subtotales e impuestos.</span></td>
+          <td><strong>F1-</strong> Petición a <code>pedidos.php?action=factura&id={id}</code>.<br><strong>F2-</strong> Datos del cliente (Nombre, CUIL, Teléfono, Dirección, Ciudad).<br><strong>F3-</strong> Detalle de ítems (Código, Descripción, Cant., Precio, Desc., Importe).<br><strong>F4-</strong> Desglose de Subtotal, Descuento Total, IVA y Total.</td>
+          <td><strong>NF1-</strong> Numeración de comprobante correlativa con ceros (ej. <code>00042</code>).<br><strong>NF2-</strong> Formato monetario estandarizado argentino (<code>$ 1.500,00</code>).</td>
+          <td><div class="error-cell">Si los datos de factura no pueden recuperarse, se despliega alerta explicativa sin afectar la estabilidad del panel.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E7- Facturación</span></td>
+          <td><span class="feature-name">F2-Comprobante / Presupuesto X</span></td>
+          <td><span class="us-id">US2-</span> Como Administrador quiero abrir el formato oficial de Comprobante X para su entrega al cliente.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> tengo la factura en pantalla, <strong>Cuando</strong> pulso "📄 Generar Comprobante X", <strong>Entonces</strong> se abre la vista previa del comprobante formal listo para imprimir o descargar.</span></td>
+          <td><strong>F1-</strong> Componente standalone <code>app-comprobante</code>.<br><strong>F2-</strong> Diseño formal de comprobante X con membrete comercial.<br><strong>F3-</strong> Relleno estético garantizando un mínimo de 8 filas para formato recibo.</td>
+          <td><strong>NF1-</strong> Tipografía formal y tablas de bordes limpios.<br><strong>NF2-</strong> Vista scrollable adaptable a cualquier pantalla.</td>
+          <td><div class="error-cell">Si faltan datos del cliente, el componente asigna guiones de respaldo defensivos evitando errores en pantalla.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E7- Facturación</span></td>
+          <td><span class="feature-name">F3-Descarga en Formato PNG y PDF</span></td>
+          <td><span class="us-id">US3-</span> Como Administrador quiero descargar el comprobante en archivo de imagen PNG o documento PDF A4.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy viendo el Comprobante X, <strong>Cuando</strong> pulso "Descargar PNG" o "Descargar PDF", <strong>Entonces</strong> el sistema genera el archivo y lo descarga a mi dispositivo.</span></td>
+          <td><strong>F1-</strong> Botón "Descargar PNG" usa <code>html2canvas</code> (escala 2x para nitidez).<br><strong>F2-</strong> Botón "Descargar PDF" usa <code>jspdf</code> en formato A4 estándar.<br><strong>F3-</strong> Nombre de archivo estandarizado <code>Factura_Pedido_{id}.pdf / .png</code>.</td>
+          <td><strong>NF1-</strong> Generación 100% en el cliente sin servidores externos.<br><strong>NF2-</strong> Tiempo de exportación menor a 2.5 segundos.</td>
+          <td><div class="error-cell">Si el navegador restringe la descarga o falla la librería, se informa mediante alerta: "No se pudo generar el documento. Reintentar".</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E8: PROMOCIONES Y OFERTAS ADMIN -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E8- Ofertas Admin</span><br><strong>Promociones y Descuentos</strong></td>
+          <td><span class="feature-name">F1-Tabla de Ofertas y Vigencia</span></td>
+          <td><span class="us-id">US1-</span> Como Administrador quiero ver la lista de ofertas para controlar cuáles están vigentes y cuáles expiraron.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> ingreso a "Promociones", <strong>Cuando</strong> carga la pestaña, <strong>Entonces</strong> se listan las ofertas registradas en MySQL (<code>ofertas</code>) con su estado.</span></td>
+          <td><strong>F1-</strong> Columnas: ID, Descripción, Descuento (% OFF), Producto, Fechas y Estado.<br><strong>F2-</strong> Badge automático: <code>🟢 Vigente</code> o <code>🔴 Expirada</code> según fecha actual.</td>
+          <td><strong>NF1-</strong> Formato amigable de fechas y horas (<code>dd/MM/yyyy HH:mm</code>).<br><strong>NF2-</strong> Orden por fecha de vencimiento.</td>
+          <td><div class="error-cell">Si no existen ofertas cargadas, se muestra estado vacío con botón para crear la primera.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E8- Ofertas Admin</span></td>
+          <td><span class="feature-name">F2-Creación y Modificación de Ofertas</span></td>
+          <td><span class="us-id">US2-</span> Como Administrador quiero crear nuevas ofertas y modificar existentes con fechas y porcentajes de descuento.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> abro el formulario de oferta, <strong>Cuando</strong> ingreso descripción, % de descuento, fechas y producto, <strong>Entonces</strong> los datos persisten en MySQL y se aplican a los precios del catálogo.</span></td>
+          <td><strong>F1-</strong> Formulario con descripción, descuento (1% a 100%), selector de producto y fechas.<br><strong>F2-</strong> Petición POST (crear) o PUT (editar) a <code>/backend/ofertas.php</code>.<br><strong>F3-</strong> Validación de fechas (fecha final posterior a fecha inicial).</td>
+          <td><strong>NF1-</strong> El descuento impacta de inmediato en los precios públicos.<br><strong>NF2-</strong> Modal accesible con validación reactiva.</td>
+          <td><div class="error-cell">Si se ingresan porcentajes fuera de rango (ej. > 100%) o fechas invertidas, el sistema impide el guardado advirtiendo el error.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E8- Ofertas Admin</span></td>
+          <td><span class="feature-name">F3-Eliminar Ofertas</span></td>
+          <td><span class="us-id">US3-</span> Como Administrador quiero eliminar una oferta para revocar el descuento en la tienda.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> una promoción expiró o no se usará, <strong>Cuando</strong> presiono "🗑️ Eliminar", <strong>Entonces</strong> se borra de la base de datos y se actualiza el catálogo.</span></td>
+          <td><strong>F1-</strong> Petición DELETE a <code>/backend/ofertas.php?id={id}</code>.<br><strong>F2-</strong> Eliminación física en la tabla <code>ofertas</code>.<br><strong>F3-</strong> Refresco automático de la tabla y del catálogo público.</td>
+          <td><strong>NF1-</strong> Confirmación previa de seguridad.<br><strong>NF2-</strong> Notificación toast de eliminación exitosa.</td>
+          <td><div class="error-cell">Si falla la eliminación por corte de red, se mantiene el elemento visual y se avisa del fallo de sincronización.</div></td>
+        </tr>
+
+        <!-- ========================================== -->
+        <!-- E9: CARGA DE PRODUCTOS Y CONTROL DE STOCK -->
+        <!-- ========================================== -->
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span><br><strong>Carga y Control de Stock (/cargar-productos)</strong></td>
+          <td><span class="feature-name">F1-Formulario de Alta a MySQL</span></td>
+          <td><span class="us-id">US1-</span> Como Administrador quiero ingresar los datos de un nuevo helado para guardarlo directamente en la base de datos MySQL.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> accedo a <code>/cargar-productos</code>, <strong>Cuando</strong> completo los datos requeridos y guardo, <strong>Entonces</strong> el producto se inserta en MySQL (tabla <code>productos</code>) y aparece en la lista de gestión.</span></td>
+          <td><strong>F1-</strong> Campos obligatorios: Nombre, Descripción, Precio (> 0) y Stock inicial (≥ 0).<br><strong>F2-</strong> Asignación de Categoría padre y Subcategoría.<br><strong>F3-</strong> Petición POST a <code>/backend/productos.php</code>.<br><strong>F4-</strong> Inserción inmediata en la tabla inferior sin recargar.</td>
+          <td><strong>NF1-</strong> Validación visual estricta en tiempo real.<br><strong>NF2-</strong> Limpieza automática del formulario tras guardado exitoso con alerta verde.</td>
+          <td><div class="error-cell">Si se omiten campos obligatorios o el nombre ya existe en la BD (índice UNIQUE), el backend y frontend devuelven error específico.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F2-Creación Dinámica de Subcategorías</span></td>
+          <td><span class="us-id">US2-</span> Como Administrador quiero crear una nueva subcategoría sobre la marcha sin salir del formulario.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> no encuentro el grupo del helado, <strong>Cuando</strong> toco "➕ Nueva", <strong>Entonces</strong> el selector se convierte en un campo de texto para ingresar el nuevo nombre de subcategoría.</span></td>
+          <td><strong>F1-</strong> Opción "➕ Nueva" activa el input dinámico.<br><strong>F2-</strong> Botón "✖" para cancelar y volver al selector.<br><strong>F3-</strong> El backend crea el registro en la tabla <code>categorias</code> y lo asocia al producto.</td>
+          <td><strong>NF1-</strong> Evita tener que ir a otra pantalla para crear categorías.<br><strong>NF2-</strong> Sincronización en memoria de la lista de categorías.</td>
+          <td><div class="error-cell">Si el campo de nueva subcategoría se deja en blanco, el formulario se bloquea señalando la omisión.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F3-Selector de Emoji e Iconografía</span></td>
+          <td><span class="us-id">US3-</span> Como Administrador quiero elegir un emoji para representar visualmente el sabor en las cards.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy cargando el helado, <strong>Cuando</strong> elijo un emoji de la grilla o pego uno en "➕ Otro", <strong>Entonces</strong> queda seleccionado y se muestra en la vista previa.</span></td>
+          <td><strong>F1-</strong> Grilla de emojis sugeridos (🍦, 🍧, 🍨, 🍓, 🍫, 🥭, etc.).<br><strong>F2-</strong> Opción "➕ Otro" con input para ingresar cualquier emoji de hasta 4 caracteres.<br><strong>F3-</strong> Asociación persistente del emoji al producto.</td>
+          <td><strong>NF1-</strong> Soporte de caracteres Unicode modernos.<br><strong>NF2-</strong> Reflejo instantáneo en la tarjeta de previsualización.</td>
+          <td><div class="error-cell">Si se ingresan caracteres no válidos, se conservan con fallback a emoji estándar en el catálogo.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F4-Sabor Destacado y Publicar Inmediato</span></td>
+          <td><span class="us-id">US4-</span> Como Administrador quiero marcar si un sabor es estrella/destacado y si debe estar publicado ya mismo.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> estoy creando el producto, <strong>Cuando</strong> activo los switches de Destacado o Publicar inmediatamente, <strong>Entonces</strong> esos valores se guardan en la BD (<code>es_destacado</code> y <code>publicado</code>).</span></td>
+          <td><strong>F1-</strong> Switch "¿Es un sabor destacado/estrella?" (graba 1 o 0 en <code>es_destacado</code>).<br><strong>F2-</strong> Switch "¿Publicar inmediatamente?" (graba 1 o 0 en <code>publicado</code>).<br><strong>F3-</strong> El producto destacado recibe la insignia ⭐ Popular en el catálogo.</td>
+          <td><strong>NF1-</strong> Switches táctiles con feedback visual On/Off.<br><strong>NF2-</strong> Integración en la vista previa en vivo.</td>
+          <td><div class="error-cell">Los valores booleanos se transmiten como enteros (1/0) asegurando compatibilidad estricta con MySQL TinyInt.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F5-Live Preview en Tiempo Real</span></td>
+          <td><span class="us-id">US5-</span> Como Administrador quiero ver una tarjeta en tiempo real idéntica a la que verá el cliente mientras tipea.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> completo los campos del formulario, <strong>Cuando</strong> modifico texto, precio o emojis, <strong>Entonces</strong> la tarjeta flotante a la derecha actualiza su diseño en vivo.</span></td>
+          <td><strong>F1-</strong> Actualización bidireccional inmediata en la tarjeta de muestra.<br><strong>F2-</strong> Muestra la etiqueta "⭐ Popular" si está tildado destacado.<br><strong>F3-</strong> Exhibe etiquetas de estado: <code>🟢 Publicado</code> / <code>🔴 Oculto</code> y <code>📦 Stock: X</code>.</td>
+          <td><strong>NF1-</strong> Latencia cero en el renderizado.<br><strong>NF2-</strong> Mismo diseño CSS que la tarjeta del catálogo de clientes.</td>
+          <td><div class="error-cell">Si los campos están vacíos, la vista previa exhibe textos de guía preservando la estética.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F6-Gestión de Stock Inline en Tabla</span></td>
+          <td><span class="us-id">US6-</span> Como Administrador quiero modificar el stock de cualquier producto directamente en la tabla de gestión de BD.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> veo la lista de productos de la BD, <strong>Cuando</strong> pulso "✏️ Editar stock", <strong>Entonces</strong> puedo escribir la nueva cantidad y guardarla de inmediato con PUT a la base de datos.</span></td>
+          <td><strong>F1-</strong> Botón "✏️ Editar stock" habilita editor inline en la fila.<br><strong>F2-</strong> Validación: número entero ≥ 0 (rechaza negativos o texto).<br><strong>F3-</strong> Petición PUT a <code>/backend/productos.php</code> con <code>{ id_producto, stock }</code>.<br><strong>F4-</strong> Semáforo de stock: rojo (0 un.), amarillo (≤ 5 un.), naranja (≤ 20) y verde (> 20).</td>
+          <td><strong>NF1-</strong> Actualización inmutable en pantalla y persistencia en MySQL.<br><strong>NF2-</strong> Notificación de éxito o error localizada en la misma tarjeta.</td>
+          <td><div class="error-cell">Si se ingresan números negativos o decimales, se muestra alerta bloqueando el guardado hasta corregir.</div></td>
+        </tr>
+
+        <tr>
+          <td><span class="epica-badge">E9- Stock y Productos</span></td>
+          <td><span class="feature-name">F7-Toggle Rápido Publicado / Oculto</span></td>
+          <td><span class="us-id">US7-</span> Como Administrador quiero ocultar o publicar un sabor con un switch rápido para pausar su venta sin borrarlo.</td>
+          <td><span class="highlight-gherkin"><strong>Dado que</strong> un producto está en la lista de la BD, <strong>Cuando</strong> presiono su switch de Publicado, <strong>Entonces</strong> su visibilidad cambia inmediatamente en la BD y en el catálogo.</span></td>
+          <td><strong>F1-</strong> Switch ON/OFF en cada fila de producto.<br><strong>F2-</strong> Petición PUT a <code>/backend/productos.php</code> con <code>{ id_producto, publicado }</code>.<br><strong>F3-</strong> Si <code>publicado = 0</code>, desaparece inmediatamente del catálogo de clientes.<br><strong>F4-</strong> Contadores de cabecera (🟢 Publicados / 🔴 Ocultos) actualizados al instante.</td>
+          <td><strong>NF1-</strong> Indicador sutil de carga en el switch durante la petición.<br><strong>NF2-</strong> Feedback temporal: "✅ Producto publicado" o "✅ Producto ocultado".</td>
+          <td><div class="error-cell">Si la petición falla por error de red o backend, el switch regresa a su posición original informando el error.</div></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    Documento técnico de especificación de software — Helados Jera © 2026. Todos los derechos reservados.
+  </div>
+
+</body>
+</html>

@@ -148,17 +148,32 @@
               <span class="menu-cat-badge" *ngIf="p.subcategory || p.category">🏷️ {{ p.subcategory || p.category }}</span>
               <p>{{ p.description }}</p>
 
+              <!-- ===== PRECIO ===== -->
               <div class="price-container">
-                <ng-container *ngIf="getOfertaProducto(p.id) as oferta; else normalPrice">
-                  <span class="menu-price-old">${{ p.price }}</span>
-                  <span class="menu-price-new">${{ getPrecioDescuento(p.price, oferta) }}</span>
+                <ng-container *ngIf="isLoggedIn && p.price !== null && p.price !== undefined; else sinPrecioAuth">
+                  <ng-container *ngIf="getOfertaProducto(p.id) as oferta; else normalPrice">
+                    <span class="menu-price-old">${{ p.price }}</span>
+                    <span class="menu-price-new">${{ getPrecioDescuento(p.price, oferta) }}</span>
+                  </ng-container>
+                  <ng-template #normalPrice>
+                    <span class="menu-price">${{ p.price }}</span>
+                  </ng-template>
                 </ng-container>
-                <ng-template #normalPrice>
-                  <span class="menu-price">${{ p.price }}</span>
+                <ng-template #sinPrecioAuth>
+                  <a routerLink="/login" class="btn-login-precio" title="Inicia sesión para ver el precio">
+                    🔒 Inicia sesión para ver el precio
+                  </a>
                 </ng-template>
               </div>
 
-              <!-- ===== SECCIÓN CARRITO (solo para clientes) ===== -->
+              <!-- ===== BOTÓN PARA USUARIO NO AUTENTICADO: Reemplaza 'Agregar al carrito' por 'Iniciar sesión' ===== -->
+              <div class="carrito-section guest-section" *ngIf="!isLoggedIn">
+                <a routerLink="/login" class="btn-login-action" title="Iniciar sesión para comprar">
+                  <span>🔑 Iniciar sesión</span>
+                </a>
+              </div>
+
+              <!-- ===== SECCIÓN CARRITO (solo para clientes autenticados) ===== -->
               <div class="carrito-section" *ngIf="isCliente">
 
                 <!-- Indicador de stock -->
@@ -182,7 +197,7 @@
                 <!-- Botón agregar al carrito -->
                 <button class="btn-add-cart"
                         (click)="agregarAlCarrito(p)"
-                        [disabled]="p.stock === 0 || p.agregandoAlCarrito"
+                        [disabled]="p.stock === 0 || p.agregandoAlCarrito || p.price === null"
                         [class.loading]="p.agregandoAlCarrito"
                         *ngIf="p.stock > 0">
                   <span *ngIf="!p.agregandoAlCarrito">🛒 Agregar al carrito</span>

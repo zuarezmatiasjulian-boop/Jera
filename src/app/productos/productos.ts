@@ -14,7 +14,7 @@ export interface Product {
   id_producto?: number;   // ID numérico real de la base de datos MySQL
   name: string;
   description: string;
-  price: number;
+  price: number | null;
   stock: number;        // Stock disponible real de la BD
   emoji: string;
   category?: string;
@@ -114,8 +114,8 @@ export class ProductosComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadProducts();
     this.checkSession();
+    this.loadProducts();
     this.subscribeOfertas();
     this.listenQueryParams();
     // Si es cliente y en el navegador, cargar el carrito para el badge del navbar
@@ -158,6 +158,9 @@ export class ProductosComponent implements OnInit {
     this.isAdmin    = false;
     this.isCliente  = false;
     this.userName   = '';
+    // Al cerrar sesión, ocultar inmediatamente los precios en memoria
+    this.products.forEach(p => p.price = null);
+    this.recalcularGrupos();
     this.cdr.markForCheck();
   }
 
@@ -188,23 +191,31 @@ export class ProductosComponent implements OnInit {
         if (res && res.status === 'success' && Array.isArray(res.data)) {
           this.products = res.data
             .filter((p: any) => Number(p.publicado) === 1 && Number(p.stock) > 0)
-            .map((p: any) => ({
-              id: String(p.id_producto),
-              id_producto: Number(p.id_producto),
-              name: p.nombre,
-              description: p.descripcion,
-              price: Number(p.precio),
-              stock: Number(p.stock),
-              emoji: this.getEmoji(p.nombre),
-              category: p.categoria_padre || 'Cremas Heladas',
-              subcategory: p.categoria || 'Clásicos',
-              id_categoria: p.id_categoria ? Number(p.id_categoria) : undefined,
-              isFeatured: Number(p.es_destacado) === 1 || p.es_destacado === true || p.es_destacado === '1',
-              cantidadSeleccionada: 1,
-              agregandoAlCarrito: false,
-              mensajeCarrito: '',
-              mensajeCarritoTipo: undefined as 'success' | 'error' | undefined
-            }));
+            .map((p: any) => {
+              const precioRaw = p.precio;
+              // Si no está autenticado, forzar precio estrictamente null
+              const price = (this.isLoggedIn && precioRaw !== null && precioRaw !== undefined && precioRaw !== '')
+                ? Number(precioRaw)
+                : null;
+
+              return {
+                id: String(p.id_producto),
+                id_producto: Number(p.id_producto),
+                name: p.nombre,
+                description: p.descripcion,
+                price: price,
+                stock: Number(p.stock),
+                emoji: this.getEmoji(p.nombre),
+                category: p.categoria_padre || 'Cremas Heladas',
+                subcategory: p.categoria || 'Clásicos',
+                id_categoria: p.id_categoria ? Number(p.id_categoria) : undefined,
+                isFeatured: Number(p.es_destacado) === 1 || p.es_destacado === true || p.es_destacado === '1',
+                cantidadSeleccionada: 1,
+                agregandoAlCarrito: false,
+                mensajeCarrito: '',
+                mensajeCarritoTipo: undefined as 'success' | 'error' | undefined
+              };
+            });
 
           // 🔍 Diagnóstico: verifica en Consola del navegador qué llega del backend
           console.log('[Catálogo] Productos con isFeatured:', this.products.map(p => ({
@@ -303,7 +314,8 @@ export class ProductosComponent implements OnInit {
     return this.ofertasVigentes.find(o => String(o.id_producto) === String(productoId));
   }
 
-  getPrecioDescuento(precioOriginal: number, oferta: Oferta): number {
+  getPrecioDescuento(precioOriginal: number | null, oferta: Oferta): number | null {
+    if (precioOriginal === null || precioOriginal === undefined) return null;
     if (!oferta || !oferta.descuento) return precioOriginal;
     const finalPrice = precioOriginal * (1 - oferta.descuento / 100);
     return Math.round(finalPrice * 100) / 100;
@@ -334,8 +346,16 @@ export class ProductosComponent implements OnInit {
    * Agrega el producto al carrito usando el id_producto numérico de la BD.
    */
   agregarAlCarrito(producto: Product): void {
+    if (!this.isLoggedIn) {
+      this.mostrarMensajeProducto(producto, 'error', 'Iniciá sesión para agregar productos al carrito.');
+      return;
+    }
     if (!this.isCliente) {
       this.mostrarMensajeProducto(producto, 'error', 'Iniciá sesión como Cliente para agregar productos al carrito.');
+      return;
+    }
+    if (producto.price === null || producto.price === undefined) {
+      this.mostrarMensajeProducto(producto, 'error', 'Debes iniciar sesión para ver el precio y comprar.');
       return;
     }
 

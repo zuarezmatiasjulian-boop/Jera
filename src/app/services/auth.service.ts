@@ -7,6 +7,7 @@ export interface UserSession {
   correo: string;
   rol: 'Administrador' | 'Cliente';
   username: string;
+  token?: string;
 }
 
 @Injectable({
@@ -26,6 +27,9 @@ export class AuthService {
     sessionStorage.setItem('correo',     user.correo || '');
     sessionStorage.setItem('rol',        user.rol || 'Cliente');
     sessionStorage.setItem('username',   user.username || user.nombre || user.correo);
+    if (user.token) {
+      sessionStorage.setItem('token', user.token);
+    }
   }
 
   getSession(): UserSession | null {
@@ -39,12 +43,19 @@ export class AuthService {
       apellido:   sessionStorage.getItem('apellido') || '',
       correo:     sessionStorage.getItem('correo') || '',
       rol:        (sessionStorage.getItem('rol') as 'Administrador' | 'Cliente') || 'Cliente',
-      username:   sessionStorage.getItem('username') || ''
+      username:   sessionStorage.getItem('username') || '',
+      token:      sessionStorage.getItem('token') || undefined
     };
   }
 
+  getToken(): string | null {
+    if (!this.isBrowser) return null;
+    return sessionStorage.getItem('token');
+  }
+
   isLoggedIn(): boolean {
-    return this.getSession() !== null;
+    const session = this.getSession();
+    return session !== null && !!session.token;
   }
 
   getRol(): 'Administrador' | 'Cliente' | null {

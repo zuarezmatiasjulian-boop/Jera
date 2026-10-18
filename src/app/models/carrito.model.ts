@@ -29,7 +29,7 @@ export interface ProductoDB {
   id_producto:  number;
   nombre:       string;
   descripcion:  string;
-  precio:       number;
+  precio?:      number | null;
   stock:        number;
   id_categoria: number;
   categoria:    string;

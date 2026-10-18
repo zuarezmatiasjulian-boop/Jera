@@ -1,6 +1,6 @@
 <?php
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Auth-Token");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once 'conexion.php';
 require_once 'verificar_rol.php';
+require_once 'auth_helper.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -35,14 +36,24 @@ switch ($method) {
 
 function obtenerOfertas($pdo) {
     try {
+        $usuarioAutenticado = verificarUsuarioAutenticado($pdo);
+        $estaAutenticado    = ($usuarioAutenticado !== null);
+        $colPrecioProd      = $estaAutenticado ? "p.precio as producto_precio" : "NULL as producto_precio";
+
         if (isset($_GET['id_oferta'])) {
             $stmt = $pdo->prepare("SELECT * FROM ofertas WHERE id_oferta = :id");
             $stmt->execute(['id' => $_GET['id_oferta']]);
             $oferta = $stmt->fetch();
             echo json_encode(["status" => "success", "data" => $oferta]);
         } else {
-            $stmt = $pdo->query("SELECT o.*, p.nombre as producto_nombre, p.precio as producto_precio FROM ofertas o LEFT JOIN productos p ON o.id_producto = p.id_producto ORDER BY o.id_oferta DESC");
+            $stmt = $pdo->query("SELECT o.*, p.nombre as producto_nombre, $colPrecioProd FROM ofertas o LEFT JOIN productos p ON o.id_producto = p.id_producto ORDER BY o.id_oferta DESC");
             $ofertas = $stmt->fetchAll();
+            if (!$estaAutenticado) {
+                foreach ($ofertas as &$of) {
+                    $of['producto_precio'] = null;
+                }
+                unset($of);
+            }
             echo json_encode(["status" => "success", "data" => $ofertas]);
         }
     } catch (\PDOException $e) {

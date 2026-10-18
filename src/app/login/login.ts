@@ -151,7 +151,8 @@ export class LoginComponent implements OnInit {
           apellido:   resultado.apellido,
           correo:     resultado.correo,
           rol:        resultado.rol,
-          username:   resultado.nombre || resultado.correo
+          username:   resultado.nombre || resultado.correo,
+          token:      resultado.token
         });
 
         // Redirección condicionada según el rol del usuario asegurando el contexto de NgZone

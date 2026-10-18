@@ -1,14 +1,15 @@
 <?php
 // 1. CORS
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Auth-Token");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Content-Type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit(0); }
 
-// 2. CONEXION
+// 2. CONEXION Y HELPERS
 require_once 'conexion.php';
+require_once 'auth_helper.php';
 
 // 3. RECIBIR DATOS
 $data = json_decode(file_get_contents("php://input"));
@@ -35,10 +36,13 @@ $usuario = $stmt->fetch();
 
 // 5. VERIFICAR CONTRASENA
 if ($usuario && password_verify($contrasena, $usuario['contrasena'])) {
+    $token = generarTokenAuth((int)$usuario['id_usuario'], $usuario['correo'], $usuario['rol']);
+
     http_response_code(200);
     echo json_encode([
         "status"     => "success",
         "mensaje"    => "Login correcto",
+        "token"      => $token,
         "id_usuario" => $usuario['id_usuario'],
         "nombre"     => $usuario['nombre'],
         "apellido"   => $usuario['apellido'],

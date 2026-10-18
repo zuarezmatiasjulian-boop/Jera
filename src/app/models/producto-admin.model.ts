@@ -4,7 +4,7 @@ export interface ProductoAdmin {
   id_producto:   number;
   nombre:        string;
   descripcion:   string;
-  precio:        number;
+  precio:        number | null;
   stock:         number;
   publicado:     number;   // 1 = publicado, 0 = oculto para clientes
   es_destacado:  number;   // 1 = sabor destacado/popular, 0 = normal

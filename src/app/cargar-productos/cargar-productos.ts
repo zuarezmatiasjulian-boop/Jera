@@ -442,7 +442,8 @@ export class CargarProductosComponent implements OnInit {
 
   // ─── UI helpers ───────────────────────────────────────────
 
-  formatPrice(n: number): string {
+  formatPrice(n: number | null | undefined): string {
+    if (n === null || n === undefined) return '0.00';
     return Number(n).toLocaleString('es-AR', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
