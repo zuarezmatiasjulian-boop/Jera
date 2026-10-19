@@ -3,6 +3,10 @@
 
     <!-- ──────── FORMULARIO INICIAR SESION (E2) ──────── -->
     <div class="form-container login-form" *ngIf="mode === 'login'">
+      <a routerLink="/" (click)="volverAlInicio()" class="btn-back-home" title="Volver al Inicio">
+        <span class="back-arrow">←</span> Volver al Inicio
+      </a>
+
       <h2>Bienvenido de nuevo</h2>
 
       <form (submit)="iniciarSesion($event)">
@@ -63,6 +67,10 @@
 
     <!-- ──────── FORMULARIO REGISTRO (E1) ──────── -->
     <div class="form-container register-form" *ngIf="mode === 'register'">
+      <a routerLink="/" (click)="volverAlInicio()" class="btn-back-home" title="Volver al Inicio">
+        <span class="back-arrow">←</span> Volver al Inicio
+      </a>
+
       <h2>Crea tu cuenta</h2>
 
       <form (submit)="registrarUsuario($event)" class="register-form-inner">
@@ -197,6 +205,10 @@
 
     <!-- ──────── FORMULARIO RECUPERAR CONTRASENA (F4) ──────── -->
     <div class="form-container forgot-form" *ngIf="mode === 'forgot'">
+      <a routerLink="/" (click)="volverAlInicio()" class="btn-back-home" title="Volver al Inicio">
+        <span class="back-arrow">←</span> Volver al Inicio
+      </a>
+
       <div class="forgot-icon">🔑</div>
       <h2>Recuperar contraseña</h2>
       <p class="forgot-subtitle">

@@ -9,7 +9,6 @@
     <nav class="nav-links">
       <a href="#inicio" class="nav-item" [class.active]="activeSection === 'inicio'"
         (click)="scrollTo('inicio', $event)">
-        <span class="nav-icon">🏠</span>
         <span class="nav-label">INICIO</span>
         <span class="nav-underline"></span>
       </a>
@@ -17,7 +16,6 @@
       <!-- MENÚ DESPLEGABLE CON HOVER DE PRODUCTOS, CATEGORÍAS Y SUBCATEGORÍAS -->
       <div class="nav-item-dropdown">
         <a routerLink="/productos" class="nav-item">
-          <span class="nav-icon">🍦</span>
           <span class="nav-label">PRODUCTOS</span>
           <span class="nav-arrow">▾</span>
           <span class="nav-underline"></span>
@@ -48,19 +46,16 @@
 
       <a href="#promociones" class="nav-item" [class.active]="activeSection === 'promociones'"
         (click)="scrollTo('promociones', $event)">
-        <span class="nav-icon">🎉</span>
         <span class="nav-label">PROMOCIONES</span>
         <span class="nav-underline"></span>
       </a>
       <a href="#nosotros" class="nav-item" [class.active]="activeSection === 'nosotros'"
         (click)="scrollTo('nosotros', $event)">
-        <span class="nav-icon">💛</span>
         <span class="nav-label">NOSOTROS</span>
         <span class="nav-underline"></span>
       </a>
       <a href="#contacto" class="nav-item" [class.active]="activeSection === 'contacto'"
         (click)="scrollTo('contacto', $event)">
-        <span class="nav-icon">📞</span>
         <span class="nav-label">CONTÁCTANOS</span>
         <span class="nav-underline"></span>
       </a>

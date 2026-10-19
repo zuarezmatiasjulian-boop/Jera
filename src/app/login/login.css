@@ -315,6 +315,49 @@
 }
 
 /* ── LINKS DE NAVEGACIÓN ─────────────────────────────────────────────────── */
+.btn-back-home {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #7a6252;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 16px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: rgba(198, 156, 109, 0.08);
+  border: 1.5px solid rgba(198, 156, 109, 0.25);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.btn-back-home:hover {
+  color: #3d2b1f;
+  background: rgba(198, 156, 109, 0.16);
+  border-color: #c69c6d;
+  transform: translateX(-3px);
+  box-shadow: 0 4px 12px rgba(198, 156, 109, 0.2);
+}
+
+.btn-back-home .back-arrow {
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.25s ease;
+}
+
+.btn-back-home:hover .back-arrow {
+  transform: translateX(-3px);
+}
+
+.login-form form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .form-container > p {
   margin-top: 16px;
   font-family: 'Montserrat', sans-serif;
