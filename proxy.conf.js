@@ -68,5 +68,12 @@ module.exports = [
     secure: false,
     changeOrigin: true,
     logLevel: 'info'
+  },
+  {
+    context: ['/api'],
+    target: BACKEND_TARGET,
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'info'
   }
 ];

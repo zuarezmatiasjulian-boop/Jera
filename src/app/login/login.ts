@@ -247,23 +247,74 @@ export class LoginComponent implements OnInit {
     this.successMsg = '';
     this.loading    = true;
 
+    const email = this.forgotCorreo.trim();
+    const payload = { email, correo: email };
+
+    // Lista de URLs prioritarias coincidentes con la ubicación en XAMPP y el proxy
+    const endpoints = [
+      '/backend/forgot-password.php',
+      'http://localhost/jera/backend/forgot-password.php',
+      '/backend/api/forgot-password.php',
+      'http://localhost/jera/backend/api/forgot-password.php',
+      '/api/forgot-password.php',
+      'http://localhost/jera/api/forgot-password.php'
+    ];
+
+    let response: Response | null = null;
+    let lastError: any = null;
+    let urlUsada = '';
+
+    for (const url of endpoints) {
+      try {
+        console.log(`[Recuperar Contraseña] Enviando POST a: ${url}`, payload);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 404) {
+          console.warn(`[Recuperar Contraseña] 404 Not Found en ${url}. Probando siguiente ruta...`);
+          continue;
+        }
+
+        response = res;
+        urlUsada = url;
+        break;
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`[Recuperar Contraseña] Error al intentar conectar con ${url}:`, err);
+      }
+    }
+
+    if (!response) {
+      console.error('[Recuperar Contraseña] No se pudo conectar a ningún endpoint de backend. Último error:', lastError);
+      this.errorMsg = `No se pudo conectar con el servidor backend (${lastError?.message || 'Error de conexión / CORS'}). Verifica la consola (F12) y la pestaña Network.`;
+      this.loading = false;
+      return;
+    }
+
     try {
-      const response = await fetch('/backend/recuperar.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ correo: this.forgotCorreo })
-      });
-
       const resultado = await response.json();
+      console.log(`[Recuperar Contraseña] Respuesta recibida de ${urlUsada} [HTTP ${response.status}]:`, resultado);
 
-      if (response.ok) {
-        this.successMsg = resultado.mensaje;
+      if (response.ok && (resultado.success || resultado.status === 'success')) {
+        this.successMsg = resultado.message || resultado.mensaje || 'Enlace enviado a tu correo electrónico.';
+        if (resultado.reset_link) {
+          console.log('[Helados Jera] Enlace de recuperación generado:', resultado.reset_link);
+        }
         this.forgotCorreo = '';
       } else {
-        this.errorMsg = resultado.mensaje || 'No se encontro una cuenta con ese correo.';
+        if (response.status >= 500) {
+          console.error(`[Recuperar Contraseña] Error 500 en el servidor [${urlUsada}]:`, resultado);
+          this.errorMsg = `Error en el servidor (status 500): ${resultado.message || resultado.mensaje || 'Revisa logs de Apache / MySQL'}`;
+        } else {
+          this.errorMsg = resultado.message || resultado.mensaje || 'No se encontró una cuenta con ese correo.';
+        }
       }
-    } catch {
-      this.errorMsg = 'No se pudo conectar con el servidor backend.';
+    } catch (parseErr) {
+      console.error(`[Recuperar Contraseña] Error al parsear JSON desde ${urlUsada} [HTTP ${response.status}]:`, parseErr);
+      this.errorMsg = `Respuesta no válida del servidor (HTTP ${response.status}). Revisa la consola y pestaña Network.`;
     } finally {
       this.loading = false;
     }
