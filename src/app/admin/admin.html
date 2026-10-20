@@ -317,38 +317,10 @@
 
     <!-- ===== TAB: USUARIOS & PERMISOS ===== -->
     <section class="tab-content" *ngIf="activeTab === 'usuarios'">
-      <div class="permissions-card">
-        <h3>🛡️ Estado de Seguridad del Administrador</h3>
-        <table class="permissions-table">
-          <thead>
-            <tr>
-              <th>Permiso / Operación</th>
-              <th>Acceso Cliente</th>
-              <th>Acceso Administrador</th>
-              <th>Protección Backend</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Acceso a URL /admin</td>
-              <td>❌ Denegado (Redirigido a /)</td>
-              <td>✅ Permitido</td>
-              <td><code>AdminGuard</code></td>
-            </tr>
-            <tr>
-              <td>Acceso a URL /cargar-productos</td>
-              <td>❌ Denegado (Redirigido a /)</td>
-              <td>✅ Permitido</td>
-              <td><code>AdminGuard</code></td>
-            </tr>
-            <tr>
-              <td>Gestión de Ofertas (CRUD)</td>
-              <td>❌ HTTP 403 Forbidden</td>
-              <td>✅ HTTP 200 OK</td>
-              <td><code>verificar_rol.php</code> & <code>backend/ofertas.php</code></td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="placeholder-card">
+        <div class="placeholder-icon">👥</div>
+        <h3>Gestión de Usuarios y Permisos</h3>
+        <p>Módulo de administración de cuentas de usuario y control de accesos.</p>
       </div>
     </section>
 
