@@ -7,44 +7,50 @@
       <div class="admin-badge">⚡ PANEL ADMIN</div>
     </div>
 
-    <nav class="sidebar-nav">
-      <button class="nav-btn" [class.active]="activeTab === 'resumen'" (click)="setTab('resumen')">
-        <span class="btn-icon">📊</span>
-        <span>Resumen General</span>
-      </button>
+    <div class="sidebar-body-group">
+      <nav class="sidebar-nav">
+        <button class="nav-btn" [class.active]="activeTab === 'resumen'" (click)="setTab('resumen')">
+          <span class="btn-icon">📊</span>
+          <span>Resumen General</span>
+        </button>
 
-      <button class="nav-btn" [class.active]="activeTab === 'productos'" (click)="setTab('productos')">
-        <span class="btn-icon">🍦</span>
-        <span>Gestión de Productos</span>
-      </button>
+        <button class="nav-btn" [class.active]="activeTab === 'productos'" (click)="setTab('productos')">
+          <span class="btn-icon">🍦</span>
+          <span>Gestión de Productos</span>
+        </button>
 
-      <button class="nav-btn" [class.active]="activeTab === 'promociones'" (click)="setTab('promociones')">
-        <span class="btn-icon">🎉</span>
-        <span>Promociones y Ofertas</span>
-      </button>
+        <button class="nav-btn" [class.active]="activeTab === 'promociones'" (click)="setTab('promociones')">
+          <span class="btn-icon">🎉</span>
+          <span>Promociones y Ofertas</span>
+        </button>
 
-      <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')"
-              [class.nav-btn-alert]="nuevoPedidoFlash">
-        <span class="btn-icon">🛒</span>
-        <span>Gestión de Pedidos</span>
-        <span class="pedidos-badge" *ngIf="totalPendientes > 0">
-          {{ totalPendientes }}
-        </span>
-      </button>
+        <button class="nav-btn" [class.active]="activeTab === 'pedidos'" (click)="setTab('pedidos')"
+                [class.nav-btn-alert]="nuevoPedidoFlash">
+          <span class="btn-icon">🛒</span>
+          <span>Gestión de Pedidos</span>
+          <span class="pedidos-badge" *ngIf="totalPendientes > 0">
+            {{ totalPendientes }}
+          </span>
+        </button>
 
-      <button class="nav-btn" [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">
-        <span class="btn-icon">👥</span>
-        <span>Permisos y Usuarios</span>
-      </button>
-    </nav>
+        <button class="nav-btn" [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">
+          <span class="btn-icon">👥</span>
+          <span>Permisos y Usuarios</span>
+        </button>
+      </nav>
 
-    <div class="sidebar-footer">
-      <button class="btn-link-home" routerLink="/">
-        🌐 Ir a Tienda Pública
-      </button>
-      <button class="btn-logout-admin" (click)="logout()">
-        🚪 Cerrar Sesión
-      </button>
+      <div class="sidebar-footer">
+        <button class="btn-link-home" routerLink="/">
+          🌐 Ir a Tienda Pública
+        </button>
+        <button class="btn-logout-admin" (click)="logout()">
+          🚪 Cerrar Sesión
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom-badge">
+      <span>Helados Jera • Panel v2.0</span>
     </div>
   </aside>
 
@@ -71,41 +77,225 @@
     </div>
 
     <!-- ===== TAB: RESUMEN GENERAL ===== -->
-    <section class="tab-content" *ngIf="activeTab === 'resumen'">
-      <div class="welcome-banner">
-        <h3>👋 ¡Bienvenido al Panel de Administración, {{ adminUser?.nombre }}!</h3>
-        <p>El sistema ha verificado correctamente tus credenciales con rol <strong>Administrador</strong>.</p>
+    <section class="tab-content tab-resumen" *ngIf="activeTab === 'resumen'">
+
+      <!-- 1. Tarjetas de Métricas Principales (Superiores) -->
+      <div class="metrics-cards-grid">
+        <!-- a) Total Facturado Hoy -->
+        <div class="metric-card metric-card-today">
+          <div class="metric-header">
+            <div>
+              <span class="metric-category">VENTAS DIARIAS</span>
+              <h3 class="metric-title">Total Facturado Hoy</h3>
+            </div>
+            <div class="metric-icon-badge icon-today">
+              <span>💵</span>
+            </div>
+          </div>
+          <div class="metric-value-wrapper">
+            <span class="metric-currency-symbol">$</span>
+            <span class="metric-number">{{ formatPrice(totalFacturadoHoy) }}</span>
+          </div>
+          <div class="metric-footer">
+            <span class="metric-pill pill-live">⚡ En vivo</span>
+            <span class="metric-subtext">Suma acumulada del día actual (sin cancelados)</span>
+          </div>
+        </div>
+
+        <!-- b) Total Facturado este Mes -->
+        <div class="metric-card metric-card-month">
+          <div class="metric-header">
+            <div>
+              <span class="metric-category">FACTURACIÓN MENSUAL</span>
+              <h3 class="metric-title">Total Facturado este Mes</h3>
+            </div>
+            <div class="metric-icon-badge icon-month">
+              <span>📅</span>
+            </div>
+          </div>
+          <div class="metric-value-wrapper">
+            <span class="metric-currency-symbol">$</span>
+            <span class="metric-number">{{ formatPrice(totalFacturadoMes) }}</span>
+          </div>
+          <div class="metric-footer">
+            <span class="metric-pill pill-month">📊 Mes en curso</span>
+            <span class="metric-subtext">Suma acumulada del mes en curso</span>
+          </div>
+        </div>
       </div>
 
-      <div class="modules-grid">
-        <div class="module-card">
-          <div class="card-icon">🏷️</div>
-          <h4>Módulo de Promociones y Ofertas</h4>
-          <p>Gestión completa de descuentos, promociones del día y fechas de vigencia.</p>
-          <span class="status-pill active">CRUD Activo</span>
+      <!-- 2. Sección: Reporte Mensual -->
+      <div class="reporte-mensual-panel">
+        <div class="reporte-panel-header">
+          <div class="reporte-header-title-box">
+            <div class="reporte-header-icon">📑</div>
+            <div>
+              <h3 class="reporte-panel-title">Reporte Mensual de Facturación</h3>
+              <p class="reporte-panel-desc">
+                Consulta el historial de pedidos mensual y descarga el informe detallado en formato Word (.docx).
+              </p>
+            </div>
+          </div>
+
+          <!-- a) Selectores de Mes / Año y b) Botón Descargar Word -->
+          <div class="reporte-actions-bar">
+            <!-- Selector de Mes -->
+            <div class="reporte-select-group">
+              <label for="select-mes" class="select-label">Mes:</label>
+              <div class="select-field-wrap">
+                <select id="select-mes"
+                        class="form-select-reporte"
+                        [(ngModel)]="mesSeleccionado"
+                        (ngModelChange)="onFiltroMesAnioChange()">
+                  <option *ngFor="let m of meses" [ngValue]="m.value">
+                    {{ m.label }}
+                  </option>
+                </select>
+                <span class="select-chevron">▾</span>
+              </div>
+            </div>
+
+            <!-- Selector de Año -->
+            <div class="reporte-select-group">
+              <label for="select-anio" class="select-label">Año:</label>
+              <div class="select-field-wrap">
+                <select id="select-anio"
+                        class="form-select-reporte"
+                        [(ngModel)]="anioSeleccionado"
+                        (ngModelChange)="onFiltroMesAnioChange()">
+                  <option *ngFor="let a of aniosDisponibles" [ngValue]="a">
+                    {{ a }}
+                  </option>
+                </select>
+                <span class="select-chevron">▾</span>
+              </div>
+            </div>
+
+            <!-- Botón: Descargar Reporte en Word (.docx) -->
+            <button type="button"
+                    class="btn-word-download"
+                    id="btn-descargar-word-reporte"
+                    (click)="descargarReporteWord()"
+                    [disabled]="descargandoReporteWord || cargandoResumen"
+                    title="Descargar informe oficial en Word (.docx)">
+              <span class="word-icon" *ngIf="!descargandoReporteWord">📄</span>
+              <span class="mini-spinner spinner-word" *ngIf="descargandoReporteWord"></span>
+              <span class="word-btn-text">
+                {{ descargandoReporteWord ? 'Generando Documento...' : 'Descargar Reporte en Word (.docx)' }}
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div class="module-card">
-          <div class="card-icon">📦</div>
-          <h4>Módulo de Productos</h4>
-          <p>Carga y administración de sabores del catálogo público.</p>
-          <span class="status-pill ready">Protegido por AdminGuard</span>
+        <!-- Indicador de carga -->
+        <div class="reporte-loading" *ngIf="cargandoResumen">
+          <div class="loading-spinner"></div>
+          <span>Cargando datos de {{ nombreMesSeleccionado }} {{ anioSeleccionado }}...</span>
         </div>
 
-        <div class="module-card">
-          <div class="card-icon">📋</div>
-          <h4>Módulo de Pedidos</h4>
-          <p>Estructura preparada para el seguimiento y estado de compras.</p>
-          <span class="status-pill ready">Protegido por AdminGuard</span>
+        <!-- Contenido / Desglose del Reporte -->
+        <div class="reporte-content" *ngIf="!cargandoResumen">
+
+          <!-- Barra resumen del mes seleccionado -->
+          <div class="periodo-balance-bar">
+            <div class="balance-item">
+              <span class="balance-label">Período consultado</span>
+              <span class="balance-value text-accent">{{ nombreMesSeleccionado }} {{ anioSeleccionado }}</span>
+            </div>
+            <div class="balance-divider"></div>
+            <div class="balance-item">
+              <span class="balance-label">Total Facturado en este Mes</span>
+              <span class="balance-value text-emerald">${{ formatPrice(totalFacturadoMesFiltrado) }}</span>
+            </div>
+            <div class="balance-divider"></div>
+            <div class="balance-item">
+              <span class="balance-label">Total de Pedidos</span>
+              <span class="balance-value">{{ pedidosResumen.length }} pedidos</span>
+            </div>
+          </div>
+
+          <!-- Tabla con el desglose de pedidos del mes seleccionado -->
+          <div class="table-container reporte-table-wrap">
+            <table class="data-table" *ngIf="pedidosResumen.length > 0; else noPedidosMes">
+              <thead>
+                <tr>
+                  <th>#Pedido</th>
+                  <th>Fecha y Hora</th>
+                  <th>Cliente</th>
+                  <th>Método de Pago</th>
+                  <th>Total Facturado</th>
+                  <th>Estado</th>
+                  <th>Desglose de Ítems</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of pedidosResumen">
+                  <td><strong class="pedido-id">#{{ p.id_pedido }}</strong></td>
+                  <td class="fecha-cell">{{ formatFecha(p.fecha) }}</td>
+                  <td>
+                    <div class="cliente-cell">
+                      <span class="cliente-avatar">👤</span>
+                      <div>
+                        <strong>{{ p.nombre_completo || p.nombre_cliente + ' ' + (p.apellido_cliente || '') }}</strong>
+                        <small *ngIf="p.telefono_cliente">📞 {{ p.telefono_cliente }}</small>
+                        <small *ngIf="p.correo_cliente && !p.telefono_cliente">{{ p.correo_cliente }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="metodo-pago-badge"
+                          [class.badge-efectivo]="p.metodo_pago === 'Efectivo'"
+                          [class.badge-alias]="p.metodo_pago === 'Alias'">
+                      {{ p.metodo_pago === 'Efectivo' ? '💵' : '📱' }} {{ p.metodo_pago }}
+                    </span>
+                    <small *ngIf="p.alias_pago" class="alias-cell">{{ p.alias_pago }}</small>
+                  </td>
+                  <td class="total-cell">
+                    <strong>${{ formatPrice(p.total) }}</strong>
+                  </td>
+                  <td>
+                    <span class="status-badge"
+                          [class.pendiente]="p.estado === 'Pendiente'"
+                          [class.aceptado]="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                          [class.preparando]="p.estado === 'Preparando'"
+                          [class.entregado]="p.estado === 'Entregado'"
+                          [class.cancelado]="p.estado === 'Cancelado'">
+                      <ng-container *ngIf="p.estado === 'Pendiente'">⏳ Pendiente</ng-container>
+                      <ng-container *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'">✅ {{ p.estado }}</ng-container>
+                      <ng-container *ngIf="p.estado === 'Cancelado'">❌ Cancelado</ng-container>
+                      <ng-container *ngIf="p.estado !== 'Pendiente' && p.estado !== 'Aceptado' && p.estado !== 'Confirmado' && p.estado !== 'Cancelado'">
+                        {{ p.estado }}
+                      </ng-container>
+                    </span>
+                  </td>
+                  <td class="detalles-td">
+                    <div class="chips-detalles-lista" *ngIf="p.detalles && p.detalles.length > 0; else sinDetalles">
+                      <span class="chip-item" *ngFor="let det of p.detalles" title="Precio: ${{ formatPrice(det.precio_unitario) }}">
+                        <span class="chip-cant">{{ det.cantidad }}x</span>
+                        <span class="chip-nombre">{{ det.nombre_producto }}</span>
+                      </span>
+                    </div>
+                    <ng-template #sinDetalles>
+                      <span class="sin-detalles-label">—</span>
+                    </ng-template>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <ng-template #noPedidosMes>
+              <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <h4>Sin pedidos registrados en {{ nombreMesSeleccionado }} {{ anioSeleccionado }}</h4>
+                <p>No se encontraron registros de ventas ni pedidos para el mes y año seleccionados.</p>
+              </div>
+            </ng-template>
+          </div>
+
         </div>
 
-        <div class="module-card">
-          <div class="card-icon">🛡️</div>
-          <h4>Seguridad & Backend</h4>
-          <p>Verificación activa mediante <code>verificar_rol.php</code> y <code>AdminGuard</code>.</p>
-          <span class="status-pill active">Activo y Verificado</span>
-        </div>
       </div>
+
     </section>
 
     <!-- ===== TAB: PRODUCTOS ===== -->
@@ -316,12 +506,204 @@
     </section>
 
     <!-- ===== TAB: USUARIOS & PERMISOS ===== -->
-    <section class="tab-content" *ngIf="activeTab === 'usuarios'">
-      <div class="placeholder-card">
-        <div class="placeholder-icon">👥</div>
-        <h3>Gestión de Usuarios y Permisos</h3>
-        <p>Módulo de administración de cuentas de usuario y control de accesos.</p>
+    <section class="tab-content tab-usuarios" *ngIf="activeTab === 'usuarios'">
+
+      <div class="section-header-admin">
+        <div>
+          <h3>👥 Gestión de Usuarios y Permisos</h3>
+          <p>Módulo de administración modular de clientes, compras registradas y perfiles de acceso.</p>
+        </div>
       </div>
+
+      <!-- 1. Estructura de Navegación por Botones (Modular Tabs) -->
+      <div class="usuarios-nav-tabs">
+        <!-- Botón Principal: Clientes con Compras Aceptadas -->
+        <button type="button"
+                class="subtab-btn"
+                id="btn-subtab-clientes-compras"
+                [class.active]="subTabUsuarios === 'clientes_compras'"
+                (click)="setSubTabUsuarios('clientes_compras')">
+          <span class="subtab-icon">🛍️</span>
+          <span>Clientes con Compras Aceptadas</span>
+          <span class="subtab-badge" *ngIf="clientesCompras.length > 0">
+            {{ clientesCompras.length }}
+          </span>
+        </button>
+
+        <!-- Botones modulares preparados para futuras expansiones -->
+        <button type="button"
+                class="subtab-btn disabled-btn"
+                title="Módulo preparado para administración de credenciales y roles">
+          <span class="subtab-icon">🛡️</span>
+          <span>Roles y Administradores</span>
+          <span class="subtab-tag">Próximamente</span>
+        </button>
+
+        <button type="button"
+                class="subtab-btn disabled-btn"
+                title="Módulo preparado para directorio completo de usuarios">
+          <span class="subtab-icon">📋</span>
+          <span>Directorio General</span>
+          <span class="subtab-tag">Próximamente</span>
+        </button>
+      </div>
+
+      <!-- 2. Vista Modular: Clientes con Compras Aceptadas -->
+      <div class="subtab-view-content" *ngIf="subTabUsuarios === 'clientes_compras'">
+
+        <!-- Barra de Estadísticas Rápidas y Búsqueda -->
+        <div class="usuarios-stats-strip">
+          <div class="stat-item">
+            <span class="stat-label">Total Clientes Compradores</span>
+            <strong class="stat-value text-accent">{{ clientesCompras.length }} clientes</strong>
+          </div>
+          <div class="stat-separator"></div>
+          <div class="stat-item">
+            <span class="stat-label">Facturación Acumulada Clientes</span>
+            <strong class="stat-value text-green">${{ formatPrice(granTotalGastadoClientes) }}</strong>
+          </div>
+          <div class="stat-separator"></div>
+          <div class="stat-search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text"
+                   class="input-search-clientes"
+                   [(ngModel)]="filtroBusquedaCliente"
+                   placeholder="Buscar cliente por nombre, correo o teléfono...">
+          </div>
+        </div>
+
+        <!-- Indicador de carga -->
+        <div class="usuarios-loading" *ngIf="cargandoClientesCompras">
+          <div class="loading-spinner"></div>
+          <span>Consultando clientes con compras aceptadas e historial...</span>
+        </div>
+
+        <!-- Lista Acordeón de Clientes -->
+        <div class="clientes-accordion-container" *ngIf="!cargandoClientesCompras">
+
+          <div class="clientes-list" *ngIf="clientesFiltrados.length > 0; else noClientes">
+            <div class="cliente-card-accordion"
+                 *ngFor="let c of clientesFiltrados; let idx = index"
+                 [class.is-expanded]="c.expandido">
+
+              <!-- Encabezado / Fila del Cliente (Clickable para desplegar historial) -->
+              <div class="cliente-row-header"
+                   (click)="toggleAcordeonCliente(c)"
+                   title="Haz clic para ver u ocultar el desglose de compras">
+                <div class="cliente-main-info">
+                  <div class="cliente-rank-avatar">
+                    <span class="rank-num">#{{ idx + 1 }}</span>
+                    <span class="avatar-icon">👤</span>
+                  </div>
+                  <div class="cliente-names">
+                    <h4 class="cliente-nombre-txt">{{ c.nombre_completo }}</h4>
+                    <div class="cliente-contacto-row">
+                      <span class="cliente-correo-txt">✉️ {{ c.correo }}</span>
+                      <span class="cliente-tel-txt" *ngIf="c.telefono">📞 {{ c.telefono }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cliente-metrics-summary">
+                  <div class="metric-badge compras-badge">
+                    <span class="mb-label">Compras Aceptadas</span>
+                    <strong class="mb-value">{{ c.total_compras }}</strong>
+                  </div>
+
+                  <div class="metric-badge gastado-badge">
+                    <span class="mb-label">Monto Total Acumulado</span>
+                    <strong class="mb-value text-emerald">${{ formatPrice(c.total_gastado) }}</strong>
+                  </div>
+
+                  <div class="accordion-caret" [class.caret-open]="c.expandido">
+                    <span>{{ c.expandido ? '▲ Ocultar Historial' : '▼ Ver Historial' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desplegable / Acordeón: Historial de Compras por Fecha -->
+              <div class="cliente-history-drawer" *ngIf="c.expandido">
+                <div class="history-drawer-inner">
+                  <div class="drawer-header">
+                    <div>
+                      <h5 class="drawer-title">📅 Historial de Compras de {{ c.nombre_completo }}</h5>
+                      <span class="drawer-sub">Desglose de los {{ c.compras.length }} pedidos aprobados y productos comprados</span>
+                    </div>
+                    <span class="drawer-last-date">Última compra: {{ formatFecha(c.ultima_compra) }}</span>
+                  </div>
+
+                  <div class="compras-table-wrap">
+                    <table class="compras-table">
+                      <thead>
+                        <tr>
+                          <th>ID Pedido</th>
+                          <th>Fecha y Hora</th>
+                          <th>Método de Pago</th>
+                          <th>Total Pagado</th>
+                          <th>Estado</th>
+                          <th>Detalle de Productos / Sabores Comprados</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let compra of c.compras">
+                          <td>
+                            <strong class="compra-id">#{{ compra.id_pedido }}</strong>
+                          </td>
+                          <td class="fecha-cell">{{ formatFecha(compra.fecha) }}</td>
+                          <td>
+                            <span class="metodo-pago-badge"
+                                  [class.badge-efectivo]="compra.metodo_pago === 'Efectivo'"
+                                  [class.badge-alias]="compra.metodo_pago === 'Alias'">
+                              {{ compra.metodo_pago === 'Efectivo' ? '💵' : '📱' }} {{ compra.metodo_pago }}
+                            </span>
+                            <small *ngIf="compra.alias_pago" class="alias-cell">{{ compra.alias_pago }}</small>
+                          </td>
+                          <td class="total-cell">
+                            <strong class="compra-monto">${{ formatPrice(compra.total) }}</strong>
+                          </td>
+                          <td>
+                            <span class="status-badge aceptado">✅ {{ compra.estado }}</span>
+                          </td>
+                          <td class="detalles-productos-cell">
+                            <div class="items-sabores-list" *ngIf="compra.items && compra.items.length > 0; else sinSabores">
+                              <div class="sabor-item-tag" *ngFor="let item of compra.items">
+                                <span class="tag-cantidad">{{ item.cantidad }}x</span>
+                                <span class="tag-nombre">{{ item.nombre_producto }}</span>
+                                <span class="tag-precio">(${{ formatPrice(item.subtotal) }})</span>
+                              </div>
+                            </div>
+                            <ng-template #sinSabores>
+                              <span class="text-muted">Sin desglose de ítems</span>
+                            </ng-template>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <ng-template #noClientes>
+            <div class="empty-state">
+              <span class="empty-icon">👥</span>
+              <h4>No se encontraron clientes con compras aceptadas</h4>
+              <p *ngIf="filtroBusquedaCliente">
+                No hay resultados para la búsqueda "{{ filtroBusquedaCliente }}".
+              </p>
+              <p *ngIf="!filtroBusquedaCliente">
+                Los clientes que realicen compras aprobadas se listarán automáticamente en esta sección.
+              </p>
+            </div>
+          </ng-template>
+
+        </div>
+
+      </div>
+
     </section>
 
   </main>

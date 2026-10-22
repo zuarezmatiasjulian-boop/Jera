@@ -11,6 +11,10 @@ import { ProductoAdminService } from '../services/producto-admin.service';
 import { PedidoService } from '../services/pedido.service';
 import { Pedido, Factura } from '../models/pedido.model';
 import { ComprobanteComponent } from '../comprobante/comprobante';
+import { ResumenService } from '../services/resumen.service';
+import { ResumenGeneralResponse, ResumenPedido } from '../models/resumen.model';
+import { UsuarioAdminService } from '../services/usuario-admin.service';
+import { ClienteConCompras } from '../models/usuarios-compras.model';
 
 export interface ProductOption {
   id: string;
@@ -27,7 +31,46 @@ export interface ProductOption {
 export class AdminComponent implements OnInit, OnDestroy {
 
   adminUser: UserSession | null = null;
-  activeTab: string = 'pedidos';
+  activeTab: string = 'resumen';
+
+  // ─── Permisos y Usuarios (Modular) ──────────────────────
+  subTabUsuarios: 'clientes_compras' | string = 'clientes_compras';
+  clientesCompras: ClienteConCompras[] = [];
+  cargandoClientesCompras: boolean = false;
+  filtroBusquedaCliente: string = '';
+
+  // ─── Resumen General y Reportes ────────────────────────
+  totalFacturadoHoy: number = 0;
+  totalFacturadoMes: number = 0;
+  totalFacturadoMesFiltrado: number = 0;
+  pedidosResumen: ResumenPedido[] = [];
+  cargandoResumen: boolean = false;
+  descargandoReporteWord: boolean = false;
+
+  mesSeleccionado: number = new Date().getMonth() + 1;
+  anioSeleccionado: number = new Date().getFullYear();
+
+  readonly meses = [
+    { value: 1, label: 'Enero' },
+    { value: 2, label: 'Febrero' },
+    { value: 3, label: 'Marzo' },
+    { value: 4, label: 'Abril' },
+    { value: 5, label: 'Mayo' },
+    { value: 6, label: 'Junio' },
+    { value: 7, label: 'Julio' },
+    { value: 8, label: 'Agosto' },
+    { value: 9, label: 'Septiembre' },
+    { value: 10, label: 'Octubre' },
+    { value: 11, label: 'Noviembre' },
+    { value: 12, label: 'Diciembre' }
+  ];
+
+  aniosDisponibles: number[] = [
+    new Date().getFullYear() - 2,
+    new Date().getFullYear() - 1,
+    new Date().getFullYear(),
+    new Date().getFullYear() + 1
+  ];
 
   // ─── Ofertas ───────────────────────────────────────────
   ofertas: Oferta[] = [];
@@ -103,13 +146,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    public  authService:         AuthService,
-    public  ofertaService:       OfertaService,
+    public  authService:          AuthService,
+    public  ofertaService:        OfertaService,
     public  productoAdminService: ProductoAdminService,
-    private pedidoService:       PedidoService,
-    private router:              Router,
-    private cdr:                 ChangeDetectorRef,
-    private ngZone:              NgZone
+    private pedidoService:        PedidoService,
+    private resumenService:       ResumenService,
+    private usuarioAdminService:  UsuarioAdminService,
+    private router:               Router,
+    private cdr:                  ChangeDetectorRef,
+    private ngZone:               NgZone
   ) {}
 
   ngOnInit(): void {
@@ -119,6 +164,9 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.ofertas = data;
       this.cdr.detectChanges();
     });
+
+    // Cargar métricas del resumen general inicial
+    this.cargarResumen();
 
     // Cargar pedidos iniciales (pendientes + aceptados) por HTTP GET de respaldo
     // e iniciar la suscripción SSE en tiempo real de forma paralela
@@ -396,14 +444,141 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  // ─── Helpers de UI ──────────────────────────────────────
+  // ─── Helpers de UI & Tabs ──────────────────────────────
+  get nombreMesSeleccionado(): string {
+    return this.meses.find(m => m.value === Number(this.mesSeleccionado))?.label || `Mes ${this.mesSeleccionado}`;
+  }
 
   setTab(tab: string): void {
     this.activeTab = tab;
     if (tab === 'pedidos' && this.pedidos.length === 0) {
       this.cargarPedidos();
     }
+    if (tab === 'resumen') {
+      this.cargarResumen();
+    }
+    if (tab === 'usuarios' && this.clientesCompras.length === 0) {
+      this.cargarClientesCompras();
+    }
     this.cdr.detectChanges();
+  }
+
+  // ─── Resumen General & Reporte Mensual ───────────────────
+
+  cargarResumen(): void {
+    this.cargandoResumen = true;
+    this.cdr.detectChanges();
+
+    this.resumenService.getResumen(this.mesSeleccionado, this.anioSeleccionado).subscribe({
+      next: (res) => {
+        this.cargandoResumen = false;
+        if (res.status === 'success') {
+          this.totalFacturadoHoy          = res.total_hoy ?? 0;
+          this.totalFacturadoMes          = res.total_mes ?? 0;
+          this.totalFacturadoMesFiltrado  = res.total_mes_filtrado ?? 0;
+          this.pedidosResumen             = res.pedidos || [];
+        } else {
+          this.mostrarError(res.mensaje || 'Error al obtener datos del resumen.');
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cargandoResumen = false;
+        console.error('[AdminComponent] Error al cargar resumen:', err);
+        this.mostrarError('Error de conexión al cargar las métricas de resumen.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  onFiltroMesAnioChange(): void {
+    this.cargarResumen();
+  }
+
+  async descargarReporteWord(): Promise<void> {
+    if (this.descargandoReporteWord) return;
+    this.descargandoReporteWord = true;
+    this.cdr.detectChanges();
+
+    const nombreMes = this.nombreMesSeleccionado;
+    const dataReporte: ResumenGeneralResponse = {
+      status: 'success',
+      total_hoy: this.totalFacturadoHoy,
+      total_mes: this.totalFacturadoMes,
+      total_mes_filtrado: this.totalFacturadoMesFiltrado,
+      cantidad_pedidos: this.pedidosResumen.length,
+      mes: Number(this.mesSeleccionado),
+      anio: Number(this.anioSeleccionado),
+      pedidos: this.pedidosResumen
+    };
+
+    try {
+      await this.resumenService.descargarReporteWord(dataReporte, nombreMes);
+      this.mostrarExito(`📄 Reporte mensual de ${nombreMes} ${this.anioSeleccionado} descargado en formato Word (.docx).`);
+    } catch (err) {
+      console.error('[AdminComponent] Error al generar documento Word:', err);
+      this.mostrarError('No se pudo generar el documento Word del reporte.');
+    } finally {
+      this.descargandoReporteWord = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  // ─── Permisos y Usuarios — Clientes con Compras ──────────
+
+  setSubTabUsuarios(subTab: string): void {
+    this.subTabUsuarios = subTab;
+    if (subTab === 'clientes_compras' && this.clientesCompras.length === 0) {
+      this.cargarClientesCompras();
+    }
+    this.cdr.detectChanges();
+  }
+
+  cargarClientesCompras(): void {
+    this.cargandoClientesCompras = true;
+    this.cdr.detectChanges();
+
+    this.usuarioAdminService.getClientesCompras().subscribe({
+      next: (res) => {
+        this.cargandoClientesCompras = false;
+        if (res.status === 'success') {
+          this.clientesCompras = (res.clientes || []).map(c => ({
+            ...c,
+            expandido: false
+          }));
+        } else {
+          this.mostrarError(res.mensaje || 'Error al obtener clientes con compras.');
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cargandoClientesCompras = false;
+        console.error('[AdminComponent] Error al cargar clientes con compras:', err);
+        this.mostrarError('Error de conexión al cargar clientes y compras.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  toggleAcordeonCliente(cliente: ClienteConCompras): void {
+    cliente.expandido = !cliente.expandido;
+    this.cdr.detectChanges();
+  }
+
+  get clientesFiltrados(): ClienteConCompras[] {
+    if (!this.filtroBusquedaCliente.trim()) {
+      return this.clientesCompras;
+    }
+    const term = this.filtroBusquedaCliente.toLowerCase().trim();
+    return this.clientesCompras.filter(c =>
+      (c.nombre_completo && c.nombre_completo.toLowerCase().includes(term)) ||
+      (c.correo && c.correo.toLowerCase().includes(term)) ||
+      (c.telefono && c.telefono.toLowerCase().includes(term))
+    );
+  }
+
+  get granTotalGastadoClientes(): number {
+    return this.clientesCompras.reduce((acc, c) => acc + (c.total_gastado || 0), 0);
   }
 
   logout(): void {
