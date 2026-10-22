@@ -74,3 +74,56 @@ footer,
   margin: 0 !important;
   box-sizing: border-box;
 }
+
+/* =============================================
+   BOTÓN FLOTANTE GLOBAL DE WHATSAPP
+   ============================================= */
+.btn-whatsapp-flotante {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #25D366;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-whatsapp-flotante:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+  color: #ffffff;
+}
+
+.btn-whatsapp-flotante:active {
+  transform: scale(0.95);
+}
+
+.btn-whatsapp-flotante svg,
+.btn-whatsapp-flotante .whatsapp-icon {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .btn-whatsapp-flotante {
+    bottom: 20px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+  }
+  .btn-whatsapp-flotante svg,
+  .btn-whatsapp-flotante .whatsapp-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -33,24 +33,18 @@
         <p class="section-subtitle">Aprovechá nuestras ofertas mayoristas y conseguí el mejor precio del mercado.</p>
       </div>
       
-      <div class="promo-grid" *ngIf="ofertasVigentes.length > 0; else noPromos">
-        <div class="promo-card" *ngFor="let o of ofertasVigentes; let i = index" [class.highlight]="i === 1 || o.descuento >= 20">
-          <div class="promo-badge">🔥 {{ o.descuento }}% OFF</div>
-          <div class="promo-icon">{{ o.id_producto ? '🍦' : '📦' }}</div>
-          <h3>{{ o.producto_nombre ? o.producto_nombre : 'Oferta Especial' }}</h3>
-          <p>{{ o.descripcion }}</p>
-          <div class="promo-dates" *ngIf="o.fecha_final">
-            <small>⏳ Oferta válida hasta {{ o.fecha_final | date:'dd/MM/yyyy' }}</small>
+      <div class="promo-grid">
+        <div class="promo-card" *ngFor="let promo of promociones; trackBy: trackByPromoId; let i = index" [class.highlight]="i === 1 || promo.descuento >= 20">
+          <div class="promo-badge">🔥 {{ promo.descuento }}% OFF</div>
+          <div class="promo-icon">{{ promo.id_producto ? '🍦' : '📦' }}</div>
+          <h3>{{ promo.producto_nombre || 'Oferta Especial' }}</h3>
+          <p>{{ promo.descripcion }}</p>
+          <div class="promo-dates" *ngIf="promo.fecha_final">
+            <small>⏳ Oferta válida hasta {{ promo.fecha_final | date:'dd/MM/yyyy' }}</small>
           </div>
-          <button class="btn-promo" (click)="scrollTo('contacto', $event)">¡Lo quiero!</button>
+          <button type="button" class="btn-promo" (click)="irAContacto(promo, $event)">¡Lo quiero!</button>
         </div>
       </div>
-
-      <ng-template #noPromos>
-        <div class="empty-promos">
-          <p>No hay promociones activas en este momento. ¡Volvé a consultar pronto!</p>
-        </div>
-      </ng-template>
 
     </div>
   </section>
@@ -100,11 +94,11 @@
       <div class="contacto-grid">
         <form class="contacto-form" (submit)="$event.preventDefault()">
           <div class="form-row">
-            <input type="text" placeholder="Tu nombre" class="form-input">
-            <input type="email" placeholder="Tu email" class="form-input">
+            <input type="text" placeholder="Tu nombre" class="form-input" [(ngModel)]="contactoNombre" name="contactoNombre">
+            <input type="email" placeholder="Tu email" class="form-input" [(ngModel)]="contactoEmail" name="contactoEmail">
           </div>
-          <input type="text" placeholder="Asunto" class="form-input full">
-          <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4"></textarea>
+          <input type="text" placeholder="Asunto" class="form-input full" [(ngModel)]="contactoAsunto" name="contactoAsunto" id="contacto-asunto">
+          <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4" [(ngModel)]="contactoMensaje" name="contactoMensaje" id="contacto-mensaje"></textarea>
           <button type="submit" class="btn-contacto">Enviar mensaje ✉️</button>
         </form>
         <div class="contacto-info">

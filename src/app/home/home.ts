@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 import { AuthService } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
@@ -24,7 +25,7 @@ export interface Product {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterModule, CommonModule, NavbarComponent],
+  imports: [RouterModule, CommonModule, FormsModule, NavbarComponent],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
@@ -38,6 +39,13 @@ export class HomeComponent implements OnInit {
   userName: string = '';
 
   ofertasVigentes: Oferta[] = [];
+  promociones: Oferta[] = [];
+
+  // Campos vinculados al formulario de contacto
+  contactoNombre: string = '';
+  contactoEmail: string = '';
+  contactoAsunto: string = '';
+  contactoMensaje: string = '';
 
   constructor(
     public authService: AuthService,
@@ -48,6 +56,8 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.checkSession();
+    this.ofertasVigentes = this.ofertaService.getOfertasVigentes();
+    this.promociones = this.ofertasVigentes;
     this.subscribeOfertas();
     this.route.fragment.subscribe(fragment => {
       if (fragment) {
@@ -60,8 +70,50 @@ export class HomeComponent implements OnInit {
     return this.carritoService.totalItems();
   }
 
+  /**
+   * Función trackBy para evitar destrucción y re-creación de elementos DOM en el *ngFor
+   */
+  trackByPromoId(index: number, promo: any): number {
+    return promo?.id_oferta || promo?.id || index;
+  }
+
+  /**
+   * Navegación limpia al formulario de contacto al hacer clic en "¡Lo quiero!"
+   * No altera en lo absoluto el arreglo promociones ni el DOM de las tarjetas.
+   */
+  irAContacto(promo: any, event: MouseEvent | Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    if (!promo) return;
+
+    // 1. Si existe formulario, autocompleta el asunto/mensaje
+    const promoNombre = promo.titulo || promo.nombre || promo.producto_nombre || promo.descripcion || 'Oferta';
+    const descuentoTexto = promo.descuento ? ` (${promo.descuento}% OFF)` : '';
+    this.contactoAsunto = `Consulta por promoción: ${promoNombre}${descuentoTexto}`;
+    this.contactoMensaje = `¡Hola! Me interesa aprovechar la promoción "${promoNombre}"${descuentoTexto}. ¿Podrían brindarme más información sobre disponibilidad y formas de entrega?`;
+
+    // 2. Hace scroll suave al formulario de contacto sin alterar el DOM
+    const el = document.getElementById('contacto') || document.getElementById('contactanos');
+    if (el) {
+      const navbarOffset = 80;
+      const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - navbarOffset;
+      window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
+      this.activeSection = 'contacto';
+    }
+  }
+
+  seleccionarPromocion(promo: any, event: MouseEvent | Event): void {
+    this.irAContacto(promo, event);
+  }
+
   abrirCarrito(event?: Event): void {
-    if (event) event.preventDefault();
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     this.carritoService.cargarCarrito().subscribe();
     this.carritoService.openDrawer();
   }
@@ -69,6 +121,7 @@ export class HomeComponent implements OnInit {
   subscribeOfertas(): void {
     this.ofertaService.ofertas$.subscribe(() => {
       this.ofertasVigentes = this.ofertaService.getOfertasVigentes();
+      this.promociones = this.ofertasVigentes;
     });
   }
 

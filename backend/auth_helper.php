@@ -140,7 +140,8 @@ function verificarUsuarioAutenticado(PDO $pdo): ?array {
 
         if (!$usuario) {
             return null;
-        }
+        }   
+
 
         return $usuario;
     } catch (\Exception $e) {
