@@ -1,0 +1,68 @@
+<header class="header-nav" [class.scrolled]="navScrolled" id="top">
+  <div class="logo-container" (click)="navegarA('inicio', $event)" style="cursor: pointer;">
+    <img src="/logo.png" alt="Logo Helados Jera" class="main-logo">
+  </div>
+
+  <nav class="nav-links">
+    <a (click)="navegarA('inicio', $event)" class="nav-item" [class.active]="activeSection === 'inicio' && isHome" style="cursor: pointer;">
+      <span class="nav-label">INICIO</span>
+      <span class="nav-underline"></span>
+    </a>
+
+    <a routerLink="/productos" class="nav-item" [class.active]="isProductos">
+      <span class="nav-label">PRODUCTOS</span>
+      <span class="nav-underline"></span>
+    </a>
+
+    <a (click)="navegarA('promociones', $event)" class="nav-item" [class.active]="activeSection === 'promociones' && isHome" style="cursor: pointer;">
+      <span class="nav-label">PROMOCIONES</span>
+      <span class="nav-underline"></span>
+    </a>
+    <a (click)="navegarA('nosotros', $event)" class="nav-item" [class.active]="activeSection === 'nosotros' && isHome" style="cursor: pointer;">
+      <span class="nav-label">NOSOTROS</span>
+      <span class="nav-underline"></span>
+    </a>
+    <a (click)="navegarA('contacto', $event)" class="nav-item" [class.active]="activeSection === 'contacto' && isHome" style="cursor: pointer;">
+      <span class="nav-label">CONTÁCTANOS</span>
+      <span class="nav-underline"></span>
+    </a>
+    <a routerLink="/admin" class="nav-item" *ngIf="isAdmin">
+      <span class="nav-icon">⚡</span>
+      <span class="nav-label">PANEL ADMIN</span>
+      <span class="nav-underline"></span>
+    </a>
+
+    <!-- BOTÓN CARRITO EN NAVBAR — solo para clientes -->
+    <a (click)="abrirCarrito($event)" class="nav-item nav-carrito" *ngIf="isCliente" style="cursor: pointer;">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-label">MI CARRITO</span>
+      <span class="nav-underline"></span>
+      <span class="nav-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
+    </a>
+  </nav>
+
+  <div class="auth-buttons">
+    <!-- BOTÓN INICIAR SESIÓN: visible de forma fija e inmediata si NO está autenticado -->
+    <a *ngIf="!isLoggedIn"
+       routerLink="/login"
+       class="btn-auth btn-login"
+       id="btn-iniciar-sesion">
+      INICIAR SESIÓN
+    </a>
+
+    <!-- OPCIONES DE USUARIO AUTENTICADO -->
+    <ng-container *ngIf="isLoggedIn">
+      <span class="user-greeting">👋 Hola, {{ userName }}</span>
+      <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin" type="button">
+        PANEL ADMIN
+      </button>
+      <button (click)="abrirCarrito($event)" class="btn-auth btn-carrito" *ngIf="isCliente" type="button">
+        🛒
+        <span class="btn-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
+      </button>
+      <button (click)="cerrarSesion()" class="btn-auth btn-logout" type="button">
+        CERRAR SESIÓN
+      </button>
+    </ng-container>
+  </div>
+</header>

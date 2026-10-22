@@ -28,50 +28,18 @@ export interface Product {
   mensajeCarritoTipo?: 'success' | 'error';
 }
 
+import { NavbarComponent } from '../navbar/navbar';
+
 export interface SubcategoryGroup {
   name: string;
   icon: string;
   products: Product[];
 }
 
-export interface CategoryStructure {
-  name: string;
-  icon: string;
-  subcategories: string[];
-}
-
-export const CATALOG_STRUCTURE: CategoryStructure[] = [
-  {
-    name: 'Cremas Heladas',
-    icon: '🍦',
-    subcategories: ['Chocolates', 'Dulces de Leche', 'Cremas']
-  },
-  {
-    name: 'Sorbetes & Frutales',
-    icon: '🍧',
-    subcategories: ['Frutales']
-  },
-  {
-    name: 'Paletas & Bombones',
-    icon: '🍭',
-    subcategories: ['Paletas', 'Bombones']
-  },
-  {
-    name: 'Postres Helados',
-    icon: '🍰',
-    subcategories: ['Tortas Heladas', 'Copas Heladas']
-  },
-  {
-    name: 'Especialidades',
-    icon: '✨',
-    subcategories: ['Especiales']
-  }
-];
-
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, NavbarComponent],
   templateUrl: './productos.html',
   styleUrl: './productos.css',
   // ── NG0100 Fix: OnPush evita ciclos de CD espurios ──────────
@@ -87,9 +55,6 @@ export class ProductosComponent implements OnInit {
   userName: string = '';
 
   ofertasVigentes: Oferta[] = [];
-
-  // Estructura de categorías para el menú desplegable
-  catalogStructure = CATALOG_STRUCTURE;
 
   // Subcategorías & Filtro
   activeSubcategory: string = 'TODOS';

@@ -1,0 +1,339 @@
+/* =============================================
+   NAVBAR & HEADER GLOBAL STYLES
+   ============================================= */
+:host(app-navbar),
+:host(app-header),
+app-navbar,
+app-header {
+  display: block;
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+#inicio,
+#promociones,
+#nosotros,
+#contacto {
+  scroll-margin-top: 80px;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 32px;
+  gap: 16px;
+  height: 72px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(198, 156, 109, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 24px rgba(0, 0, 0, 0.07);
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.header-nav.scrolled {
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.12);
+  height: 64px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  flex-shrink: 0;
+  min-width: 160px;
+}
+
+.main-logo {
+  height: 50px;
+  max-height: 50px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s ease;
+  filter: drop-shadow(0 2px 8px rgba(198, 156, 109, 0.2));
+}
+
+.main-logo:hover {
+  transform: scale(1.06);
+}
+
+/* --- NAV LINKS --- */
+.nav-links,
+.nav-menu {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #555;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-item:hover {
+  color: #c69c6d;
+  background: rgba(198, 156, 109, 0.08);
+}
+
+.nav-item.active {
+  color: #c69c6d;
+  background: rgba(198, 156, 109, 0.12);
+}
+
+.nav-icon {
+  font-size: 14px;
+  transition: transform 0.25s ease;
+}
+
+.nav-item:hover .nav-icon,
+.nav-item.active .nav-icon {
+  transform: scale(1.2) rotate(-5deg);
+}
+
+.nav-label {
+  position: relative;
+}
+
+/* Línea animada debajo del label */
+.nav-underline {
+  position: absolute;
+  bottom: 4px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, #c69c6d, #e8b88a);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.nav-item:hover .nav-underline,
+.nav-item.active .nav-underline {
+  transform: scaleX(1);
+}
+
+/* Badge del carrito en el navbar */
+.nav-carrito {
+  position: relative;
+}
+
+.nav-cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+}
+
+/* --- BOTÓN AUTH --- */
+.auth-buttons {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0 !important;
+  min-width: 160px;
+  z-index: 10;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.user-greeting {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: #3d2b1f;
+  white-space: nowrap;
+}
+
+.btn-auth,
+a.btn-auth,
+button.btn-auth {
+  background: linear-gradient(135deg, #c69c6d, #d4a96a);
+  color: white !important;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 25px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 15px rgba(198, 156, 109, 0.35);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  box-sizing: border-box;
+}
+
+.btn-auth:hover,
+a.btn-auth:hover,
+button.btn-auth:hover {
+  background: linear-gradient(135deg, #b8895a, #c69c6d);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(198, 156, 109, 0.45);
+  color: white !important;
+  text-decoration: none !important;
+}
+
+.btn-auth:active,
+a.btn-auth:active,
+button.btn-auth:active {
+  transform: translateY(0);
+}
+
+.btn-logout {
+  background: linear-gradient(135deg, #e57373, #ef5350) !important;
+  box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3) !important;
+}
+
+.btn-logout:hover {
+  background: linear-gradient(135deg, #d32f2f, #e57373) !important;
+  box-shadow: 0 8px 24px rgba(211, 47, 47, 0.4) !important;
+}
+
+.btn-admin {
+  background: linear-gradient(135deg, #8e44ad, #9b59b6) !important;
+  box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3) !important;
+}
+
+.btn-carrito {
+  background: linear-gradient(135deg, #3d2b1f, #5a3e2b) !important;
+  position: relative;
+  padding: 10px 16px !important;
+  font-size: 16px !important;
+}
+
+.btn-cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+/* --- RESPONSIVIDAD PARA PRESERVAR EL BOTÓN DE AUTH Y CENTRADO --- */
+@media (max-width: 1200px) {
+  .header-nav {
+    padding: 0 20px;
+    gap: 12px;
+  }
+  .logo-container,
+  .auth-buttons {
+    min-width: 140px;
+  }
+  .nav-item {
+    padding: 7px 10px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+  .auth-buttons {
+    gap: 8px;
+  }
+  .btn-auth {
+    padding: 8px 16px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 992px) {
+  .header-nav {
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .logo-container,
+  .auth-buttons {
+    min-width: auto;
+  }
+  .logo-container {
+    max-width: 140px;
+  }
+  .main-logo {
+    height: 42px;
+    max-height: 42px;
+  }
+  .nav-item {
+    padding: 6px 8px;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .nav-item .nav-icon {
+    display: none;
+  }
+  .auth-buttons {
+    gap: 6px;
+  }
+  .btn-auth {
+    padding: 7px 12px;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  .user-greeting {
+    font-size: 11px;
+    max-width: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

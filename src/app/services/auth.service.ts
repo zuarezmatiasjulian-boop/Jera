@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface UserSession {
   id_usuario: string;
@@ -15,6 +16,14 @@ export interface UserSession {
 })
 export class AuthService {
 
+  private sessionSubject: BehaviorSubject<UserSession | null>;
+  public session$: Observable<UserSession | null>;
+
+  constructor() {
+    this.sessionSubject = new BehaviorSubject<UserSession | null>(this.getSession());
+    this.session$ = this.sessionSubject.asObservable();
+  }
+
   private get isBrowser(): boolean {
     return typeof window !== 'undefined' && typeof sessionStorage !== 'undefined';
   }
@@ -30,6 +39,7 @@ export class AuthService {
     if (user.token) {
       sessionStorage.setItem('token', user.token);
     }
+    this.sessionSubject.next(this.getSession());
   }
 
   getSession(): UserSession | null {
@@ -55,7 +65,7 @@ export class AuthService {
 
   isLoggedIn(): boolean {
     const session = this.getSession();
-    return session !== null && !!session.token;
+    return session !== null && (!!session.token || !!session.id_usuario);
   }
 
   getRol(): 'Administrador' | 'Cliente' | null {
@@ -74,5 +84,6 @@ export class AuthService {
   logout(): void {
     if (!this.isBrowser) return;
     sessionStorage.clear();
+    this.sessionSubject.next(null);
   }
 }

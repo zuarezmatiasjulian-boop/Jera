@@ -1,11 +1,13 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 import { AuthService } from '../services/auth.service';
 import { OfertaService } from '../services/oferta.service';
 import { CarritoService } from '../services/carrito.service';
 import { Oferta } from '../models/oferta.model';
+
+import { NavbarComponent } from '../navbar/navbar';
 
 export interface Product {
   id: string;
@@ -19,44 +21,10 @@ export interface Product {
   isFeatured?: boolean;
 }
 
-export interface CategoryStructure {
-  name: string;
-  icon: string;
-  subcategories: string[];
-}
-
-export const CATALOG_STRUCTURE: CategoryStructure[] = [
-  {
-    name: 'Cremas Heladas',
-    icon: '🍦',
-    subcategories: ['Chocolates', 'Dulces de Leche', 'Cremas']
-  },
-  {
-    name: 'Sorbetes & Frutales',
-    icon: '🍧',
-    subcategories: ['Frutales']
-  },
-  {
-    name: 'Paletas & Bombones',
-    icon: '🍭',
-    subcategories: ['Paletas', 'Bombones']
-  },
-  {
-    name: 'Postres Helados',
-    icon: '🍰',
-    subcategories: ['Tortas Heladas', 'Copas Heladas']
-  },
-  {
-    name: 'Especialidades',
-    icon: '✨',
-    subcategories: ['Especiales']
-  }
-];
-
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule, CommonModule, NavbarComponent],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
@@ -71,18 +39,21 @@ export class HomeComponent implements OnInit {
 
   ofertasVigentes: Oferta[] = [];
 
-  // Estructura de categorías para el menú desplegable del Navbar
-  catalogStructure = CATALOG_STRUCTURE;
-
   constructor(
     public authService: AuthService,
     public ofertaService: OfertaService,
-    public carritoService: CarritoService
+    public carritoService: CarritoService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.checkSession();
     this.subscribeOfertas();
+    this.route.fragment.subscribe(fragment => {
+      if (fragment) {
+        setTimeout(() => this.scrollTo(fragment), 150);
+      }
+    });
   }
 
   get carritoTotalItems(): number {
@@ -118,20 +89,14 @@ export class HomeComponent implements OnInit {
     this.userName = '';
   }
 
-  getSubcategoryIcon(name: string): string {
-    const lower = name.toLowerCase();
-    if (lower.includes('choc')) return '🍫';
-    if (lower.includes('dulce')) return '🥜';
-    if (lower.includes('frut') || lower.includes('sorbet')) return '🍓';
-    if (lower.includes('crem')) return '🥛';
-    if (lower.includes('palet') || lower.includes('bomb')) return '🍭';
-    return '🍦';
-  }
-
   // Detecta el scroll para cambiar estilos del nav y el link activo
   @HostListener('window:scroll', [])
   onWindowScroll(): void {
     this.navScrolled = window.scrollY > 60;
+    if (window.scrollY < 80) {
+      this.activeSection = 'inicio';
+      return;
+    }
 
     const sections = ['inicio', 'promociones', 'nosotros', 'contacto'];
     let current = 'inicio';
@@ -148,13 +113,29 @@ export class HomeComponent implements OnInit {
     this.activeSection = current;
   }
 
-  // Scroll suave al hacer click en el nav
+  // Scroll suave al hacer click en el nav con offset para navbar
   scrollTo(sectionId: string, event?: Event): void {
     if (event) event.preventDefault();
+    if (sectionId === 'inicio') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      this.activeSection = 'inicio';
+      return;
+    }
+
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const navbarOffset = 80;
+      const elementPosition = el.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - navbarOffset;
+
+      window.scrollTo({
+        top: Math.max(0, offsetPosition),
+        behavior: 'smooth'
+      });
+      this.activeSection = sectionId;
     }
-    this.activeSection = sectionId;
   }
 }
