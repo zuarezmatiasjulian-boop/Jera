@@ -10,7 +10,11 @@ app-header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
 }
 
 html {
@@ -29,7 +33,9 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
   padding: 0 32px;
   gap: 16px;
   height: 72px;

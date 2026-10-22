@@ -3,6 +3,10 @@
    ============================================= */
 :host {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   background: #fdf8f3;
   min-height: 100vh;
   font-family: 'Montserrat', sans-serif;
@@ -11,6 +15,8 @@
 
 .main-container {
   width: 100%;
+  max-width: 100%;
+  margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -658,6 +664,10 @@ input:checked + .slider:before {
    FOOTER (coincidente con Home)
    ============================================= */
 .footer {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
   background: #3d2b1f;
   color: rgba(255,255,255,0.6);
   text-align: center;
