@@ -349,6 +349,14 @@ if ($method === 'POST' && !isset($_GET['action'])) {
 }
 
 // ============================================================
+//  POST ?action=cambiar_estado&id=N — Cambiar estado de pedido (admin)
+// ============================================================
+if ($method === 'POST' && isset($_GET['action']) && in_array($_GET['action'], ['cambiar_estado', 'cancelar'], true)) {
+    require_once __DIR__ . '/cambiar-estado-pedido.php';
+    exit();
+}
+
+// ============================================================
 //  POST ?action=aceptar&id=N — Aceptar pedido (admin)
 // ============================================================
 if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'aceptar') {
@@ -455,12 +463,11 @@ if ($method === 'GET') {
                 $estadosArray = array_filter(array_map('trim', explode(',', $estado)));
                 $estadosFiltrados = array_values(array_intersect($estadosArray, $estadosValidos));
             } else {
-                $estadosFiltrados = [];
+                $estadosFiltrados = $estadosValidos;
             }
 
-            // Si no se especificaron estados válidos o el filtro está vacío, usar por defecto Pendiente, Aceptado, Confirmado
             if (empty($estadosFiltrados)) {
-                $estadosFiltrados = ['Pendiente', 'Aceptado', 'Confirmado'];
+                $estadosFiltrados = $estadosValidos;
             }
 
             $inList = "'" . implode("', '", array_map('addslashes', $estadosFiltrados)) . "'";

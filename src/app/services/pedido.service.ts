@@ -6,6 +6,7 @@ import {
   Pedido,
   PedidosPendientesResponse,
   AceptarPedidoResponse,
+  CambiarEstadoPedidoResponse,
   Factura
 } from '../models/pedido.model';
 import { AuthService } from './auth.service';
@@ -150,6 +151,18 @@ export class PedidoService implements OnDestroy {
         const msg = err?.error?.mensaje || 'Error al aceptar el pedido.';
         return of({ status: 'error', mensaje: msg } as AceptarPedidoResponse);
       })
+    );
+  }
+
+  // ─── Cambiar estado de pedido y stock (Admin) ─────────────
+
+  cambiarEstadoPedido(id_pedido: number, estado: 'Pendiente' | 'Aceptado' | 'Cancelado'): Observable<CambiarEstadoPedidoResponse> {
+    const session = this.authService.getSession();
+    const id_usuario = session ? parseInt(session.id_usuario) : 0;
+
+    return this.http.post<CambiarEstadoPedidoResponse>(
+      '/backend/cambiar-estado-pedido.php',
+      { id_pedido, estado, id_usuario }
     );
   }
 

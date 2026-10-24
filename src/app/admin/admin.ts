@@ -94,12 +94,13 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   // ─── Pedidos (SSE & Historial) ─────────────────────────
   pedidos: Pedido[] = [];
-  filtroEstadoPedido: 'todos' | 'Pendiente' | 'Aceptado' = 'todos';
+  filtroEstadoPedido: 'todos' | 'Pendiente' | 'Aceptado' | 'Cancelado' = 'todos';
   cargandoPedidos   = false;
   cargando          = false;
   haySseConectado   = false;
   /** Indica que llegaron pedidos nuevos por SSE (pulso visual) */
   nuevoPedidoFlash  = false;
+  cambiandoEstadoId = -1;
 
   // Mapa en memoria para guardar las facturas por ID de pedido
   facturasPorPedido: Map<number, Factura> = new Map();
@@ -141,16 +142,19 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.pedidos.filter(p => p.estado === 'Aceptado' || p.estado === 'Confirmado').length;
   }
 
+  get totalCancelados(): number {
+    if (!this.pedidos) return 0;
+    return this.pedidos.filter(p => p.estado === 'Cancelado').length;
+  }
+
   get pedidosFiltrados(): Pedido[] {
     if (this.filtroEstadoPedido === 'todos') {
       return this.pedidos;
     }
-    return this.pedidos.filter(p => {
-      if (this.filtroEstadoPedido === 'Aceptado') {
-        return p.estado === 'Aceptado' || p.estado === 'Confirmado';
-      }
-      return p.estado === this.filtroEstadoPedido;
-    });
+    if (this.filtroEstadoPedido === 'Aceptado') {
+      return this.pedidos.filter(p => p.estado === 'Aceptado' || p.estado === 'Confirmado');
+    }
+    return this.pedidos.filter(p => p.estado === this.filtroEstadoPedido);
   }
 
   constructor(
@@ -259,7 +263,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     this.pedidosSubscription?.unsubscribe();
-    this.pedidosSubscription = this.pedidoService.getPedidos('Pendiente,Aceptado,Confirmado')
+    this.pedidosSubscription = this.pedidoService.getPedidos('todos')
       .pipe(
         finalize(() => {
           this.cargandoPedidos = false;
@@ -340,6 +344,77 @@ export class AdminComponent implements OnInit, OnDestroy {
       error: () => {
         this.aceptandoPedidoId = -1;
         this.mostrarError('Error de conexión al aceptar el pedido.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // ─── Selector Desplegable de Estado de Pedido ───────────
+
+  onCambiarEstadoPedido(pedido: Pedido, event: Event): void {
+    const selectElem = event.target as HTMLSelectElement;
+    let nuevoEstado = (selectElem.value || '').trim() as 'Pendiente' | 'Aceptado' | 'Cancelado';
+
+    // Normalización de valor exacto según ENUM de MySQL
+    if (nuevoEstado.toLowerCase() === 'aceptado') nuevoEstado = 'Aceptado';
+    else if (nuevoEstado.toLowerCase() === 'cancelado') nuevoEstado = 'Cancelado';
+    else if (nuevoEstado.toLowerCase() === 'pendiente') nuevoEstado = 'Pendiente';
+
+    const estadoPrevio = pedido.estado;
+
+    if (nuevoEstado === estadoPrevio) return;
+
+    if (nuevoEstado === 'Cancelado') {
+      const confirmado = window.confirm(
+        `¿Deseas cancelar el pedido #${pedido.id_pedido}? Se repondrá el stock de los productos asociados.`
+      );
+      if (!confirmado) {
+        selectElem.value = estadoPrevio === 'Confirmado' ? 'Aceptado' : estadoPrevio;
+        return;
+      }
+    }
+
+    this.cambiandoEstadoId = pedido.id_pedido;
+    this.errorMsg = '';
+
+    this.pedidoService.cambiarEstadoPedido(pedido.id_pedido, nuevoEstado).subscribe({
+      next: (res) => {
+        console.log('Respuesta cambiar estado:', res);
+        this.cambiandoEstadoId = -1;
+
+        // Actualización explícita del estado del pedido en la lista local antes de llamar a cargarResumen()
+        pedido.estado = nuevoEstado;
+
+        const idx = this.pedidos.findIndex(p => p.id_pedido === pedido.id_pedido);
+        if (idx !== -1) {
+          this.pedidos[idx] = {
+            ...this.pedidos[idx],
+            estado: nuevoEstado
+          };
+          this.pedidos = [...this.pedidos];
+        }
+
+        if (res.factura) {
+          this.facturasPorPedido.set(pedido.id_pedido, res.factura);
+          this.facturaActual       = res.factura;
+          this.pedidoIdComprobante = pedido.id_pedido;
+          this.alertasStockBajo    = res.alertas_stock_bajo || [];
+        }
+
+        this.cargarResumen();
+        this.mostrarExito(res.message || res.mensaje || `Pedido #${pedido.id_pedido} actualizado a ${nuevoEstado}.`);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cambiar estado del pedido:', err);
+        this.cambiandoEstadoId = -1;
+
+        // La reversión al estado anterior ÚNICAMENTE se ejecuta dentro del bloque error del subscribe
+        pedido.estado = estadoPrevio;
+        selectElem.value = estadoPrevio === 'Confirmado' ? 'Aceptado' : estadoPrevio;
+
+        const msg = err?.error?.message || err?.error?.mensaje || 'Error al actualizar el estado del pedido.';
+        this.mostrarError(msg);
         this.cdr.detectChanges();
       }
     });

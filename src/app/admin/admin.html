@@ -35,7 +35,7 @@
 
         <button class="nav-btn" [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">
           <span class="btn-icon">👥</span>
-          <span>Permisos y Usuarios</span>
+          <span>Clientes</span>
         </button>
       </nav>
 
@@ -410,6 +410,11 @@
                 (click)="filtroEstadoPedido = 'Aceptado'">
           ✅ Aceptados ({{ totalAceptados }})
         </button>
+        <button type="button" class="filter-pill"
+                [class.active]="filtroEstadoPedido === 'Cancelado'"
+                (click)="filtroEstadoPedido = 'Cancelado'">
+          ❌ Cancelados ({{ totalCancelados }})
+        </button>
       </div>
 
       <!-- Cargando -->
@@ -468,27 +473,34 @@
                 </span>
               </td>
               <td class="actions-col">
-                <!-- Botón Aceptar: visible si el pedido está Pendiente -->
-                <button class="btn-aceptar-pedido"
-                        id="btn-aceptar-{{ p.id_pedido }}"
-                        *ngIf="p.estado === 'Pendiente'"
-                        (click)="aceptarPedido(p)"
-                        [disabled]="aceptandoPedidoId === p.id_pedido"
-                        title="Aceptar pedido y registrar venta">
-                  <span *ngIf="aceptandoPedidoId !== p.id_pedido">✅ Aceptar</span>
-                  <span *ngIf="aceptandoPedidoId === p.id_pedido" class="mini-spinner"></span>
-                </button>
+                <div class="actions-wrapper">
+                  <div class="select-estado-wrapper">
+                    <select class="select-estado-pedido"
+                            id="select-estado-{{ p.id_pedido }}"
+                            [class.select-pendiente]="p.estado === 'Pendiente'"
+                            [class.select-aceptado]="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                            [class.select-cancelado]="p.estado === 'Cancelado'"
+                            [disabled]="cambiandoEstadoId === p.id_pedido"
+                            [value]="p.estado === 'Confirmado' ? 'Aceptado' : p.estado"
+                            (change)="onCambiarEstadoPedido(p, $event)">
+                      <option value="Pendiente">Pendiente</option>
+                      <option value="Aceptado">Aceptado</option>
+                      <option value="Cancelado">Cancelado</option>
+                    </select>
+                    <span *ngIf="cambiandoEstadoId === p.id_pedido" class="mini-spinner-select"></span>
+                  </div>
 
-                <!-- Botón Generar Factura: visible si el pedido ya fue Aceptado o Confirmado -->
-                <button class="btn-generar-factura"
-                        id="btn-factura-{{ p.id_pedido }}"
-                        *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
-                        (click)="generarFacturaDePedido(p)"
-                        [disabled]="cargandoFacturaId === p.id_pedido"
-                        title="Ver, descargar o imprimir comprobante fiscal del pedido">
-                  <span *ngIf="cargandoFacturaId !== p.id_pedido">🧾 Generar Factura</span>
-                  <span *ngIf="cargandoFacturaId === p.id_pedido" class="mini-spinner"></span>
-                </button>
+                  <!-- Botón Generar Factura: visible si el pedido ya fue Aceptado o Confirmado -->
+                  <button class="btn-generar-factura btn-factura-sm"
+                          id="btn-factura-{{ p.id_pedido }}"
+                          *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                          (click)="generarFacturaDePedido(p)"
+                          [disabled]="cargandoFacturaId === p.id_pedido"
+                          title="Ver, descargar o imprimir comprobante fiscal del pedido">
+                    <span *ngIf="cargandoFacturaId !== p.id_pedido">🧾 Factura</span>
+                    <span *ngIf="cargandoFacturaId === p.id_pedido" class="mini-spinner"></span>
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -510,8 +522,8 @@
 
       <div class="section-header-admin">
         <div>
-          <h3>👥 Gestión de Usuarios y Permisos</h3>
-          <p>Módulo de administración modular de clientes, compras registradas y perfiles de acceso.</p>
+          <h3>👥 Gestión de Clientes</h3>
+          <p>Módulo de administración de clientes y compras registradas.</p>
         </div>
       </div>
 

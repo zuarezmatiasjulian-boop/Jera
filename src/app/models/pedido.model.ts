@@ -113,3 +113,15 @@ export interface PedidosPendientesResponse {
   data:   Pedido[];
   total:  number;
 }
+
+export interface CambiarEstadoPedidoResponse {
+  success?:           boolean;
+  status?:            string;
+  message?:           string;
+  mensaje?:           string;
+  id_pedido?:         number;
+  estado?:            string;
+  estado_anterior?:   string;
+  factura?:           Factura;
+  alertas_stock_bajo?: Array<{ id_producto: number; nombre: string; stock: number }>;
+}
