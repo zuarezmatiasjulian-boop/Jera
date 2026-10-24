@@ -105,7 +105,8 @@ export class ResumenService {
       minute: '2-digit'
     });
 
-    const pedidosValidos = data.pedidos.filter(p => p.estado !== 'Cancelado');
+    const estadosAceptados = ['Aceptado', 'Preparando', 'Entregado'];
+    const pedidosValidos = (data.pedidos || []).filter(p => estadosAceptados.includes(p.estado));
     const totalFacturadoMes = data.total_mes_filtrado !== undefined
       ? data.total_mes_filtrado
       : pedidosValidos.reduce((acc, p) => acc + (p.total || 0), 0);
@@ -155,7 +156,7 @@ export class ResumenService {
     // Filas de pedidos
     const tableRows: TableRow[] = [tableHeaderRow];
 
-    if (data.pedidos.length === 0) {
+    if (pedidosValidos.length === 0) {
       tableRows.push(
         new TableRow({
           children: [
@@ -167,7 +168,7 @@ export class ResumenService {
                   alignment: AlignmentType.CENTER,
                   children: [
                     new TextRun({
-                      text: 'No se encontraron pedidos registrados para este período mensual.',
+                      text: 'No se encontraron pedidos aceptados para este período mensual.',
                       italics: true,
                       color: '666666'
                     })
@@ -179,7 +180,7 @@ export class ResumenService {
         })
       );
     } else {
-      data.pedidos.forEach((p: ResumenPedido, index: number) => {
+      pedidosValidos.forEach((p: ResumenPedido, index: number) => {
         const esPar = index % 2 === 0;
         const colorFondo = esPar ? 'FFFFFF' : 'FBF8F5';
 
@@ -310,7 +311,7 @@ export class ResumenService {
                   alignment: AlignmentType.RIGHT,
                   children: [
                     new TextRun({
-                      text: `TOTAL FACTURADO (${pedidosValidos.length} pedidos válidos):`,
+                      text: `TOTAL FACTURADO (${pedidosValidos.length} pedidos aceptados):`,
                       bold: true,
                       size: 20,
                       color: '3D2B1F'
@@ -430,8 +431,8 @@ export class ResumenService {
                       children: [
                         new Paragraph({
                           children: [
-                            new TextRun({ text: 'CANTIDAD TOTAL DE PEDIDOS\n', size: 18, color: '666666' }),
-                            new TextRun({ text: `${data.pedidos.length} pedidos (${pedidosValidos.length} válidos)`, bold: true, size: 24, color: '3D2B1F' })
+                            new TextRun({ text: 'CANTIDAD TOTAL DE PEDIDOS ACEPTADOS\n', size: 18, color: '666666' }),
+                            new TextRun({ text: `${pedidosValidos.length} pedidos`, bold: true, size: 24, color: '3D2B1F' })
                           ]
                         })
                       ]

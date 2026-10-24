@@ -98,7 +98,7 @@
           </div>
           <div class="metric-footer">
             <span class="metric-pill pill-live">⚡ En vivo</span>
-            <span class="metric-subtext">Suma acumulada del día actual (sin cancelados)</span>
+            <span class="metric-subtext">Suma acumulada del día actual (pedidos aceptados)</span>
           </div>
         </div>
 
@@ -119,7 +119,7 @@
           </div>
           <div class="metric-footer">
             <span class="metric-pill pill-month">📊 Mes en curso</span>
-            <span class="metric-subtext">Suma acumulada del mes en curso</span>
+            <span class="metric-subtext">Suma acumulada del mes en curso (pedidos aceptados)</span>
           </div>
         </div>
       </div>
@@ -209,7 +209,7 @@
             </div>
             <div class="balance-divider"></div>
             <div class="balance-item">
-              <span class="balance-label">Total de Pedidos</span>
+              <span class="balance-label">Total de Pedidos Aceptados</span>
               <span class="balance-value">{{ pedidosResumen.length }} pedidos</span>
             </div>
           </div>
@@ -286,8 +286,8 @@
             <ng-template #noPedidosMes>
               <div class="empty-state">
                 <span class="empty-icon">📭</span>
-                <h4>Sin pedidos registrados en {{ nombreMesSeleccionado }} {{ anioSeleccionado }}</h4>
-                <p>No se encontraron registros de ventas ni pedidos para el mes y año seleccionados.</p>
+                <h4>Sin pedidos aceptados en {{ nombreMesSeleccionado }} {{ anioSeleccionado }}</h4>
+                <p>No se encontraron registros de ventas ni pedidos confirmados para el mes y año seleccionados.</p>
               </div>
             </ng-template>
           </div>
@@ -528,23 +528,6 @@
           <span class="subtab-badge" *ngIf="clientesCompras.length > 0">
             {{ clientesCompras.length }}
           </span>
-        </button>
-
-        <!-- Botones modulares preparados para futuras expansiones -->
-        <button type="button"
-                class="subtab-btn disabled-btn"
-                title="Módulo preparado para administración de credenciales y roles">
-          <span class="subtab-icon">🛡️</span>
-          <span>Roles y Administradores</span>
-          <span class="subtab-tag">Próximamente</span>
-        </button>
-
-        <button type="button"
-                class="subtab-btn disabled-btn"
-                title="Módulo preparado para directorio completo de usuarios">
-          <span class="subtab-icon">📋</span>
-          <span>Directorio General</span>
-          <span class="subtab-tag">Próximamente</span>
         </button>
       </div>
 

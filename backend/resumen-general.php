@@ -4,10 +4,10 @@
 //
 //  GET ?mes=MM&anio=YYYY
 //  Devuelve:
-//    - total_hoy: SUM(total) del día actual (estado != 'Cancelado')
-//    - total_mes: SUM(total) del mes en curso (estado != 'Cancelado')
-//    - total_mes_filtrado: SUM(total) del mes y año solicitados
-//    - pedidos: Lista detallada de pedidos del mes/año seleccionado
+//    - total_hoy: SUM(total) del día actual (estado = 'Aceptado')
+//    - total_mes: SUM(total) del mes en curso (estado = 'Aceptado')
+//    - total_mes_filtrado: SUM(total) del mes y año solicitados (estado = 'Aceptado')
+//    - pedidos: Lista detallada de pedidos del mes/año seleccionado (estado = 'Aceptado')
 // ============================================================
 
 // ─── Cabeceras CORS y JSON ────────────────────────────────────
@@ -78,43 +78,46 @@ if ($anioFiltro < 2000 || $anioFiltro > 2100) {
 }
 
 try {
-    // 1. Total Facturado Hoy: SUM(total) donde DATE(fecha) = CURDATE() y estado != 'Cancelado'
+    // 1. Total Facturado Hoy: SUM(total) donde DATE(fecha) = CURDATE() y LOWER(estado) = 'aceptado'
     $stmtHoy = $pdo->query("
-        SELECT COALESCE(SUM(total), 0) AS total_hoy
-        FROM pedidos
-        WHERE DATE(fecha) = CURDATE()
-          AND estado != 'Cancelado'
+        SELECT COALESCE(SUM(total), 0) AS total_hoy 
+        FROM pedidos 
+        WHERE DATE(fecha) = CURDATE() AND LOWER(estado) = 'aceptado'
     ");
-    $totalHoy = (float)($stmtHoy->fetchColumn() ?: 0);
+    $rawHoy = $stmtHoy ? $stmtHoy->fetchColumn() : 0;
+    $totalHoy = ($rawHoy !== null && $rawHoy !== false && is_numeric($rawHoy)) ? (float)$rawHoy : 0;
 
-    // 2. Total Facturado este Mes: SUM(total) donde MONTH(fecha) = MONTH(CURRENT_DATE()) AND YEAR(fecha) = YEAR(CURRENT_DATE()) y estado != 'Cancelado'
+    // 2. Total Facturado este Mes: SUM(total) donde MONTH(fecha) = MONTH(CURRENT_DATE()) AND YEAR(fecha) = YEAR(CURRENT_DATE()) y LOWER(estado) = 'aceptado'
     $stmtMes = $pdo->query("
-        SELECT COALESCE(SUM(total), 0) AS total_mes
-        FROM pedidos
-        WHERE MONTH(fecha) = MONTH(CURRENT_DATE())
-          AND YEAR(fecha) = YEAR(CURRENT_DATE())
-          AND estado != 'Cancelado'
+        SELECT COALESCE(SUM(total), 0) AS total_mes 
+        FROM pedidos 
+        WHERE MONTH(fecha) = MONTH(CURRENT_DATE()) 
+          AND YEAR(fecha) = YEAR(CURRENT_DATE()) 
+          AND LOWER(estado) = 'aceptado'
     ");
-    $totalMes = (float)($stmtMes->fetchColumn() ?: 0);
+    $rawMes = $stmtMes ? $stmtMes->fetchColumn() : 0;
+    $totalMes = ($rawMes !== null && $rawMes !== false && is_numeric($rawMes)) ? (float)$rawMes : 0;
 
-    // 3. Total Facturado del Mes Filtrado: SUM(total) del mes y año seleccionados
+    // 3. Total Facturado del Mes Filtrado: SUM(total) del mes y año seleccionados (solo pedidos aceptados)
     $stmtFiltrado = $pdo->prepare("
         SELECT COALESCE(SUM(total), 0) AS total_mes_filtrado,
                COUNT(*) AS cantidad_pedidos
         FROM pedidos
         WHERE MONTH(fecha) = :mes
           AND YEAR(fecha) = :anio
-          AND estado != 'Cancelado'
+          AND LOWER(estado) = 'aceptado'
     ");
     $stmtFiltrado->execute([
         'mes'  => $mesFiltro,
         'anio' => $anioFiltro
     ]);
     $resFiltrado = $stmtFiltrado->fetch(PDO::FETCH_ASSOC);
-    $totalMesFiltrado = (float)($resFiltrado['total_mes_filtrado'] ?? 0);
-    $cantidadValidos  = (int)($resFiltrado['cantidad_pedidos'] ?? 0);
+    $totalMesFiltrado = ($resFiltrado && isset($resFiltrado['total_mes_filtrado']) && is_numeric($resFiltrado['total_mes_filtrado']))
+        ? (float)$resFiltrado['total_mes_filtrado']
+        : 0;
+    $cantidadValidos  = ($resFiltrado && isset($resFiltrado['cantidad_pedidos'])) ? (int)$resFiltrado['cantidad_pedidos'] : 0;
 
-    // 4. Lista de pedidos correspondientes al mes y año filtrado
+    // 4. Lista de pedidos correspondientes al mes y año filtrado (solo pedidos con estado 'Aceptado')
     $stmtPedidos = $pdo->prepare("
         SELECT
             p.id_pedido,
@@ -133,6 +136,7 @@ try {
         LEFT JOIN usuarios u ON u.id_usuario = p.id_usuario
         WHERE MONTH(p.fecha) = :mes
           AND YEAR(p.fecha) = :anio
+          AND LOWER(p.estado) = 'aceptado'
         ORDER BY p.fecha DESC
     ");
     $stmtPedidos->execute([

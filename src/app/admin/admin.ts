@@ -34,7 +34,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   activeTab: string = 'resumen';
 
   // ─── Permisos y Usuarios (Modular) ──────────────────────
-  subTabUsuarios: 'clientes_compras' | string = 'clientes_compras';
+  subTabUsuarios: 'clientes_compras' = 'clientes_compras';
   clientesCompras: ClienteConCompras[] = [];
   cargandoClientesCompras: boolean = false;
   filtroBusquedaCliente: string = '';
@@ -43,6 +43,14 @@ export class AdminComponent implements OnInit, OnDestroy {
   totalFacturadoHoy: number = 0;
   totalFacturadoMes: number = 0;
   totalFacturadoMesFiltrado: number = 0;
+
+  get totalHoy(): number {
+    return this.totalFacturadoHoy;
+  }
+  set totalHoy(val: number) {
+    this.totalFacturadoHoy = val;
+  }
+
   pedidosResumen: ResumenPedido[] = [];
   cargandoResumen: boolean = false;
   descargandoReporteWord: boolean = false;
@@ -320,6 +328,9 @@ export class AdminComponent implements OnInit, OnDestroy {
             this.mostrarModalFactura     = true;
           }
           this.mostrarExito(`✅ Pedido #${pedido.id_pedido} aceptado exitosamente.`);
+          if (this.pedidosResumen.length > 0 || this.totalFacturadoHoy > 0) {
+            this.cargarResumen();
+          }
 
         } else {
           this.mostrarError(res.mensaje || 'No se pudo aceptar el pedido.');
@@ -472,11 +483,13 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.resumenService.getResumen(this.mesSeleccionado, this.anioSeleccionado).subscribe({
       next: (res) => {
         this.cargandoResumen = false;
+        console.log('Resumen API Response:', res);
         if (res.status === 'success') {
-          this.totalFacturadoHoy          = res.total_hoy ?? 0;
-          this.totalFacturadoMes          = res.total_mes ?? 0;
-          this.totalFacturadoMesFiltrado  = res.total_mes_filtrado ?? 0;
-          this.pedidosResumen             = res.pedidos || [];
+          this.totalFacturadoHoy          = Number(res.total_hoy ?? 0);
+          this.totalFacturadoMes          = Number(res.total_mes ?? 0);
+          this.totalFacturadoMesFiltrado  = Number(res.total_mes_filtrado ?? 0);
+          const estadosAceptados          = ['aceptado'];
+          this.pedidosResumen             = (res.pedidos || []).filter(p => estadosAceptados.includes((p.estado || '').toLowerCase().trim()));
         } else {
           this.mostrarError(res.mensaje || 'Error al obtener datos del resumen.');
         }
@@ -526,9 +539,9 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   // ─── Permisos y Usuarios — Clientes con Compras ──────────
 
-  setSubTabUsuarios(subTab: string): void {
+  setSubTabUsuarios(subTab: 'clientes_compras' = 'clientes_compras'): void {
     this.subTabUsuarios = subTab;
-    if (subTab === 'clientes_compras' && this.clientesCompras.length === 0) {
+    if (this.clientesCompras.length === 0) {
       this.cargarClientesCompras();
     }
     this.cdr.detectChanges();

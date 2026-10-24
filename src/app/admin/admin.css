@@ -1723,7 +1723,7 @@
   box-shadow: 0 2px 8px rgba(61, 43, 31, 0.04);
 }
 
-.subtab-btn:hover:not(.disabled-btn) {
+.subtab-btn:hover {
   border-color: #c69c6d;
   background: #fdfaf6;
   transform: translateY(-2px);
@@ -1760,20 +1760,10 @@
   color: #3d2b1f;
 }
 
-.disabled-btn {
-  opacity: 0.6;
-  cursor: not-allowed;
-  background: #f8f6f0;
-  border-style: dashed;
-}
-
-.subtab-tag {
-  font-size: 10px;
-  background: rgba(0, 0, 0, 0.06);
-  color: #888;
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-weight: 600;
+.subtab-view-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 /* ─── 2. Barra de Estadísticas Rápidas y Buscador ──────────── */
