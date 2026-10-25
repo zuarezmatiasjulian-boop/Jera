@@ -71,6 +71,22 @@ export class CargarProductosComponent implements OnInit {
   cargandoDB: boolean = false;
   errorDB: string = '';
 
+  // ── Filtro dinámico de búsqueda en tiempo real ──────────
+  terminoBusqueda: string = '';
+
+  get productosFiltrados(): ProductoAdmin[] {
+    const term = (this.terminoBusqueda || '').trim().toLowerCase();
+    if (!term) {
+      return this.productosDB;
+    }
+    return this.productosDB.filter(p => {
+      const nombre = (p.nombre || '').toLowerCase();
+      const categoria = (p.categoria || '').toLowerCase();
+      const categoriaPadre = (p.categoria_padre || '').toLowerCase();
+      return nombre.includes(term) || categoria.includes(term) || categoriaPadre.includes(term);
+    });
+  }
+
   // ── Totales de resumen ───────────────────────────────────
   get totalPublicados(): number {
     return this.productosDB.filter(p => p.publicado === 1).length;

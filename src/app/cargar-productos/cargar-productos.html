@@ -256,11 +256,17 @@
               <span class="stat-pill pill-ok">🟢 {{ totalPublicados }} publicados</span>
               <span class="stat-pill pill-off">🔴 {{ totalOcultos }} ocultos</span>
             </div>
-            <button class="btn-reload" (click)="cargarProductosDB()" [disabled]="cargandoDB" title="Recargar desde la BD">
-              <span *ngIf="!cargandoDB">🔄</span>
-              <span *ngIf="cargandoDB" class="mini-spinner-inline"></span>
-              Recargar
-            </button>
+            <div class="search-input-wrapper">
+              <input type="text"
+                     class="search-input"
+                     [(ngModel)]="terminoBusqueda"
+                     placeholder="🔍 Buscar producto por nombre o categoría...">
+              <button *ngIf="terminoBusqueda"
+                      type="button"
+                      class="btn-clear-search"
+                      (click)="terminoBusqueda = ''"
+                      title="Limpiar búsqueda">✕</button>
+            </div>
           </div>
         </div>
 
@@ -283,10 +289,20 @@
           <p>Usá el formulario de arriba para cargar nuevos productos. Una vez guardados en la BD aparecerán aquí con las opciones de stock y publicación.</p>
         </div>
 
-        <!-- Grid de productos -->
-        <div *ngIf="!cargandoDB && productosDB.length > 0" class="productos-admin-grid">
+        <!-- Sin resultados de búsqueda -->
+        <div *ngIf="!cargandoDB && !errorDB && productosDB.length > 0 && productosFiltrados.length === 0" class="empty-placeholder no-results-box">
+          <div class="placeholder-icon">🔍</div>
+          <h3>Sin resultados</h3>
+          <p>No se encontraron productos que coincidan con la búsqueda.</p>
+          <button type="button" class="btn-clear-search-pill" (click)="terminoBusqueda = ''">
+            Limpiar búsqueda
+          </button>
+        </div>
 
-          <div class="producto-admin-card" *ngFor="let p of productosDB">
+        <!-- Grid de productos -->
+        <div *ngIf="!cargandoDB && productosFiltrados.length > 0" class="productos-admin-grid">
+
+          <div class="producto-admin-card" *ngFor="let p of productosFiltrados">
 
             <!-- Cabecera de la card -->
             <div class="pac-header">
