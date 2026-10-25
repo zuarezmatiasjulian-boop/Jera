@@ -42,6 +42,7 @@ if ($id_pedido <= 0) {
 $mapEstados = [
     'pendiente' => 'Pendiente',
     'aceptado'  => 'Aceptado',
+    'entregado' => 'Entregado',
     'cancelado' => 'Cancelado'
 ];
 
@@ -49,8 +50,8 @@ if (!isset($mapEstados[$estadoRaw])) {
     responder(400, [
         'success' => false,
         'status'  => 'error',
-        'message' => 'Estado no permitido. Debe ser uno de: Pendiente, Aceptado, Cancelado',
-        'mensaje' => 'Estado no permitido. Debe ser uno de: Pendiente, Aceptado, Cancelado'
+        'message' => 'Estado no permitido. Debe ser uno de: Pendiente, Aceptado, Entregado, Cancelado',
+        'mensaje' => 'Estado no permitido. Debe ser uno de: Pendiente, Aceptado, Entregado, Cancelado'
     ]);
 }
 
@@ -128,8 +129,8 @@ try {
             }
         }
 
-    } elseif ($nuevoEstado === 'Aceptado') {
-        // Al aceptar: si venía de Cancelado, descontar nuevamente el stock repuesto
+    } elseif ($nuevoEstado === 'Aceptado' || $nuevoEstado === 'Entregado') {
+        // Al aceptar o entregar: si venía de Cancelado, descontar nuevamente el stock repuesto
         if ($estadoActual === 'Cancelado') {
             $stmtDetalle = $pdo->prepare(
                 "SELECT id_producto, cantidad FROM detallepedido WHERE id_pedido = :id"
@@ -227,11 +228,11 @@ try {
 
     $pdo->commit();
 
-    // ─── 3. Si pasa a Aceptado, generar factura opcional ───────
+    // ─── 3. Si pasa a Aceptado o Entregado, generar factura opcional ───
     $factura = null;
     $alertasStockBajo = [];
 
-    if ($nuevoEstado === 'Aceptado') {
+    if ($nuevoEstado === 'Aceptado' || $nuevoEstado === 'Entregado') {
         $stmtP = $pdo->prepare(
             "SELECT p.id_pedido, p.total, p.metodo_pago, p.alias_pago, p.fecha,
                     u.nombre, u.apellido, u.correo, u.telefono, u.cuil,

@@ -475,7 +475,9 @@ if ($method === 'GET') {
             $sql = "SELECT p.*,
                            COALESCE(u.nombre, 'Cliente') AS nombre_cliente,
                            COALESCE(u.apellido, '') AS apellido_cliente,
-                           COALESCE(u.correo, '') AS correo_cliente
+                           COALESCE(u.correo, '') AS correo_cliente,
+                           COALESCE(u.telefono, '') AS telefono_cliente,
+                           COALESCE(u.direccion, '') AS direccion_cliente
                     FROM pedidos p
                     LEFT JOIN usuarios u ON u.id_usuario = p.id_usuario
                     WHERE p.estado IN ($inList)
@@ -483,6 +485,44 @@ if ($method === 'GET') {
 
             $stmt = $pdo->query($sql);
             $pedidos = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+            if (!empty($pedidos)) {
+                $ids = array_column($pedidos, 'id_pedido');
+                $inP = implode(',', array_fill(0, count($ids), '?'));
+                $stmtDet = $pdo->prepare("
+                    SELECT dp.id_pedido, dp.id_producto, dp.cantidad, dp.precio_unitario, dp.subtotal, dp.descuento,
+                           pr.nombre, pr.nombre AS descripcion
+                    FROM detallepedido dp
+                    LEFT JOIN productos pr ON pr.id_producto = dp.id_producto
+                    WHERE dp.id_pedido IN ($inP)
+                ");
+                $stmtDet->execute($ids);
+                $todosDetalles = $stmtDet->fetchAll(PDO::FETCH_ASSOC);
+                $detallesPorId = [];
+                foreach ($todosDetalles as $det) {
+                    $detallesPorId[$det['id_pedido']][] = [
+                        'id_producto'     => (int)$det['id_producto'],
+                        'codigo'          => (int)$det['id_producto'],
+                        'nombre'          => $det['nombre'] ?: ('Producto #' . $det['id_producto']),
+                        'descripcion'     => $det['nombre'] ?: ('Producto #' . $det['id_producto']),
+                        'cantidad'        => (int)$det['cantidad'],
+                        'precio_unitario' => (float)$det['precio_unitario'],
+                        'precio'          => (float)$det['precio_unitario'],
+                        'subtotal'        => (float)$det['subtotal'],
+                        'descuento'       => (float)$det['descuento'],
+                        'importe'         => (float)$det['subtotal']
+                    ];
+                }
+                foreach ($pedidos as &$pRow) {
+                    $idPed = (int)$pRow['id_pedido'];
+                    $pRow['items']     = $detallesPorId[$idPed] ?? [];
+                    $pRow['detalles']  = $pRow['items'];
+                    $pRow['email']     = $pRow['correo_cliente'] ?? '';
+                    $pRow['telefono']  = $pRow['telefono_cliente'] ?? '';
+                    $pRow['direccion'] = $pRow['direccion_cliente'] ?? '';
+                }
+                unset($pRow);
+            }
         } elseif ($rol === 'Cliente') {
             $stmt = $pdo->prepare("SELECT * FROM pedidos WHERE id_usuario = :id ORDER BY fecha DESC");
             $stmt->execute(['id' => $id_usuario]);

@@ -156,7 +156,7 @@ export class PedidoService implements OnDestroy {
 
   // ─── Cambiar estado de pedido y stock (Admin) ─────────────
 
-  cambiarEstadoPedido(id_pedido: number, estado: 'Pendiente' | 'Aceptado' | 'Cancelado'): Observable<CambiarEstadoPedidoResponse> {
+  cambiarEstadoPedido(id_pedido: number, estado: 'Pendiente' | 'Aceptado' | 'Entregado' | 'Cancelado'): Observable<CambiarEstadoPedidoResponse> {
     const session = this.authService.getSession();
     const id_usuario = session ? parseInt(session.id_usuario) : 0;
 

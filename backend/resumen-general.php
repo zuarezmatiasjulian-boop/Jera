@@ -82,7 +82,7 @@ try {
     $stmtHoy = $pdo->query("
         SELECT COALESCE(SUM(total), 0) AS total_hoy 
         FROM pedidos 
-        WHERE DATE(fecha) = CURDATE() AND LOWER(estado) = 'aceptado'
+        WHERE DATE(fecha) = CURDATE() AND LOWER(estado) IN ('aceptado', 'entregado')
     ");
     $rawHoy = $stmtHoy ? $stmtHoy->fetchColumn() : 0;
     $totalHoy = ($rawHoy !== null && $rawHoy !== false && is_numeric($rawHoy)) ? (float)$rawHoy : 0;
@@ -93,7 +93,7 @@ try {
         FROM pedidos 
         WHERE MONTH(fecha) = MONTH(CURRENT_DATE()) 
           AND YEAR(fecha) = YEAR(CURRENT_DATE()) 
-          AND LOWER(estado) = 'aceptado'
+          AND LOWER(estado) IN ('aceptado', 'entregado')
     ");
     $rawMes = $stmtMes ? $stmtMes->fetchColumn() : 0;
     $totalMes = ($rawMes !== null && $rawMes !== false && is_numeric($rawMes)) ? (float)$rawMes : 0;
@@ -105,7 +105,7 @@ try {
         FROM pedidos
         WHERE MONTH(fecha) = :mes
           AND YEAR(fecha) = :anio
-          AND LOWER(estado) = 'aceptado'
+          AND LOWER(estado) IN ('aceptado', 'entregado')
     ");
     $stmtFiltrado->execute([
         'mes'  => $mesFiltro,
@@ -136,7 +136,7 @@ try {
         LEFT JOIN usuarios u ON u.id_usuario = p.id_usuario
         WHERE MONTH(p.fecha) = :mes
           AND YEAR(p.fecha) = :anio
-          AND LOWER(p.estado) = 'aceptado'
+          AND LOWER(p.estado) IN ('aceptado', 'entregado')
         ORDER BY p.fecha DESC
     ");
     $stmtPedidos->execute([

@@ -411,6 +411,11 @@
           ✅ Aceptados ({{ totalAceptados }})
         </button>
         <button type="button" class="filter-pill"
+                [class.active]="filtroEstadoPedido === 'Entregado'"
+                (click)="filtroEstadoPedido = 'Entregado'">
+          🚚 Entregados ({{ totalEntregados }})
+        </button>
+        <button type="button" class="filter-pill"
                 [class.active]="filtroEstadoPedido === 'Cancelado'"
                 (click)="filtroEstadoPedido = 'Cancelado'">
           ❌ Cancelados ({{ totalCancelados }})
@@ -433,8 +438,7 @@
               <th>Fecha</th>
               <th>Método de Pago</th>
               <th>Total</th>
-              <th>Estado</th>
-              <th>Acciones</th>
+              <th>ESTADO</th>
             </tr>
           </thead>
           <tbody>
@@ -460,45 +464,33 @@
                 <small *ngIf="p.alias_pago" class="alias-cell">{{ p.alias_pago }}</small>
               </td>
               <td class="total-cell"><strong>${{ formatPrice(p.total) }}</strong></td>
-              <td>
-                <span class="status-badge"
-                      [class.pendiente]="p.estado === 'Pendiente'"
-                      [class.aceptado]="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
-                      [class.preparando]="p.estado === 'Preparando'"
-                      [class.entregado]="p.estado === 'Entregado'"
-                      [class.cancelado]="p.estado === 'Cancelado'">
-                  <ng-container *ngIf="p.estado === 'Pendiente'">⏳ Pendiente</ng-container>
-                  <ng-container *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'">✅ {{ p.estado }}</ng-container>
-                  <ng-container *ngIf="p.estado !== 'Pendiente' && p.estado !== 'Aceptado' && p.estado !== 'Confirmado'">{{ p.estado }}</ng-container>
-                </span>
-              </td>
-              <td class="actions-col">
-                <div class="actions-wrapper">
+              <td class="estado-col">
+                <div class="estado-cell-wrapper">
                   <div class="select-estado-wrapper">
                     <select class="select-estado-pedido"
                             id="select-estado-{{ p.id_pedido }}"
                             [class.select-pendiente]="p.estado === 'Pendiente'"
                             [class.select-aceptado]="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
+                            [class.select-entregado]="p.estado === 'Entregado'"
                             [class.select-cancelado]="p.estado === 'Cancelado'"
                             [disabled]="cambiandoEstadoId === p.id_pedido"
                             [value]="p.estado === 'Confirmado' ? 'Aceptado' : p.estado"
                             (change)="onCambiarEstadoPedido(p, $event)">
                       <option value="Pendiente">Pendiente</option>
                       <option value="Aceptado">Aceptado</option>
+                      <option value="Entregado">Entregado</option>
                       <option value="Cancelado">Cancelado</option>
                     </select>
                     <span *ngIf="cambiandoEstadoId === p.id_pedido" class="mini-spinner-select"></span>
                   </div>
 
-                  <!-- Botón Generar Factura: visible si el pedido ya fue Aceptado o Confirmado -->
+                  <!-- Botón Comprobante compacto: únicamente visible cuando el pedido esté en estado 'Aceptado' o 'Entregado' -->
                   <button class="btn-generar-factura btn-factura-sm"
-                          id="btn-factura-{{ p.id_pedido }}"
-                          *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado'"
-                          (click)="generarFacturaDePedido(p)"
-                          [disabled]="cargandoFacturaId === p.id_pedido"
-                          title="Ver, descargar o imprimir comprobante fiscal del pedido">
-                    <span *ngIf="cargandoFacturaId !== p.id_pedido">🧾 Factura</span>
-                    <span *ngIf="cargandoFacturaId === p.id_pedido" class="mini-spinner"></span>
+                          id="btn-comprobante-{{ p.id_pedido }}"
+                          *ngIf="p.estado === 'Aceptado' || p.estado === 'Confirmado' || p.estado === 'Entregado'"
+                          (click)="abrirModalComprobanteDetalle(p)"
+                          title="Ver y generar comprobante de venta del pedido">
+                    <span>📄 Comprobante</span>
                   </button>
                 </div>
               </td>
@@ -763,105 +755,112 @@
     </div>
   </div>
 
-  <!-- ===== MODAL: COMPROBANTE DE VENTA / FACTURA ===== -->
-  <div class="modal-backdrop" *ngIf="mostrarModalFactura && facturaActual">
-    <div class="modal-card factura-modal">
+  <!-- ===== MODAL DETALLE: COMPROBANTE DE VENTA ===== -->
+  <div class="modal-backdrop" *ngIf="mostrarModalComprobanteDetalle && pedidoSeleccionadoComprobante"
+       (click)="cerrarModalComprobanteDetalle()">
+    <div class="modal-card comprobante-detalle-modal" (click)="$event.stopPropagation()">
 
-      <div class="modal-header factura-header">
+      <!-- Encabezado con estilo institucional Helados Jera -->
+      <div class="modal-header comp-detalle-header">
         <div>
-          <h3>🧾 Comprobante de Venta</h3>
-          <span class="comprobante-num">N° {{ facturaActual.num_formateado || facturaActual.num_comprobante }}</span>
+          <h3>🧾 Comprobante de Venta N° {{ pedidoSeleccionadoComprobante.id_pedido }}</h3>
+          <span class="comp-detalle-sub">Helados Jera • Resumen del Pedido</span>
         </div>
-        <button class="btn-close-modal" (click)="cerrarModalFactura()">✕</button>
+        <button class="btn-close-modal" (click)="cerrarModalComprobanteDetalle()" title="Cerrar modal">✕</button>
       </div>
 
-      <!-- Alertas de stock bajo -->
-      <div class="stock-alerts" *ngIf="alertasStockBajo.length > 0">
-        <div class="stock-alert-title">⚠️ Alertas de Stock Bajo</div>
-        <div class="stock-alert-item" *ngFor="let a of alertasStockBajo">
-          <strong>{{ a.nombre }}</strong> — quedan <strong>{{ a.stock }}</strong> unidades
-        </div>
-      </div>
+      <div class="comp-detalle-body">
 
-      <div class="factura-body">
-
-        <!-- Datos del cliente -->
-        <div class="factura-seccion">
-          <h4 class="factura-seccion-titulo">👤 Datos del Cliente</h4>
-          <div class="factura-grid-2">
-            <div><span class="fl">Nombre y Apellido</span><span>{{ facturaActual.cliente.nombre }} {{ facturaActual.cliente.apellido }}</span></div>
-            <div><span class="fl">CUIL</span><span>{{ facturaActual.cliente.cuil }}</span></div>
-            <div><span class="fl">Correo</span><span>{{ facturaActual.cliente.correo }}</span></div>
-            <div><span class="fl">Teléfono</span><span>{{ facturaActual.cliente.telefono }}</span></div>
-            <div class="full-row"><span class="fl">Dirección</span><span>{{ facturaActual.cliente.direccion }}, {{ facturaActual.cliente.ciudad }}</span></div>
+        <!-- 1. Datos del Cliente -->
+        <div class="comp-detalle-seccion">
+          <h4 class="comp-seccion-titulo">👤 Datos del Cliente</h4>
+          <div class="comp-info-grid">
+            <div class="comp-info-item">
+              <span class="fl">Nombre Completo</span>
+              <strong>{{ getNombreCompletoCliente(pedidoSeleccionadoComprobante) }}</strong>
+            </div>
+            <div class="comp-info-item">
+              <span class="fl">Email</span>
+              <span>{{ pedidoSeleccionadoComprobante.email || pedidoSeleccionadoComprobante.correo_cliente || '—' }}</span>
+            </div>
+            <div class="comp-info-item">
+              <span class="fl">Teléfono</span>
+              <span>{{ pedidoSeleccionadoComprobante.telefono || pedidoSeleccionadoComprobante.telefono_cliente || '—' }}</span>
+            </div>
+            <div class="comp-info-item">
+              <span class="fl">Dirección</span>
+              <span>{{ pedidoSeleccionadoComprobante.direccion || pedidoSeleccionadoComprobante.direccion_cliente || '—' }}</span>
+            </div>
           </div>
         </div>
 
-        <!-- Detalle de productos -->
-        <div class="factura-seccion">
-          <h4 class="factura-seccion-titulo">📦 Detalle de Productos</h4>
-          <table class="factura-table">
-            <thead>
-              <tr>
-                <th>Cód.</th>
-                <th>Descripción</th>
-                <th>Cant.</th>
-                <th>P. Unit.</th>
-                <th>Desc.</th>
-                <th>Importe</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of facturaActual.items">
-                <td>{{ item.codigo }}</td>
-                <td>{{ item.descripcion }}</td>
-                <td>{{ item.cantidad }}</td>
-                <td>${{ formatPrice(item.precio_unitario) }}</td>
-                <td>${{ formatPrice(item.descuento) }}</td>
-                <td><strong>${{ formatPrice(item.importe) }}</strong></td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- 2. Detalle de Productos -->
+        <div class="comp-detalle-seccion">
+          <h4 class="comp-seccion-titulo">📦 Detalle de Productos</h4>
+          <div class="comp-table-wrap">
+            <table class="comp-detalle-table">
+              <thead>
+                <tr>
+                  <th style="width: 70px; text-align: center;">Código</th>
+                  <th>Descripción</th>
+                  <th style="width: 60px; text-align: center;">Cant.</th>
+                  <th style="width: 100px; text-align: right;">P. Unit.</th>
+                  <th style="width: 80px; text-align: right;">Desc.</th>
+                  <th style="width: 110px; text-align: right;">Importe</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of getItemsComprobante(pedidoSeleccionadoComprobante)">
+                  <td style="text-align: center;" class="mono-col">#{{ item.codigo || item.id_producto }}</td>
+                  <td class="desc-cell">{{ item.nombre || item.descripcion }}</td>
+                  <td style="text-align: center; font-weight: 700;">{{ item.cantidad }}</td>
+                  <td style="text-align: right;" class="mono-col">${{ formatPrice(item.precio_unitario || item.precio || 0) }}</td>
+                  <td style="text-align: right; color: #b91c1c;" class="mono-col">
+                    {{ (item.descuento && item.descuento > 0) ? '-$' + formatPrice(item.descuento) : '$0,00' }}
+                  </td>
+                  <td style="text-align: right; font-weight: 700;" class="mono-col">
+                    ${{ formatPrice(item.importe || item.subtotal || ((item.cantidad || 1) * (item.precio_unitario || item.precio || 0) - (item.descuento || 0))) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <!-- Totales -->
-        <div class="factura-totales">
-          <div class="factura-total-row">
+        <!-- 3. Totales -->
+        <div class="comp-totales-card">
+          <div class="comp-total-fila">
             <span>Subtotal</span>
-            <span>${{ formatPrice(facturaActual.subtotal) }}</span>
+            <strong>${{ formatPrice(calcularSubtotalComprobante(pedidoSeleccionadoComprobante)) }}</strong>
           </div>
-          <div class="factura-total-row" *ngIf="facturaActual.descuento_total > 0">
+          <div class="comp-total-fila" *ngIf="calcularDescuentoComprobante(pedidoSeleccionadoComprobante) > 0">
             <span>Descuentos aplicados</span>
-            <span class="descuento-val">- ${{ formatPrice(facturaActual.descuento_total) }}</span>
+            <span class="descuento-txt">-${{ formatPrice(calcularDescuentoComprobante(pedidoSeleccionadoComprobante)) }}</span>
           </div>
-          <div class="factura-total-row">
+          <div class="comp-total-fila">
             <span>IVA</span>
-            <span>Incluido en precio</span>
+            <span class="iva-txt">Incluido en precio</span>
           </div>
-          <div class="factura-total-row factura-grand-total">
-            <span>TOTAL</span>
-            <strong>${{ formatPrice(facturaActual.total) }}</strong>
+          <div class="comp-total-fila comp-gran-total">
+            <span>MONTO TOTAL</span>
+            <span class="total-destacado">${{ formatPrice(pedidoSeleccionadoComprobante.total) }}</span>
           </div>
-        </div>
-
-        <!-- Método de pago -->
-        <div class="factura-pago-info">
-          <span>Método de pago:</span>
-          <strong>{{ facturaActual.metodo_pago }}</strong>
-          <span *ngIf="facturaActual.alias_pago"> — Alias: <em>{{ facturaActual.alias_pago }}</em></span>
         </div>
 
       </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn-cancel" (click)="cerrarModalFactura()">Cerrar</button>
-        <button type="button" class="btn-generar-factura"
-                id="btn-open-comprobante"
-                style="width:auto; padding: 10px 20px;"
-                (click)="cerrarModalFactura(); generarComprobante(facturaActual!, pedidoIdComprobante)">
-          📄 Generar Comprobante X
+      <!-- Pie del Modal con dos botones -->
+      <div class="modal-footer comp-detalle-footer">
+        <button type="button" class="btn-cancel" (click)="cerrarModalComprobanteDetalle()">
+          Cerrar
+        </button>
+        <button type="button" class="btn-generar-comprobante-destacado"
+                id="btn-generar-impresion-comprobante"
+                (click)="generarImpresionComprobante(pedidoSeleccionadoComprobante)">
+          🧾 Generar Comprobante
         </button>
       </div>
+
     </div>
   </div>
 

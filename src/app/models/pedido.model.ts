@@ -41,11 +41,17 @@ export interface Pedido {
   metodo_pago: MetodoPago;
   alias_pago:  string | null;
   // Enriquecido con datos del JOIN con usuarios (para admin)
-  nombre_cliente?:   string;
-  apellido_cliente?: string;
-  correo_cliente?:   string;
+  nombre_cliente?:    string;
+  apellido_cliente?:  string;
+  correo_cliente?:    string;
+  telefono_cliente?:  string;
+  direccion_cliente?: string;
+  email?:             string;
+  telefono?:          string;
+  direccion?:         string;
   // Detalles anidados (cuando el backend los incluye)
   detalles?: DetallePedido[];
+  items?:    any[];
 }
 
 // ─── Factura / Comprobante de venta ─────────────────────────
