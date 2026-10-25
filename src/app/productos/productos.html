@@ -6,7 +6,7 @@
   <!-- ===== CABECERA DE PRODUCTOS ===== -->
   <section class="products-hero-banner">
     <div class="banner-content">
-      <span class="section-badge">✨ Menú Completo de Helados</span>
+      <span class="section-badge">Menú Completo de Helados</span>
       <h1 class="page-title">Catálogo de Productos</h1>
       <p class="page-subtitle">Descubrí nuestra variedad artesanal agrupada por familias de sabores. Ingredientes 100% naturales en cada cucharada.</p>
     </div>
@@ -22,8 +22,8 @@
           <button *ngFor="let sub of subcategoriesList"
                   class="tab-pill"
                   [class.active]="activeSubcategory === sub"
+                  [class.tab-promo]="sub === TAB_PROMO"
                   (click)="setSubcategory(sub)">
-            <span class="tab-icon">{{ getSubcategoryIcon(sub) }}</span>
             <span class="tab-label">{{ sub }}</span>
           </button>
         </div>
@@ -33,31 +33,30 @@
       <div class="groups-container">
         <div class="subcategory-group-block" *ngFor="let group of filteredGroups">
           <div class="group-header">
-            <span class="group-icon">{{ group.icon }}</span>
-            <h2 class="group-title">Variedades de {{ group.name }}</h2>
-            <span class="group-count">{{ group.products.length }} sabores</span>
+            <h2 class="group-title">{{ group.name.includes('Promociones') ? 'Combos y Promociones Mayoristas' : 'Variedades de ' + group.name }}</h2>
+            <span class="group-count">{{ group.products.length }} {{ group.name.includes('Promociones') ? 'combos' : 'sabores' }}</span>
           </div>
 
           <div class="menu-grid">
             <div class="menu-card"
                  *ngFor="let p of group.products"
                  [class.featured]="p.isFeatured"
-                 [class.has-offer]="getOfertaProducto(p.id)">
+                 [class.has-offer]="getOfertaProducto(p.id, p.name)">
 
-              <div *ngIf="getOfertaProducto(p.id)" class="menu-badge-offer">
-                🔥 {{ getOfertaProducto(p.id)?.descuento }}% OFF
+              <div *ngIf="getOfertaProducto(p.id, p.name)" class="menu-badge-offer">
+                {{ getOfertaProducto(p.id, p.name)?.descuento }}% OFF
               </div>
-              <div *ngIf="p.isFeatured && !getOfertaProducto(p.id)" class="menu-badge-card">⭐ Popular</div>
+              <div *ngIf="p.isFeatured && !getOfertaProducto(p.id, p.name)" class="menu-badge-card">Popular</div>
 
               <div class="menu-emoji">{{ p.emoji }}</div>
               <h3>{{ p.name }}</h3>
-              <span class="menu-cat-badge" *ngIf="p.subcategory || p.category">🏷️ {{ p.subcategory || p.category }}</span>
+              <span class="menu-cat-badge" *ngIf="p.subcategory || p.category">{{ p.subcategory || p.category }}</span>
               <p>{{ p.description }}</p>
 
               <!-- ===== PRECIO ===== -->
               <div class="price-container">
                 <ng-container *ngIf="isLoggedIn && p.price !== null && p.price !== undefined; else sinPrecioAuth">
-                  <ng-container *ngIf="getOfertaProducto(p.id) as oferta; else normalPrice">
+                  <ng-container *ngIf="getOfertaProducto(p.id, p.name) as oferta; else normalPrice">
                     <span class="menu-price-old">${{ p.price }}</span>
                     <span class="menu-price-new">${{ getPrecioDescuento(p.price, oferta) }}</span>
                   </ng-container>
@@ -106,7 +105,7 @@
                         [disabled]="p.stock === 0 || p.agregandoAlCarrito || p.price === null"
                         [class.loading]="p.agregandoAlCarrito"
                         *ngIf="p.stock > 0">
-                  <span *ngIf="!p.agregandoAlCarrito">🛒 Agregar al carrito</span>
+                  <span *ngIf="!p.agregandoAlCarrito">Agregar al carrito</span>
                   <span *ngIf="p.agregandoAlCarrito" class="btn-spinner"></span>
                 </button>
 
@@ -131,7 +130,7 @@
 
   <!-- ===== FOOTER ===== -->
   <footer class="footer">
-    <p>© 2026 Helados Jera — Todos los derechos reservados 🍦</p>
+    <p>© 2026 Helados Jera — Todos los derechos reservados</p>
   </footer>
 
 </div>

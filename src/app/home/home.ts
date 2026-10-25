@@ -1,5 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -51,7 +51,8 @@ export class HomeComponent implements OnInit {
     public authService: AuthService,
     public ofertaService: OfertaService,
     public carritoService: CarritoService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -78,35 +79,23 @@ export class HomeComponent implements OnInit {
   }
 
   /**
-   * Navegación limpia al formulario de contacto al hacer clic en "¡Lo quiero!"
-   * No altera en lo absoluto el arreglo promociones ni el DOM de las tarjetas.
+   * Redirige al usuario a la página de Productos pasando el parámetro de categoría:
+   * /productos?categoria=promociones
    */
-  irAContacto(promo: any, event: MouseEvent | Event): void {
+  irAPromociones(promo?: any, event?: MouseEvent | Event): void {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
-
-    if (!promo) return;
-
-    // 1. Si existe formulario, autocompleta el asunto/mensaje
-    const promoNombre = promo.titulo || promo.nombre || promo.producto_nombre || promo.descripcion || 'Oferta';
-    const descuentoTexto = promo.descuento ? ` (${promo.descuento}% OFF)` : '';
-    this.contactoAsunto = `Consulta por promoción: ${promoNombre}${descuentoTexto}`;
-    this.contactoMensaje = `¡Hola! Me interesa aprovechar la promoción "${promoNombre}"${descuentoTexto}. ¿Podrían brindarme más información sobre disponibilidad y formas de entrega?`;
-
-    // 2. Hace scroll suave al formulario de contacto sin alterar el DOM
-    const el = document.getElementById('contacto') || document.getElementById('contactanos');
-    if (el) {
-      const navbarOffset = 80;
-      const offsetPosition = el.getBoundingClientRect().top + window.pageYOffset - navbarOffset;
-      window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
-      this.activeSection = 'contacto';
-    }
+    this.router.navigate(['/productos'], { queryParams: { categoria: 'promociones' } });
   }
 
-  seleccionarPromocion(promo: any, event: MouseEvent | Event): void {
-    this.irAContacto(promo, event);
+  irAContacto(promo?: any, event?: MouseEvent | Event): void {
+    this.irAPromociones(promo, event);
+  }
+
+  seleccionarPromocion(promo: any, event?: MouseEvent | Event): void {
+    this.irAPromociones(promo, event);
   }
 
   abrirCarrito(event?: Event): void {
@@ -151,7 +140,7 @@ export class HomeComponent implements OnInit {
       return;
     }
 
-    const sections = ['inicio', 'promociones', 'nosotros', 'contacto'];
+    const sections = ['inicio', 'seccion-promociones', 'promociones', 'nosotros', 'contacto'];
     let current = 'inicio';
 
     for (const id of sections) {
@@ -159,7 +148,7 @@ export class HomeComponent implements OnInit {
       if (el) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= 120) {
-          current = id;
+          current = (id === 'seccion-promociones') ? 'promociones' : id;
         }
       }
     }
@@ -178,7 +167,11 @@ export class HomeComponent implements OnInit {
       return;
     }
 
-    const el = document.getElementById(sectionId);
+    const targetId = (sectionId === 'promociones' || sectionId === 'seccion-promociones')
+      ? (document.getElementById('seccion-promociones') ? 'seccion-promociones' : 'promociones')
+      : sectionId;
+
+    const el = document.getElementById(targetId) || document.getElementById(sectionId);
     if (el) {
       const navbarOffset = 80;
       const elementPosition = el.getBoundingClientRect().top;
@@ -188,7 +181,7 @@ export class HomeComponent implements OnInit {
         top: Math.max(0, offsetPosition),
         behavior: 'smooth'
       });
-      this.activeSection = sectionId;
+      this.activeSection = (sectionId === 'seccion-promociones') ? 'promociones' : sectionId;
     }
   }
 }

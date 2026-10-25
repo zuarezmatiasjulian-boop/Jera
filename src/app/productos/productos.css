@@ -129,6 +129,24 @@
   box-shadow: 0 4px 15px rgba(198, 156, 109, 0.35);
 }
 
+.tab-pill.tab-promo {
+  border: 1.5px solid rgba(230, 81, 0, 0.28);
+  color: #d84315;
+  background: rgba(230, 81, 0, 0.04);
+}
+
+.tab-pill.tab-promo:hover {
+  background: rgba(230, 81, 0, 0.1);
+  color: #bf360c;
+}
+
+.tab-pill.tab-promo.active {
+  background: linear-gradient(135deg, #e65100, #ff8f00);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 18px rgba(230, 81, 0, 0.4);
+}
+
 .tab-icon {
   font-size: 16px;
 }

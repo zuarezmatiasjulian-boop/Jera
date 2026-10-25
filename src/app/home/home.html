@@ -25,7 +25,8 @@
   </section>
 
   <!-- ===== SECCIÓN PROMOCIONES ===== -->
-  <section class="section-content promo-section" id="promociones">
+  <section class="section-content promo-section" id="seccion-promociones">
+    <span id="promociones" style="display:block; position:relative; top:-80px; visibility:hidden;"></span>
     <div class="section-inner">
       <div class="section-header">
         <span class="section-badge">🎉 Ofertas Especiales</span>
@@ -42,7 +43,7 @@
           <div class="promo-dates" *ngIf="promo.fecha_final">
             <small>⏳ Oferta válida hasta {{ promo.fecha_final | date:'dd/MM/yyyy' }}</small>
           </div>
-          <button type="button" class="btn-promo" (click)="irAContacto(promo, $event)">¡Lo quiero!</button>
+          <button type="button" class="btn-promo" (click)="irAPromociones(promo, $event)">¡Lo quiero!</button>
         </div>
       </div>
 

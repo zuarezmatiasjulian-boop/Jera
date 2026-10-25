@@ -14,7 +14,7 @@
       <span class="nav-underline"></span>
     </a>
 
-    <a (click)="navegarA('promociones', $event)" class="nav-item" [class.active]="activeSection === 'promociones' && isHome" style="cursor: pointer;">
+    <a (click)="navegarA('seccion-promociones', $event)" class="nav-item" [class.active]="(activeSection === 'promociones' || activeSection === 'seccion-promociones') && isHome" style="cursor: pointer;">
       <span class="nav-label">PROMOCIONES</span>
       <span class="nav-underline"></span>
     </a>
@@ -27,17 +27,8 @@
       <span class="nav-underline"></span>
     </a>
     <a routerLink="/admin" class="nav-item" *ngIf="isAdmin">
-      <span class="nav-icon">⚡</span>
       <span class="nav-label">PANEL ADMIN</span>
       <span class="nav-underline"></span>
-    </a>
-
-    <!-- BOTÓN CARRITO EN NAVBAR — solo para clientes -->
-    <a (click)="abrirCarrito($event)" class="nav-item nav-carrito" *ngIf="isCliente" style="cursor: pointer;">
-      <span class="nav-icon">🛒</span>
-      <span class="nav-label">MI CARRITO</span>
-      <span class="nav-underline"></span>
-      <span class="nav-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
     </a>
   </nav>
 
@@ -52,12 +43,12 @@
 
     <!-- OPCIONES DE USUARIO AUTENTICADO -->
     <ng-container *ngIf="isLoggedIn">
-      <span class="user-greeting">👋 Hola, {{ userName }}</span>
+      <span class="user-greeting">Hola, {{ userName }}</span>
       <button routerLink="/admin" class="btn-auth btn-admin" *ngIf="isAdmin" type="button">
         PANEL ADMIN
       </button>
-      <button (click)="abrirCarrito($event)" class="btn-auth btn-carrito" *ngIf="isCliente" type="button">
-        🛒
+      <button (click)="abrirCarrito($event)" class="btn-auth btn-carrito" *ngIf="isCliente" type="button" title="Mi Carrito">
+        🛒 MI CARRITO
         <span class="btn-cart-badge" *ngIf="carritoTotalItems > 0">{{ carritoTotalItems }}</span>
       </button>
       <button (click)="cerrarSesion()" class="btn-auth btn-logout" type="button">

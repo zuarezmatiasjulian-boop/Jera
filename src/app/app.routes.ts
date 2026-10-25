@@ -14,6 +14,7 @@ import { ResetPasswordComponent } from './reset-password/reset-password';
 
 export const routes: Routes = [
   { path: '',                 component: HomeComponent },
+  { path: 'home',             component: HomeComponent },
   { path: 'productos',        component: ProductosComponent },
   { path: 'login',            component: LoginComponent },
   { path: 'reset-password',   component: ResetPasswordComponent },

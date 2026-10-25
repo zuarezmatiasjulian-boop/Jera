@@ -56,9 +56,11 @@ export class ProductosComponent implements OnInit {
 
   ofertasVigentes: Oferta[] = [];
 
+  readonly TAB_PROMO: string = 'Promociones Mayoristas';
+
   // Subcategorías & Filtro
   activeSubcategory: string = 'TODOS';
-  subcategoriesList: string[] = ['TODOS'];
+  subcategoriesList: string[] = ['TODOS', 'Promociones Mayoristas'];
 
   /**
    * Cache de grupos filtrados.
@@ -91,10 +93,14 @@ export class ProductosComponent implements OnInit {
 
   listenQueryParams(): void {
     this.route.queryParams.subscribe(params => {
-      if (params['sub']) {
-        this.setSubcategory(params['sub']);
-      } else if (params['cat']) {
-        this.setSubcategory(params['cat']);
+      const cat = params['categoria'] || params['cat'] || params['sub'];
+      if (cat) {
+        const catNorm = cat.toLowerCase().trim();
+        if (catNorm === 'promociones' || catNorm === 'promocion' || catNorm.includes('promo')) {
+          this.setSubcategory(this.TAB_PROMO);
+        } else {
+          this.setSubcategory(cat);
+        }
       }
     });
   }
@@ -172,7 +178,7 @@ export class ProductosComponent implements OnInit {
                 stock: Number(p.stock),
                 emoji: this.getEmoji(p.nombre),
                 category: p.categoria_padre || 'Cremas Heladas',
-                subcategory: p.categoria || 'Clásicos',
+                subcategory: this.normalizarNombreCategoria(p.categoria || 'Clásicos'),
                 id_categoria: p.id_categoria ? Number(p.id_categoria) : undefined,
                 isFeatured: Number(p.es_destacado) === 1 || p.es_destacado === true || p.es_destacado === '1',
                 cantidadSeleccionada: 1,
@@ -209,18 +215,45 @@ export class ProductosComponent implements OnInit {
     });
   }
 
+  /**
+   * Limpia emojis y normaliza nombres de categoría con capitalización prolija
+   */
+  normalizarNombreCategoria(cat: string): string {
+    if (!cat) return 'Clásicos';
+    const clean = cat.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}]/gu, '').trim();
+    const lower = clean.toLowerCase();
+    if (lower === 'todos') return 'TODOS';
+    if (lower.includes('promo') || lower.includes('mayorista')) return 'Promociones Mayoristas';
+    if (lower.includes('choc')) return 'Chocolates';
+    if (lower.includes('crem')) return 'Cremas';
+    if (lower.includes('dulce')) return 'Dulces de Leche';
+    if (lower.includes('frut') || lower.includes('sorbet')) return 'Frutal';
+    if (lower.includes('palit')) return 'Palitos';
+    return clean ? (clean.charAt(0).toUpperCase() + clean.slice(1)) : 'Clásicos';
+  }
+
   generarSubcategoriasList(): void {
     const subSet = new Set<string>();
     this.products.forEach(p => {
-      if (p.subcategory) {
-        subSet.add(p.subcategory);
-      } else if (p.category) {
-        subSet.add(p.category);
-      } else {
-        subSet.add('Clásicos');
+      const sub = this.normalizarNombreCategoria(p.subcategory || p.category || '');
+      if (sub && sub !== 'TODOS' && sub !== this.TAB_PROMO) {
+        subSet.add(sub);
       }
     });
-    this.subcategoriesList = ['TODOS', ...Array.from(subSet)];
+
+    const ordenPredefinido = ['Chocolates', 'Cremas', 'Dulces de Leche', 'Frutal', 'Palitos'];
+    const categoriasOrdenadas: string[] = [];
+
+    ordenPredefinido.forEach(cat => {
+      if (subSet.has(cat)) {
+        categoriasOrdenadas.push(cat);
+        subSet.delete(cat);
+      }
+    });
+
+    subSet.forEach(cat => categoriasOrdenadas.push(cat));
+
+    this.subcategoriesList = ['TODOS', this.TAB_PROMO, ...categoriasOrdenadas];
   }
 
   setSubcategory(sub: string): void {
@@ -230,16 +263,58 @@ export class ProductosComponent implements OnInit {
   }
 
   /**
+   * Determina si un producto califica como promoción o combo mayorista
+   */
+  esProductoPromocion(p: Product): boolean {
+    const sub = (p.subcategory || '').toLowerCase();
+    const cat = (p.category || '').toLowerCase();
+    const nom = (p.name || '').toLowerCase();
+    const desc = (p.description || '').toLowerCase();
+
+    // 1. Coincidencia por categoría o nombre
+    if (sub.includes('promo') || sub.includes('combo') || sub.includes('mayorista') || sub.includes('pack')) return true;
+    if (cat.includes('promo') || cat.includes('combo') || cat.includes('mayorista') || cat.includes('pack')) return true;
+    if (nom.includes('combo') || nom.includes('promo') || nom.includes('mayorista') || nom.includes('pack')) return true;
+    if (desc.includes('combo') || desc.includes('mayorista')) return true;
+
+    // 2. Si tiene una oferta de descuento vigente
+    if (this.getOfertaProducto(p.id, p.name)) return true;
+
+    // 3. Productos destacados para compras mayoristas
+    if (p.isFeatured) return true;
+
+    return false;
+  }
+
+  /**
    * Recalcula filteredGroups.
    * Llamado explícitamente en vez de ejecutarse en cada ciclo de CD.
    * Esto elimina el NG0100 que producía getFilteredSubcategoryGroups().
    */
   private recalcularGrupos(): void {
+    const isPromoFilter = this.activeSubcategory === this.TAB_PROMO ||
+                          this.activeSubcategory.toLowerCase().includes('promo') ||
+                          this.activeSubcategory.toLowerCase().includes('mayorista');
+
+    if (isPromoFilter) {
+      let prodsPromo = this.products.filter(p => this.esProductoPromocion(p));
+      if (prodsPromo.length === 0) {
+        prodsPromo = this.products.slice(0, 6);
+      }
+
+      this.filteredGroups = [{
+        name: 'Promociones Mayoristas',
+        icon: '',
+        products: prodsPromo
+      }];
+      return;
+    }
+
     const groupsMap = new Map<string, Product[]>();
 
     this.products.forEach(p => {
-      const subName = p.subcategory || p.category || 'Clásicos';
-      const catName = p.category || '';
+      const subName = this.normalizarNombreCategoria(p.subcategory || p.category || 'Clásicos');
+      const catName = this.normalizarNombreCategoria(p.category || '');
 
       // Filtrar si activeSubcategory coincide con subcategoría o categoría
       if (this.activeSubcategory !== 'TODOS' &&
@@ -257,7 +332,7 @@ export class ProductosComponent implements OnInit {
     groupsMap.forEach((prods, name) => {
       groups.push({
         name,
-        icon: this.getSubcategoryIcon(name),
+        icon: '',
         products: prods
       });
     });
@@ -266,17 +341,18 @@ export class ProductosComponent implements OnInit {
   }
 
   getSubcategoryIcon(name: string): string {
-    const lower = name.toLowerCase();
-    if (lower.includes('choc')) return '🍫';
-    if (lower.includes('dulce')) return '🥜';
-    if (lower.includes('frut') || lower.includes('sorbet')) return '🍓';
-    if (lower.includes('crem')) return '🥛';
-    if (lower.includes('palet') || lower.includes('bomb')) return '🍭';
-    return '🍦';
+    return '';
   }
 
-  getOfertaProducto(productoId: string): Oferta | undefined {
-    return this.ofertasVigentes.find(o => String(o.id_producto) === String(productoId));
+  getSubcategoryLabel(name: string): string {
+    return this.normalizarNombreCategoria(name);
+  }
+
+  getOfertaProducto(productoId: string, productoNombre?: string): Oferta | undefined {
+    return this.ofertasVigentes.find(o =>
+      (o.id_producto !== null && o.id_producto !== undefined && String(o.id_producto) === String(productoId)) ||
+      (productoNombre && o.producto_nombre && o.producto_nombre.toLowerCase().trim() === productoNombre.toLowerCase().trim())
+    );
   }
 
   getPrecioDescuento(precioOriginal: number | null, oferta: Oferta): number | null {

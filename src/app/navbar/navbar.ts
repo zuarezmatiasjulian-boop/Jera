@@ -88,7 +88,7 @@ export class NavbarComponent implements OnInit, OnDestroy, DoCheck {
 
   private updateRouteState(url: string): void {
     const cleanUrl = url.split('#')[0].split('?')[0];
-    this.isHome = cleanUrl === '' || cleanUrl === '/';
+    this.isHome = cleanUrl === '' || cleanUrl === '/' || cleanUrl === '/home';
     this.isProductos = cleanUrl === '/productos' || cleanUrl.startsWith('/productos/');
     if (this.isHome && isPlatformBrowser(this.platformId)) {
       this.updateActiveSectionOnScroll();
@@ -140,14 +140,14 @@ export class NavbarComponent implements OnInit, OnDestroy, DoCheck {
       return;
     }
 
-    const sections = ['inicio', 'promociones', 'nosotros', 'contacto'];
+    const sections = ['inicio', 'seccion-promociones', 'promociones', 'nosotros', 'contacto'];
     let current = 'inicio';
     for (const id of sections) {
       const el = document.getElementById(id);
       if (el) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= 120) {
-          current = id;
+          current = (id === 'seccion-promociones') ? 'promociones' : id;
         }
       }
     }
@@ -167,7 +167,7 @@ export class NavbarComponent implements OnInit, OnDestroy, DoCheck {
         }
         this.activeSection = 'inicio';
       } else {
-        this.router.navigate(['/']).then(() => {
+        this.router.navigate(['/home']).then(() => {
           if (isPlatformBrowser(this.platformId)) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -179,13 +179,25 @@ export class NavbarComponent implements OnInit, OnDestroy, DoCheck {
     if (this.isHome) {
       this.scrollToSection(sectionId);
     } else {
-      this.router.navigate(['/'], { fragment: sectionId });
+      // Redirige al inicio (/home#seccion-promociones) y luego realiza el scroll al bloque
+      const fragment = (sectionId === 'promociones') ? 'seccion-promociones' : sectionId;
+      this.router.navigate(['/home'], { fragment }).then(() => {
+        if (isPlatformBrowser(this.platformId)) {
+          setTimeout(() => {
+            this.scrollToSection(fragment);
+          }, 200);
+        }
+      });
     }
   }
 
   private scrollToSection(sectionId: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const el = document.getElementById(sectionId);
+    const targetId = (sectionId === 'promociones' || sectionId === 'seccion-promociones')
+      ? (document.getElementById('seccion-promociones') ? 'seccion-promociones' : 'promociones')
+      : sectionId;
+
+    const el = document.getElementById(targetId) || document.getElementById(sectionId);
     if (el) {
       const navbarOffset = 80;
       const elementPosition = el.getBoundingClientRect().top;
@@ -195,7 +207,7 @@ export class NavbarComponent implements OnInit, OnDestroy, DoCheck {
         top: Math.max(0, offsetPosition),
         behavior: 'smooth'
       });
-      this.activeSection = sectionId;
+      this.activeSection = (sectionId === 'seccion-promociones') ? 'promociones' : sectionId;
     }
   }
 }
