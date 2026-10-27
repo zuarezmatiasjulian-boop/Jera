@@ -98,6 +98,41 @@ export class HomeComponent implements OnInit {
     this.irAPromociones(promo, event);
   }
 
+  /**
+   * Envía la consulta del formulario de contacto directamente hacia WhatsApp
+   */
+  enviarWhatsApp(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+    }
+
+    const nombre = this.contactoNombre ? this.contactoNombre.trim() : '';
+    const email = this.contactoEmail ? this.contactoEmail.trim() : '';
+    const asunto = this.contactoAsunto ? this.contactoAsunto.trim() : '';
+    const mensaje = this.contactoMensaje ? this.contactoMensaje.trim() : '';
+
+    // a. Validar que los campos (Nombre, Email, Asunto, Mensaje) no estén vacíos.
+    if (!nombre || !email || !asunto || !mensaje) {
+      alert('Por favor, completa todos los campos (Nombre, Email, Asunto y Mensaje) antes de enviar.');
+      return;
+    }
+
+    // b. Armar una cadena de texto formateada para WhatsApp:
+    const texto = [
+      '¡Hola Helados Jera! Tengo una consulta desde la web.',
+      `*Nombre:* ${nombre}`,
+      `*Email:* ${email}`,
+      `*Asunto:* ${asunto}`,
+      `*Mensaje:* ${mensaje}`
+    ].join('\n');
+
+    // c. Codificar el texto y abrir la ventana de WhatsApp en una pestaña nueva:
+    const textoCodificado = encodeURIComponent(texto);
+    const telefono = "5491153863723";
+    const url = `https://wa.me/${telefono}?text=${textoCodificado}`;
+    window.open(url, '_blank');
+  }
+
   abrirCarrito(event?: Event): void {
     if (event) {
       event.preventDefault();

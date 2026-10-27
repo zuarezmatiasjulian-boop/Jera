@@ -93,14 +93,14 @@
         <p class="section-subtitle">Completá el formulario y te respondemos en menos de 24hs.</p>
       </div>
       <div class="contacto-grid">
-        <form class="contacto-form" (submit)="$event.preventDefault()">
+        <form class="contacto-form" (submit)="enviarWhatsApp($event)">
           <div class="form-row">
             <input type="text" placeholder="Tu nombre" class="form-input" [(ngModel)]="contactoNombre" name="contactoNombre">
             <input type="email" placeholder="Tu email" class="form-input" [(ngModel)]="contactoEmail" name="contactoEmail">
           </div>
           <input type="text" placeholder="Asunto" class="form-input full" [(ngModel)]="contactoAsunto" name="contactoAsunto" id="contacto-asunto">
           <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4" [(ngModel)]="contactoMensaje" name="contactoMensaje" id="contacto-mensaje"></textarea>
-          <button type="submit" class="btn-contacto">Enviar mensaje ✉️</button>
+          <button type="submit" class="btn-contacto" (click)="enviarWhatsApp($event)">Enviar por WhatsApp 💬</button>
         </form>
         <div class="contacto-info">
           <div class="info-item">
@@ -114,7 +114,7 @@
             <span class="info-icon">📱</span>
             <div>
               <strong>WhatsApp</strong>
-              <p>+54 11 0000-0000</p>
+              <p>+54 11 5386-3723</p>
             </div>
           </div>
           <div class="info-item">
