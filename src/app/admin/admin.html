@@ -413,11 +413,6 @@
           ✅ Aceptados ({{ totalAceptados }})
         </button>
         <button type="button" class="filter-pill"
-                [class.active]="filtroEstadoPedido === 'Entregado'"
-                (click)="filtroEstadoPedido = 'Entregado'">
-          🚚 Entregados ({{ totalEntregados }})
-        </button>
-        <button type="button" class="filter-pill"
                 [class.active]="filtroEstadoPedido === 'Cancelado'"
                 (click)="filtroEstadoPedido = 'Cancelado'">
           ❌ Cancelados ({{ totalCancelados }})
@@ -480,7 +475,6 @@
                             (change)="onCambiarEstadoPedido(p, $event)">
                       <option value="Pendiente">Pendiente</option>
                       <option value="Aceptado">Aceptado</option>
-                      <option value="Entregado">Entregado</option>
                       <option value="Cancelado">Cancelado</option>
                     </select>
                     <span *ngIf="cambiandoEstadoId === p.id_pedido" class="mini-spinner-select"></span>
