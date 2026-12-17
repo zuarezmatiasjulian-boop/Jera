@@ -1,5 +1,6 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 /**
@@ -10,16 +11,30 @@ import { AuthService } from '../services/auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
+  const isApiRequest = req.url.includes('/backend/') || req.url.includes('/api/');
 
-  if (token && req.url.includes('/backend/')) {
-    const cloned = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-        'X-Auth-Token': token
+  const requestToSend = (token && isApiRequest)
+    ? req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`,
+          'X-Auth-Token': token
+        }
+      })
+    : req;
+
+  return next(requestToSend).pipe(
+    catchError((error: unknown) => {
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        token &&
+        isApiRequest &&
+        !req.url.includes('login.php')
+      ) {
+        console.warn('[AuthInterceptor] Sesión expirada o token rechazado (401). Limpiando sesión local.');
+        authService.logout();
       }
-    });
-    return next(cloned);
-  }
-
-  return next(req);
+      return throwError(() => error);
+    })
+  );
 };

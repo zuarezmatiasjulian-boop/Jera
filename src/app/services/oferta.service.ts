@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Oferta } from '../models/oferta.model';
+import { AuthService } from './auth.service';
 
 const STORAGE_KEY = 'custom_ofertas';
 
@@ -42,7 +43,10 @@ export class OfertaService {
 
   private apiUrl = '/backend/ofertas.php';
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService
+  ) {
     this.cargarOfertas();
   }
 
@@ -127,7 +131,8 @@ export class OfertaService {
     this.guardarEnStorage(actualizadas);
 
     // Intentar sync con backend PHP
-    this.http.post(this.apiUrl, ofertaCreada).subscribe({ error: () => {} });
+    const idUsuario = this.authService.getSession()?.id_usuario;
+    this.http.post(this.apiUrl, { ...ofertaCreada, ...(idUsuario ? { id_usuario: Number(idUsuario) } : {}) }).subscribe({ error: () => {} });
 
     return ofertaCreada;
   }
@@ -143,7 +148,8 @@ export class OfertaService {
       this.guardarEnStorage([...ofertas]);
 
       // Intentar sync con backend PHP
-      this.http.put(this.apiUrl, ofertaEditada).subscribe({ error: () => {} });
+      const idUsuario = this.authService.getSession()?.id_usuario;
+      this.http.put(this.apiUrl, { ...ofertaEditada, ...(idUsuario ? { id_usuario: Number(idUsuario) } : {}) }).subscribe({ error: () => {} });
     }
   }
 
@@ -152,6 +158,9 @@ export class OfertaService {
     this.guardarEnStorage(ofertas);
 
     // Intentar sync con backend PHP
-    this.http.request('delete', this.apiUrl, { body: { id_oferta } }).subscribe({ error: () => {} });
+    const idUsuario = this.authService.getSession()?.id_usuario;
+    this.http.request('delete', this.apiUrl, {
+      body: { id_oferta, ...(idUsuario ? { id_usuario: Number(idUsuario) } : {}) }
+    }).subscribe({ error: () => {} });
   }
 }

@@ -33,10 +33,11 @@
         <h2 class="section-title">Promociones del Día</h2>
         <p class="section-subtitle">Aprovechá nuestras ofertas mayoristas y conseguí el mejor precio del mercado.</p>
       </div>
-      
+
       <div class="promo-grid">
-        <div class="promo-card" *ngFor="let promo of promociones; trackBy: trackByPromoId; let i = index" [class.highlight]="i === 1 || promo.descuento >= 20">
-          <div class="promo-badge">🔥 {{ promo.descuento }}% OFF</div>
+        <div class="promo-card" *ngFor="let promo of promociones; trackBy: trackByPromoId; let i = index"
+          [class.highlight]="i === 1 || promo.descuento >= 20">
+          <div class="promo-badge">🔥 {{ promo.descuento | number:'1.0-2' }}% OFF</div>
           <div class="promo-icon">{{ promo.id_producto ? '🍦' : '📦' }}</div>
           <h3>{{ promo.producto_nombre || 'Oferta Especial' }}</h3>
           <p>{{ promo.descripcion }}</p>
@@ -95,11 +96,15 @@
       <div class="contacto-grid">
         <form class="contacto-form" (submit)="enviarWhatsApp($event)">
           <div class="form-row">
-            <input type="text" placeholder="Tu nombre" class="form-input" [(ngModel)]="contactoNombre" name="contactoNombre">
-            <input type="email" placeholder="Tu email" class="form-input" [(ngModel)]="contactoEmail" name="contactoEmail">
+            <input type="text" placeholder="Tu nombre" class="form-input" [(ngModel)]="contactoNombre"
+              name="contactoNombre">
+            <input type="email" placeholder="Tu email" class="form-input" [(ngModel)]="contactoEmail"
+              name="contactoEmail">
           </div>
-          <input type="text" placeholder="Asunto" class="form-input full" [(ngModel)]="contactoAsunto" name="contactoAsunto" id="contacto-asunto">
-          <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4" [(ngModel)]="contactoMensaje" name="contactoMensaje" id="contacto-mensaje"></textarea>
+          <input type="text" placeholder="Asunto" class="form-input full" [(ngModel)]="contactoAsunto"
+            name="contactoAsunto" id="contacto-asunto">
+          <textarea placeholder="Tu mensaje..." class="form-textarea" rows="4" [(ngModel)]="contactoMensaje"
+            name="contactoMensaje" id="contacto-mensaje"></textarea>
           <button type="submit" class="btn-contacto" (click)="enviarWhatsApp($event)">Enviar por WhatsApp 💬</button>
         </form>
         <div class="contacto-info">

@@ -99,7 +99,7 @@ export class ProductosComponent implements OnInit {
         if (catNorm === 'promociones' || catNorm === 'promocion' || catNorm.includes('promo')) {
           this.setSubcategory(this.TAB_PROMO);
         } else {
-          this.setSubcategory(cat);
+          this.setSubcategory(this.normalizarNombreCategoria(cat));
         }
       }
     });
@@ -223,6 +223,7 @@ export class ProductosComponent implements OnInit {
     const clean = cat.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}]/gu, '').trim();
     const lower = clean.toLowerCase();
     if (lower === 'todos') return 'TODOS';
+    if (lower === 'cremas heladas') return 'Cremas Heladas';
     if (lower.includes('promo') || lower.includes('mayorista')) return 'Promociones Mayoristas';
     if (lower.includes('choc')) return 'Chocolates';
     if (lower.includes('crem')) return 'Cremas';
@@ -311,15 +312,18 @@ export class ProductosComponent implements OnInit {
     }
 
     const groupsMap = new Map<string, Product[]>();
+    const activeFilter = this.activeSubcategory === 'TODOS'
+      ? 'TODOS'
+      : this.normalizarNombreCategoria(this.activeSubcategory);
 
     this.products.forEach(p => {
       const subName = this.normalizarNombreCategoria(p.subcategory || p.category || 'Clásicos');
       const catName = this.normalizarNombreCategoria(p.category || '');
 
-      // Filtrar si activeSubcategory coincide con subcategoría o categoría
-      if (this.activeSubcategory !== 'TODOS' &&
-          subName !== this.activeSubcategory &&
-          catName !== this.activeSubcategory) {
+      // Filtrar si activeFilter coincide con la subcategoría (o con la categoría padre si se filtró por ella)
+      if (activeFilter !== 'TODOS' &&
+          subName !== activeFilter &&
+          catName !== activeFilter) {
         return;
       }
       if (!groupsMap.has(subName)) {

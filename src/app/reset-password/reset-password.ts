@@ -91,13 +91,11 @@ export class ResetPasswordComponent implements OnInit {
       new_password: this.newPassword
     };
 
+    // Rutas relativas a través del proxy de Angular (/backend y /api)
     const endpoints = [
       '/backend/reset-password.php',
-      'http://localhost/jera/backend/reset-password.php',
       '/backend/api/reset-password.php',
-      'http://localhost/jera/backend/api/reset-password.php',
-      '/api/reset-password.php',
-      'http://localhost/jera/api/reset-password.php'
+      '/api/reset-password.php'
     ];
 
     let response: Response | null = null;

@@ -38,6 +38,8 @@ export class AuthService {
     sessionStorage.setItem('username',   user.username || user.nombre || user.correo);
     if (user.token) {
       sessionStorage.setItem('token', user.token);
+    } else {
+      sessionStorage.removeItem('token');
     }
     this.sessionSubject.next(this.getSession());
   }

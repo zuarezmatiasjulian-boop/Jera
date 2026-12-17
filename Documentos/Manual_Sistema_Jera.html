@@ -1,0 +1,1416 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Manual Sistema Helados Jera</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Calibri',Arial,sans-serif;font-size:11pt;line-height:1.65;color:#1a1a2e;background:#fff;max-width:21cm;margin:0 auto;padding:2cm 2.5cm}
+.portada{text-align:center;padding:3cm 1cm;page-break-after:always;border-bottom:4px solid #4f46e5;margin-bottom:2cm}
+.portada-logo{font-size:64pt;line-height:1;margin-bottom:.5cm}
+.portada-titulo{font-size:26pt;font-weight:800;color:#1a1a2e;margin-bottom:.3cm}
+.portada-subtitulo{font-size:14pt;font-weight:500;color:#4f46e5;margin-bottom:1.5cm}
+.portada-meta{background:#f0f0ff;border-left:5px solid #4f46e5;border-radius:6px;padding:.5cm 1cm;text-align:left;display:inline-block;min-width:60%;margin-bottom:1cm}
+.portada-meta p{margin:4px 0;font-size:10.5pt;color:#333}
+.portada-meta strong{color:#1a1a2e}
+.portada-version{font-size:10pt;color:#888;margin-top:1cm}
+.indice{page-break-after:always;margin-bottom:1.5cm}
+.indice h2{font-size:18pt;color:#4f46e5;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin-bottom:.7cm}
+.indice ol{padding-left:1.5em}
+.indice li{margin:5px 0;font-size:10.5pt}
+.indice a{color:#4f46e5;text-decoration:none}
+.sub{padding-left:1.5em;margin-top:3px}
+.sub li{font-size:10pt;color:#555}
+h1{font-size:22pt;font-weight:800;color:#1a1a2e;border-left:6px solid #4f46e5;padding-left:14px;margin:1.5cm 0 .5cm;page-break-before:always}
+h2{font-size:15pt;font-weight:700;color:#4f46e5;margin:.9cm 0 .3cm;padding-bottom:4px;border-bottom:1.5px solid #c7d2fe}
+h3{font-size:12pt;font-weight:600;color:#1e293b;margin:.6cm 0 .2cm}
+h4{font-size:11pt;font-weight:600;color:#4f46e5;margin:.4cm 0 .15cm}
+p{margin:.2cm 0;font-size:11pt}
+ul,ol{padding-left:1.4em;margin:.2cm 0 .3cm}
+li{margin:4px 0;font-size:11pt}
+table{width:100%;border-collapse:collapse;margin:.4cm 0;font-size:10.5pt}
+thead tr{background:#4f46e5;color:#fff}
+thead th{padding:8px 10px;text-align:left;font-weight:600;font-size:10pt;letter-spacing:.3px}
+tbody tr:nth-child(even){background:#f5f3ff}
+tbody td{padding:7px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+.alerta{border-radius:6px;padding:10px 14px;margin:.4cm 0;font-size:10.5pt;display:flex;gap:10px;align-items:flex-start}
+.alerta-icono{font-size:16pt;line-height:1;flex-shrink:0}
+.alerta-nota{background:#eff6ff;border-left:4px solid #3b82f6}
+.alerta-aviso{background:#fefce8;border-left:4px solid #eab308}
+.alerta-critico{background:#fef2f2;border-left:4px solid #ef4444}
+.alerta-exito{background:#f0fdf4;border-left:4px solid #22c55e}
+.paso{display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:10px 12px;background:#fafafa;border-radius:6px;border:1px solid #e8e8e8}
+.paso-num{background:#4f46e5;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10pt;flex-shrink:0}
+.paso-contenido{flex:1}
+.paso-contenido strong{color:#1a1a2e}
+.salto{page-break-after:always}
+code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-family:'Courier New',monospace;font-size:10pt;color:#7c3aed}
+pre{background:#1e293b;color:#e2e8f0;padding:14px;border-radius:8px;font-family:'Courier New',monospace;font-size:9.5pt;overflow-x:auto;margin:.3cm 0;white-space:pre-wrap}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:9pt;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.badge-admin{background:#fde68a;color:#78350f}
+.badge-cliente{background:#bbf7d0;color:#14532d}
+.badge-publico{background:#bfdbfe;color:#1e3a8a}
+.flujo{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:14px 18px;font-family:'Courier New',monospace;font-size:9.5pt;margin:.4cm 0;line-height:1.8;white-space:pre-wrap}
+.cap{border:2.5px dashed #a5b4fc;background:#eef2ff;border-radius:8px;padding:30px 20px;text-align:center;margin:.5cm 0;color:#4338ca}
+.cap .ci{font-size:32pt}
+.cap .ct{font-weight:600;font-size:11pt;margin-top:8px}
+.cap .cs{font-size:9.5pt;color:#818cf8;margin-top:4px}
+.api-method{display:inline-block;padding:2px 8px;border-radius:4px;font-size:8.5pt;font-weight:700;font-family:monospace}
+.get{background:#dcfce7;color:#166534}
+.post{background:#dbeafe;color:#1e3a8a}
+.put{background:#fef9c3;color:#713f12}
+.delete{background:#fee2e2;color:#7f1d1d}
+.db-h{background:#1e293b;color:#e2e8f0;padding:7px 12px;font-weight:700;font-size:10pt;border-radius:6px 6px 0 0}
+.prob{border:1px solid #e2e8f0;border-radius:8px;margin:.5cm 0;overflow:hidden}
+.prob-h{background:#fef2f2;border-bottom:1px solid #fecaca;padding:8px 14px;font-weight:700;font-size:10.5pt;color:#991b1b}
+.prob-b{padding:12px 14px}
+.prob-c{color:#7c3aed;font-size:10.5pt;margin-bottom:6px}
+@media print{body{padding:1.5cm 2cm;font-size:10pt}h1{page-break-before:always}.portada,.indice{page-break-after:always}}
+</style>
+</head>
+<body>
+<!-- PORTADA -->
+<div class="portada">
+  <div class="portada-logo">🍦</div>
+  <div class="portada-titulo">Helados Jera</div>
+  <div class="portada-subtitulo">Sistema de Gestion Integral de Heladeria</div>
+  <br>
+  <div class="portada-meta">
+    <p><strong>Documento:</strong> Manual de Usuario y Administrador</p>
+    <p><strong>Version del Sistema:</strong> 1.0 (Angular 21 + PHP / MariaDB)</p>
+    <p><strong>Fecha de Emision:</strong> Octubre 2026</p>
+    <p><strong>Clasificacion:</strong> Uso Interno</p>
+    <p><strong>Preparado por:</strong> Equipo de Desarrollo — Helados Jera</p>
+  </div>
+  <div class="portada-version">Este documento contiene informacion confidencial del sistema.<br>No distribuir sin autorizacion del administrador.</div>
+</div>
+
+<!-- INDICE -->
+<div class="indice" id="indice">
+  <h2>Indice de Contenidos</h2>
+  <ol>
+    <li><a href="#s1">Introduccion y Objetivo del Sistema</a>
+      <ol class="sub">
+        <li><a href="#s1-1">Proposito del documento</a></li>
+        <li><a href="#s1-2">Descripcion general del sistema</a></li>
+        <li><a href="#s1-3">Requisitos minimos y navegadores soportados</a></li>
+        <li><a href="#s1-4">Stack tecnologico</a></li>
+        <li><a href="#s1-5">Roles de usuario en el sistema</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">Modulo Publico / Cliente</a>
+      <ol class="sub">
+        <li><a href="#s2-1">Pantalla de inicio (Home)</a></li>
+        <li><a href="#s2-2">Catalogo de productos</a></li>
+        <li><a href="#s2-3">Registro de usuario</a></li>
+        <li><a href="#s2-4">Inicio de sesion</a></li>
+        <li><a href="#s2-5">Recuperacion de contrasena</a></li>
+        <li><a href="#s2-6">Armado del carrito de compras</a></li>
+        <li><a href="#s2-7">Confirmacion del pedido por WhatsApp</a></li>
+        <li><a href="#s2-8">Gestion del perfil de cliente</a></li>
+      </ol>
+    </li>
+    <li><a href="#s3">Modulo Administrador — Panel de Control</a>
+      <ol class="sub">
+        <li><a href="#s3-1">Acceso al Panel (/admin)</a></li>
+        <li><a href="#s3-2">Resumen General y Metricas del Dashboard</a></li>
+        <li><a href="#s3-3">ABM de Productos (Alta, Baja, Modificacion)</a></li>
+        <li><a href="#s3-4">Gestion de Promociones y Ofertas</a></li>
+        <li><a href="#s3-5">Control de Pedidos y Estados</a></li>
+        <li><a href="#s3-6">Gestion de Usuarios y Clientes con Compras</a></li>
+      </ol>
+    </li>
+    <li><a href="#s4">Forma de Acceso y Gestion de Perfiles / Roles</a>
+      <ol class="sub">
+        <li><a href="#s4-1">Sistema de autenticacion JWT</a></li>
+        <li><a href="#s4-2">Comparativa de permisos por rol</a></li>
+        <li><a href="#s4-3">Guards de Angular y proteccion de rutas</a></li>
+        <li><a href="#s4-4">Cambio de rol — procedimiento</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">Generacion de Facturas y Comprobantes</a>
+      <ol class="sub">
+        <li><a href="#s5-1">Flujo completo de generacion</a></li>
+        <li><a href="#s5-2">Estructura del comprobante imprimible</a></li>
+        <li><a href="#s5-3">Descarga como PNG y PDF</a></li>
+        <li><a href="#s5-4">Datos incluidos en el comprobante</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">Flujo de Inventario y Alertas de Stock</a>
+      <ol class="sub">
+        <li><a href="#s6-1">Ciclo de vida del stock</a></li>
+        <li><a href="#s6-2">Alertas automaticas de stock bajo</a></li>
+        <li><a href="#s6-3">Transacciones atomicas y concurrencia</a></li>
+        <li><a href="#s6-4">Publicacion y ocultado de productos</a></li>
+        <li><a href="#s6-5">Productos destacados</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">Arquitectura Tecnica del Sistema</a>
+      <ol class="sub">
+        <li><a href="#s7-1">Diagrama de capas</a></li>
+        <li><a href="#s7-2">Esquema de base de datos</a></li>
+        <li><a href="#s7-3">Endpoints REST del backend</a></li>
+        <li><a href="#s7-4">Instalacion y configuracion del entorno</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">Resolucion de Problemas Frecuentes (FAQ / Troubleshooting)</a>
+      <ol class="sub">
+        <li><a href="#s8-1">Problemas de acceso y autenticacion</a></li>
+        <li><a href="#s8-2">Problemas con el carrito y pedidos</a></li>
+        <li><a href="#s8-3">Problemas con productos e inventario</a></li>
+        <li><a href="#s8-4">Problemas con comprobantes</a></li>
+        <li><a href="#s8-5">Problemas tecnicos de instalacion</a></li>
+        <li><a href="#s8-6">Errores comunes del backend (codigos HTTP)</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">Glosario de Terminos</a></li>
+    <li><a href="#s10">Historial de Versiones</a></li>
+  </ol>
+</div>
+<!-- SECCION 1 -->
+<h1 id="s1">1. Introduccion y Objetivo del Sistema</h1>
+
+<h2 id="s1-1">1.1 Proposito del Documento</h2>
+<p>Este manual tiene como objetivo brindar una guia completa y detallada para el uso, administracion y mantenimiento del <strong>Sistema de Gestion Integral de Helados Jera</strong>. Esta dirigido tanto al personal administrativo de la heladeria como a los clientes finales que interactuan con la plataforma digital.</p>
+<p>El documento cubre todos los modulos del sistema, desde la navegacion publica del catalogo hasta las funciones avanzadas de gestion de pedidos, inventario, usuarios y generacion de comprobantes. Cada seccion incluye descripcion funcional, instrucciones paso a paso, tablas comparativas y bloques de resolucion de problemas.</p>
+
+<h2 id="s1-2">1.2 Descripcion General del Sistema</h2>
+<p>El Sistema Jera es una plataforma web de gestion integral desarrollada especificamente para la heladeria Jera. Permite a los clientes explorar el catalogo de productos, crear una cuenta, armar pedidos y confirmarlos. Al mismo tiempo, proporciona al equipo administrativo un panel de control completo para gestionar productos, pedidos, usuarios, ofertas y generar reportes en tiempo real.</p>
+<p>Las principales capacidades del sistema son:</p>
+<ul>
+  <li><strong>Catalogo digital:</strong> Visualizacion de helados organizados por categorias, con precios y disponibilidad en tiempo real.</li>
+  <li><strong>Carrito de compras persistente:</strong> Los items del carrito se guardan en base de datos; el cliente puede cerrar sesion y retomar la compra.</li>
+  <li><strong>Confirmacion por WhatsApp:</strong> El pedido confirmado genera un mensaje pre-armado que se envia por WhatsApp al local.</li>
+  <li><strong>Panel de Administracion completo:</strong> Dashboard con metricas, ABM de productos, gestion de pedidos en tiempo real.</li>
+  <li><strong>Comprobantes digitales:</strong> Generacion automatica de comprobantes tipo X en formato PDF o PNG al aceptar un pedido.</li>
+  <li><strong>Control de inventario:</strong> Descuento automatico de stock al confirmar pedidos, alertas de stock bajo y gestion de visibilidad.</li>
+  <li><strong>Seguridad por roles:</strong> Sistema JWT con validacion de roles (Administrador / Cliente) en cada endpoint del backend.</li>
+  <li><strong>Ofertas y promociones:</strong> Gestion de descuentos temporales por producto con fechas de inicio y fin.</li>
+  <li><strong>Notificaciones en tiempo real:</strong> El panel de pedidos se actualiza automaticamente cada 5 segundos via Server-Sent Events (SSE).</li>
+</ul>
+
+<h2 id="s1-3">1.3 Requisitos Minimos y Navegadores Soportados</h2>
+<h3>Requisitos del usuario final</h3>
+<table>
+  <thead><tr><th>Componente</th><th>Requisito Minimo</th><th>Recomendado</th></tr></thead>
+  <tbody>
+    <tr><td>Navegador web</td><td>Google Chrome 90+, Firefox 88+, Edge 90+, Safari 14+</td><td>Google Chrome ultima version</td></tr>
+    <tr><td>Conexion a internet</td><td>3 Mbps</td><td>10 Mbps o superior</td></tr>
+    <tr><td>Resolucion de pantalla</td><td>1024 x 768 px</td><td>1920 x 1080 px</td></tr>
+    <tr><td>JavaScript</td><td>Habilitado (obligatorio)</td><td>—</td></tr>
+    <tr><td>Cookies / LocalStorage</td><td>Habilitados (obligatorio)</td><td>—</td></tr>
+    <tr><td>Dispositivo</td><td>PC, laptop, tablet, smartphone</td><td>PC o laptop</td></tr>
+  </tbody>
+</table>
+<h3>Requisitos del servidor</h3>
+<table>
+  <thead><tr><th>Componente</th><th>Requerimiento</th></tr></thead>
+  <tbody>
+    <tr><td>PHP</td><td>8.0 o superior con extensiones PDO y PDO_MySQL</td></tr>
+    <tr><td>Servidor web</td><td>Apache 2.4+ (XAMPP recomendado para entorno de desarrollo)</td></tr>
+    <tr><td>Base de datos</td><td>MariaDB 10.4+ o MySQL 8.0+</td></tr>
+    <tr><td>Node.js</td><td>18+ (para compilar y ejecutar el frontend Angular)</td></tr>
+    <tr><td>Angular CLI</td><td>v21.x — instalar con: npm install -g @angular/cli</td></tr>
+    <tr><td>Librerias PHP adicionales</td><td>PHPMailer (para recuperacion de contrasena via SMTP)</td></tr>
+  </tbody>
+</table>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span>El sistema <strong>no es compatible</strong> con Internet Explorer. Utilizar siempre un navegador moderno actualizado para garantizar la correcta visualizacion de todos los elementos.</span></div>
+
+<h2 id="s1-4">1.4 Stack Tecnologico</h2>
+<table>
+  <thead><tr><th>Capa</th><th>Tecnologia</th><th>Proposito</th></tr></thead>
+  <tbody>
+    <tr><td>Frontend</td><td>Angular 21 (TypeScript)</td><td>Interfaz de usuario SPA (Single Page Application)</td></tr>
+    <tr><td>Estilos</td><td>CSS Vanilla + Google Fonts (Inter)</td><td>Diseno responsivo y moderno sin dependencias de framework CSS</td></tr>
+    <tr><td>Backend</td><td>PHP 8 (API REST pura, sin framework)</td><td>Logica de negocio y endpoints REST</td></tr>
+    <tr><td>Base de datos</td><td>MariaDB 10.4 (compatible MySQL)</td><td>Persistencia de datos relacionales</td></tr>
+    <tr><td>Comunicacion</td><td>HTTP REST + SSE (Server-Sent Events)</td><td>API sincrona y notificaciones en tiempo real</td></tr>
+    <tr><td>Autenticacion</td><td>JWT (JSON Web Tokens)</td><td>Sesiones seguras stateless con validacion de roles</td></tr>
+    <tr><td>Email</td><td>PHPMailer + SMTP</td><td>Envio de correos para recuperacion de contrasena</td></tr>
+    <tr><td>Comprobantes</td><td>html2canvas + jsPDF</td><td>Generacion de facturas en PNG y PDF en el navegador</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s1-5">1.5 Roles de Usuario en el Sistema</h2>
+<p>El sistema distingue tres tipos de actores con diferentes niveles de acceso y permisos:</p>
+<table>
+  <thead><tr><th>Rol</th><th>Acceso</th><th>Capacidades Principales</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-publico">Publico</span></td>
+      <td>Sin registro</td>
+      <td>Navegar el home, ver el catalogo de productos (sin precios visibles), acceder al formulario de registro e inicio de sesion.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-cliente">Cliente</span></td>
+      <td>Con cuenta registrada</td>
+      <td>Ver precios, agregar productos al carrito, realizar pedidos, ver historial de compras, editar su perfil, descargar comprobantes propios.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-admin">Administrador</span></td>
+      <td>Cuenta con rol admin</td>
+      <td>Todo lo del cliente mas: gestionar productos (ABM), controlar pedidos, modificar stock, crear ofertas, ver reportes y metricas, administrar todos los usuarios.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="alerta alerta-aviso"><span class="alerta-icono">⚠️</span><span><strong>Seguridad importante:</strong> Los precios de los productos <strong>no se muestran ni se envian</strong> por la API a usuarios no autenticados. Esto impide que alguien inspeccione el trafico de red para obtener precios sin registrarse en el sistema.</span></div>
+
+<div class="salto"></div>
+
+<!-- SECCION 2 -->
+<h1 id="s2">2. Modulo Publico / Cliente</h1>
+
+<h2 id="s2-1">2.1 Pantalla de Inicio (Home)</h2>
+<p>La pantalla de inicio es el punto de entrada al sistema. Esta disponible para todos los visitantes sin necesidad de registrarse. Presenta la identidad visual de la heladeria y sirve como punto de navegacion principal hacia el catalogo, el login y el registro.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Pantalla de inicio: Home de Helados Jera]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/ — Vista completa del home con navbar, banner hero, productos destacados y ofertas activas</div>
+</div>
+<h3>Elementos de la pantalla de inicio</h3>
+<ul>
+  <li><strong>Barra de navegacion superior (Navbar):</strong> Logo de Jera, enlaces de navegacion y botones de accion (Iniciar Sesion / Registrarse si no esta logueado; nombre del usuario y boton del carrito si ya inicio sesion).</li>
+  <li><strong>Seccion Hero / Banner:</strong> Imagen destacada con eslogan de la heladeria y botones de llamada a la accion ("Ver catalogo", "Hacer pedido").</li>
+  <li><strong>Productos destacados:</strong> Los productos marcados como destacados por el administrador aparecen en esta seccion especial mostrando nombre, descripcion e imagen/emoji.</li>
+  <li><strong>Seccion de ofertas activas:</strong> Si existen promociones vigentes, se muestran como tarjetas con el porcentaje de descuento y el producto asociado.</li>
+  <li><strong>Footer:</strong> Informacion de contacto, redes sociales y datos legales del negocio.</li>
+</ul>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span>Los usuarios <strong>no registrados</strong> pueden ver nombres y descripciones de productos destacados, pero los <strong>precios permanecen ocultos</strong> hasta que el usuario inicie sesion.</span></div>
+
+<h2 id="s2-2">2.2 Catalogo de Productos</h2>
+<p>El catalogo se accede desde el menu de navegacion ("Productos") o directamente en la ruta <code>/productos</code>. Muestra todos los helados disponibles organizados por categorias con busqueda en tiempo real.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Catalogo de productos con grilla de tarjetas y filtros]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/productos — Vista con productos visibles, categorias y buscador activo</div>
+</div>
+<h3>Caracteristicas del catalogo</h3>
+<ul>
+  <li><strong>Organizacion por categorias:</strong> Agrupacion segun las categorias definidas (Helados de palito, Potes, Tortas heladas, Especialidades, etc.).</li>
+  <li><strong>Buscador en tiempo real:</strong> Campo que filtra productos por nombre mientras el usuario escribe, sin recargar la pagina.</li>
+  <li><strong>Filtro por categoria:</strong> Permite ver solo los productos de una categoria seleccionada.</li>
+  <li><strong>Tarjeta de producto:</strong> Muestra imagen/emoji, nombre, descripcion, precio (solo usuarios logueados) y boton "Agregar al carrito".</li>
+  <li><strong>Indicador de stock:</strong> Si stock = 0, el boton se deshabilita con el indicador visual "Sin stock".</li>
+</ul>
+<h3>Comportamiento segun estado de autenticacion</h3>
+<table>
+  <thead><tr><th>Elemento</th><th>Sin sesion iniciada</th><th>Con sesion iniciada</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre del producto</td><td>Visible</td><td>Visible</td></tr>
+    <tr><td>Descripcion</td><td>Visible</td><td>Visible</td></tr>
+    <tr><td>Precio</td><td>Oculto (no se envia por API)</td><td>Visible</td></tr>
+    <tr><td>Boton "Agregar al carrito"</td><td>Redirige al login</td><td>Funcional (si hay stock)</td></tr>
+    <tr><td>Indicador de stock</td><td>No visible</td><td>Visible</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s2-3">2.3 Registro de Usuario</h2>
+<p>Para realizar pedidos, los visitantes deben crear una cuenta. El registro es gratuito y las contrasenas se almacenan de forma segura con Bcrypt.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Formulario de registro de nuevo usuario]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/login (pestana Registrarse) — Formulario con campos de nombre, correo y contrasena</div>
+</div>
+<h3>Campos del formulario de registro</h3>
+<table>
+  <thead><tr><th>Campo</th><th>Obligatorio</th><th>Validaciones aplicadas</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre</td><td>Si</td><td>No puede estar vacio</td></tr>
+    <tr><td>Apellido</td><td>No</td><td>—</td></tr>
+    <tr><td>Correo electronico</td><td>Si</td><td>Formato valido de email; debe ser unico en el sistema</td></tr>
+    <tr><td>Contrasena</td><td>Si</td><td>Minimo 8 caracteres; debe contener letras y numeros</td></tr>
+    <tr><td>Telefono</td><td>No</td><td>—</td></tr>
+    <tr><td>CUIL</td><td>No</td><td>—</td></tr>
+    <tr><td>Direccion</td><td>No</td><td>—</td></tr>
+    <tr><td>Ciudad</td><td>No</td><td>—</td></tr>
+  </tbody>
+</table>
+<h3>Pasos para registrarse</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Acceder al formulario:</strong> Hacer clic en "Registrarse" en la barra de navegacion o en el boton correspondiente de la pantalla de login.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Completar los datos:</strong> Ingresar nombre, correo y contrasena (campos obligatorios). Los demas son opcionales y pueden completarse luego desde el perfil.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Validacion en tiempo real:</strong> El sistema verifica que el correo tenga formato valido y que la contrasena cumpla los requisitos de seguridad (8+ caracteres con letras y numeros).</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Enviar el formulario:</strong> Al hacer clic en "Crear cuenta", el backend verifica que el correo no este ya registrado.</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido"><strong>Resultado exitoso:</strong> Confirmacion en pantalla y redireccion automatica al login. El rol asignado automaticamente es <strong>Cliente</strong>.</div></div>
+<div class="alerta alerta-critico"><span class="alerta-icono">🔒</span><span><strong>Seguridad:</strong> Las contrasenas NUNCA se almacenan en texto plano. El sistema usa <strong>Bcrypt</strong> (password_hash de PHP). Ni el administrador puede ver las contrasenas de los usuarios.</span></div>
+
+<h2 id="s2-4">2.4 Inicio de Sesion</h2>
+<p>El inicio de sesion permite a usuarios registrados acceder a sus funciones segun su rol. El sistema distingue automaticamente entre Administradores y Clientes y redirige a la pantalla correspondiente.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Pantalla de inicio de sesion]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/login — Formulario con campos de correo y contrasena</div>
+</div>
+<h3>Proceso de inicio de sesion</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Navegar a /login:</strong> Hacer clic en "Iniciar Sesion" en el menu superior.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Ingresar credenciales:</strong> Escribir el correo electronico y la contrasena registrados.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Validacion:</strong> El backend verifica el correo en la BD y compara la contrasena con el hash Bcrypt almacenado.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Token JWT:</strong> Si las credenciales son correctas, el servidor genera un Token JWT que se guarda en el <code>sessionStorage</code> del navegador.</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido"><strong>Redireccion segun rol:</strong> Cliente → catalogo de productos. Administrador → panel /admin.</div></div>
+<h3>Mensajes de error en el inicio de sesion</h3>
+<table>
+  <thead><tr><th>Codigo de Error</th><th>Mensaje</th><th>Causa</th></tr></thead>
+  <tbody>
+    <tr><td><code>USUARIO_NO_ENCONTRADO</code></td><td>No existe cuenta con ese correo.</td><td>El correo no esta registrado.</td></tr>
+    <tr><td><code>CONTRASENA_INCORRECTA</code></td><td>La contrasena no coincide.</td><td>Contrasena incorrecta o hash no Bcrypt.</td></tr>
+    <tr><td><code>ROL_NO_AUTORIZADO</code></td><td>Cuenta sin rol valido.</td><td>El usuario no tiene rol Administrador ni Cliente.</td></tr>
+    <tr><td><code>DATOS_INCOMPLETOS</code></td><td>Ingresar correo y contrasena.</td><td>Uno o ambos campos vacios.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s2-5">2.5 Recuperacion de Contrasena</h2>
+<p>Si un usuario olvida su contrasena, puede solicitar un enlace de recuperacion a traves de su correo registrado. El sistema usa PHPMailer + SMTP para enviar el email.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Pantalla "Olvide mi contrasena"]</div>
+  <div class="cs">Insertar captura del formulario de recuperacion de contrasena con campo de correo electronico</div>
+</div>
+<h3>Flujo de recuperacion de contrasena</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">Hacer clic en <strong>"Olvide mi contrasena"</strong> en la pantalla de login.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Ingresar el correo electronico asociado a la cuenta y hacer clic en <strong>"Enviar enlace"</strong>.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">El sistema verifica que el correo este registrado. Si existe, genera un token de recuperacion de un solo uso con tiempo de expiracion y envia el email con PHPMailer.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">El usuario accede al enlace del correo, que lo lleva a la pantalla <strong>/reset-password?token=...</strong></div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido">El usuario ingresa la nueva contrasena (minimo 8 caracteres con letras y numeros) y la confirma.</div></div>
+<div class="paso"><div class="paso-num">6</div><div class="paso-contenido">El sistema actualiza la contrasena con nuevo hash Bcrypt y el enlace queda invalidado automaticamente.</div></div>
+<div class="alerta alerta-aviso"><span class="alerta-icono">⚠️</span><span>El enlace de recuperacion tiene tiempo de expiracion. Si no se usa a tiempo, solicitar uno nuevo. Revisar tambien la carpeta de <strong>correo no deseado / Spam</strong>.</span></div>
+
+<h2 id="s2-6">2.6 Armado del Carrito de Compras</h2>
+<p>El carrito es persistente: los productos agregados se guardan en base de datos asociados al usuario. No se pierden al cerrar el navegador.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Carrito de compras (drawer lateral) con productos agregados]</div>
+  <div class="cs">Insertar captura del carrito abierto mostrando items, cantidades, subtotales y total general</div>
+</div>
+<h3>Como agregar productos al carrito</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Iniciar sesion</strong> como cliente (requisito obligatorio para usar el carrito).</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Navegar al <strong>catalogo de productos</strong> (<code>/productos</code>).</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">Hacer clic en <strong>"Agregar al carrito"</strong> en la tarjeta del producto deseado.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">El producto aparece en el <strong>drawer del carrito</strong> (panel lateral). Ajustar la cantidad con los botones + y —.</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido">El sistema valida contra el stock real: no permite agregar mas unidades de las disponibles.</div></div>
+<h3>Gestion de items en el carrito</h3>
+<table>
+  <thead><tr><th>Accion</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>+ Aumentar cantidad</td><td>Boton "+" — valida que no supere el stock disponible.</td></tr>
+    <tr><td>— Disminuir cantidad</td><td>Boton "—" — la cantidad minima es 1.</td></tr>
+    <tr><td>Eliminar item</td><td>Remueve el producto del carrito sin afectar el stock.</td></tr>
+    <tr><td>Vaciar carrito</td><td>Elimina todos los items del carrito de una sola vez.</td></tr>
+    <tr><td>Ver total</td><td>Subtotal por item y total general actualizados en tiempo real.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s2-7">2.7 Confirmacion del Pedido por WhatsApp</h2>
+<p>Una vez listos los productos en el carrito, el cliente confirma el pedido. El sistema lo registra en la BD, descuenta el stock y genera el mensaje de WhatsApp.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Pantalla de confirmacion del pedido con selector de metodo de pago]</div>
+  <div class="cs">Insertar captura del modal/pantalla de confirmacion mostrando detalle de productos y opciones de pago (Efectivo / Alias)</div>
+</div>
+<h3>Proceso de confirmacion del pedido</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Revisar el carrito:</strong> Verificar productos, cantidades y total a pagar.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Seleccionar metodo de pago:</strong> Efectivo (pago en entrega/retiro) o Alias (transferencia — requiere ingresar el alias de la cuenta destino).</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Confirmar pedido:</strong> El backend re-valida stock y recalcula precios desde la BD (los precios del frontend no se confian).</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Transaccion atomica:</strong> En una sola transaccion: se crea el pedido, se insertan detalles y se descuenta el stock. Si falla algo → rollback completo.</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido"><strong>Mensaje WhatsApp:</strong> El sistema genera un mensaje pre-armado con el detalle del pedido y lo abre en WhatsApp para enviarlo al numero del local.</div></div>
+<div class="paso"><div class="paso-num">6</div><div class="paso-contenido"><strong>Carrito vaciado:</strong> Tras confirmar exitosamente, el carrito del usuario queda vacio automaticamente.</div></div>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span>El estado inicial del pedido es <strong>"Pendiente"</strong>. El administrador debe aceptarlo desde el panel para generar el comprobante.</span></div>
+
+<h2 id="s2-8">2.8 Gestion del Perfil de Cliente</h2>
+<p>Los clientes pueden ver y actualizar su informacion personal desde el perfil, accesible desde el menu de usuario en la barra de navegacion.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Pantalla de perfil del cliente]</div>
+  <div class="cs">Insertar captura de la seccion de perfil con datos personales e historial de pedidos</div>
+</div>
+<h3>Informacion del perfil</h3>
+<ul>
+  <li><strong>Datos personales editables:</strong> Nombre, apellido, correo, telefono, CUIL, direccion y ciudad.</li>
+  <li><strong>Historial de pedidos:</strong> Lista de todos los pedidos con su estado actual (Pendiente, Aceptado, Preparando, Entregado, Cancelado).</li>
+  <li><strong>Comprobantes descargables:</strong> Pedidos en estado "Aceptado" o posterior permiten descargar el comprobante en PDF o PNG.</li>
+</ul>
+
+<div class="salto"></div>
+<!-- SECCION 3 -->
+<h1 id="s3">3. Modulo Administrador — Panel de Control</h1>
+<p>El modulo de administracion proporciona todas las herramientas para gestionar el negocio de la heladeria de forma eficiente. Es exclusivo para usuarios con rol <span class="badge badge-admin">Administrador</span> y se protege mediante guards de Angular y validaciones en el backend.</p>
+
+<h2 id="s3-1">3.1 Acceso al Panel Administrador (/admin)</h2>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Panel de administracion: Vista principal con menu y lista de pedidos activos]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/admin — Dashboard admin con todos los pedidos pendientes</div>
+</div>
+<h3>Como acceder al panel</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">Navegar a <code>http://localhost:4200/login</code></div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Ingresar las credenciales de la cuenta con rol Administrador.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">El sistema detecta el rol y redirige automaticamente a <code>/admin</code>.</div></div>
+<div class="alerta alerta-critico"><span class="alerta-icono">🛡️</span><span>Si un usuario con rol <strong>Cliente</strong> intenta acceder manualmente a <code>/admin</code>, el <em>adminGuard</em> de Angular lo redirige al home. El backend tambien valida el rol en cada peticion sensible.</span></div>
+<h3>Secciones del panel de administracion</h3>
+<table>
+  <thead><tr><th>Ruta</th><th>Seccion</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td><code>/admin</code></td><td>Panel Principal</td><td>Dashboard con acceso rapido a todas las secciones, lista de pedidos activos en tiempo real y acciones rapidas.</td></tr>
+    <tr><td><code>/dashboard</code></td><td>Resumen General</td><td>Metricas de ventas, totales del dia y mes, filtro por periodo y reporte de clientes.</td></tr>
+    <tr><td><code>/cargar-productos</code></td><td>Gestion de Productos</td><td>Alta de nuevos productos, edicion de stock, gestion de publicacion y destacados.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s3-2">3.2 Resumen General y Metricas del Dashboard</h2>
+<p>El dashboard de resumen ofrece una vision rapida y actualizada del estado del negocio con metricas de ventas filtrables por periodo.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Dashboard de metricas: totales del dia, mes y reporte de top clientes]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/dashboard — Con las tarjetas de metricas y listado de pedidos</div>
+</div>
+<h3>Metricas disponibles</h3>
+<table>
+  <thead><tr><th>Metrica</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>Total del dia</td><td>Suma de todos los pedidos del dia actual (excepto cancelados).</td></tr>
+    <tr><td>Total del mes</td><td>Suma de todos los pedidos del mes en curso (excepto cancelados).</td></tr>
+    <tr><td>Total mes filtrado</td><td>Permite seleccionar un mes y anio especifico para ver las ventas de ese periodo.</td></tr>
+    <tr><td>Lista de pedidos del periodo</td><td>Detalle de cada pedido: cliente, fecha, total, estado, metodo de pago.</td></tr>
+    <tr><td>Top clientes</td><td>Clientes ordenados por monto total gastado, con cantidad de compras y detalle de items.</td></tr>
+  </tbody>
+</table>
+<p>Los pedidos cancelados se excluyen automaticamente de todos los totales de ventas.</p>
+
+<h2 id="s3-3">3.3 ABM de Productos — Alta, Baja y Modificacion</h2>
+<p>La gestion de productos permite mantener actualizado el catalogo. Incluye creacion de nuevos productos, edicion de stock y eliminacion.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Formulario de carga de nuevo producto con campos de categoria, stock y precio]</div>
+  <div class="cs">Insertar captura de: http://localhost:4200/cargar-productos — Con el formulario de alta completo</div>
+</div>
+<h3>Crear un nuevo producto — Paso a paso</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">Acceder a <code>/cargar-productos</code> desde el menu del panel admin.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Completar el formulario: <ul><li><strong>Nombre</strong> (obligatorio, unico en el sistema)</li><li><strong>Descripcion</strong> (obligatoria)</li><li><strong>Precio</strong> (obligatorio, mayor a 0)</li><li><strong>Stock inicial</strong> (obligatorio, entero no negativo)</li><li><strong>Categoria</strong> (seleccionar o crear nueva subcategoria)</li><li><strong>Publicado:</strong> si activo → visible en catalogo del cliente</li><li><strong>Destacado:</strong> si activo → aparece en seccion especial del home</li></ul></div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">Hacer clic en <strong>"Guardar producto"</strong>. El sistema verifica que no exista un producto con el mismo nombre.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">El producto queda disponible inmediatamente en el catalogo si fue marcado como publicado con stock > 0.</div></div>
+<h3>Editar stock de un producto</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">En la lista de productos del panel, localizar el producto a modificar.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Hacer clic en el campo de stock editable o en el boton "Editar stock".</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">Ingresar el nuevo valor (entero >= 0, sin decimales).</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">Confirmar. El backend valida y actualiza atomicamente el stock en la BD.</div></div>
+<h3>Validaciones del backend al crear/editar producto</h3>
+<table>
+  <thead><tr><th>Campo</th><th>Regla</th><th>Error devuelto</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre</td><td>No vacio, unico en la BD</td><td>"Ya existe un producto con ese nombre."</td></tr>
+    <tr><td>Descripcion</td><td>No vacia</td><td>"La descripcion es obligatoria."</td></tr>
+    <tr><td>Precio</td><td>Numero mayor a 0</td><td>"El precio debe ser un numero mayor a 0."</td></tr>
+    <tr><td>Stock</td><td>Entero >= 0, sin decimales</td><td>"El stock debe ser un numero entero, sin decimales."</td></tr>
+    <tr><td>Publicado</td><td>0 o 1</td><td>"El valor de publicado debe ser 0 o 1."</td></tr>
+    <tr><td>Categoria</td><td>Debe existir o se crea automaticamente</td><td>"La categoria seleccionada no existe."</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s3-4">3.4 Gestion de Promociones y Ofertas</h2>
+<p>El modulo de ofertas permite crear descuentos temporales asociados a productos especificos con fechas de vigencia.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Seccion de gestion de ofertas y promociones en el panel admin]</div>
+  <div class="cs">Insertar captura de la pantalla de ofertas con listado de promociones activas y formulario de nueva oferta</div>
+</div>
+<h3>Datos de una oferta</h3>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>Descripcion</td><td>Texto</td><td>Nombre/descripcion de la oferta (ej: "Combo verano", "Descuento lunes").</td></tr>
+    <tr><td>Descuento</td><td>Porcentaje (%)</td><td>Porcentaje de descuento (ej: 15 para un 15% de descuento).</td></tr>
+    <tr><td>Fecha de inicio</td><td>Fecha/Hora</td><td>Cuando comienza a aplicarse. Por defecto: momento de creacion.</td></tr>
+    <tr><td>Fecha de finalizacion</td><td>Fecha/Hora</td><td>Cuando vence la oferta (campo obligatorio).</td></tr>
+    <tr><td>Producto</td><td>Seleccion</td><td>Producto al que se aplica (puede ser nulo para oferta general).</td></tr>
+  </tbody>
+</table>
+<h3>Acciones sobre ofertas</h3>
+<ul>
+  <li><strong>Crear oferta:</strong> Completar el formulario y guardar. La oferta aparece inmediatamente en la seccion del home.</li>
+  <li><strong>Editar oferta:</strong> Modificar descripcion, porcentaje o fechas de una oferta existente.</li>
+  <li><strong>Eliminar oferta:</strong> Eliminar definitivamente. No hay recuperacion posible.</li>
+</ul>
+
+<h2 id="s3-5">3.5 Control de Pedidos y Estados</h2>
+<p>El panel de pedidos es la seccion mas importante del dia a dia operativo. Permite ver pedidos entrantes en tiempo real, aceptarlos y cambiar su estado.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Panel de pedidos con lista de pedidos pendientes, datos del cliente y boton "Aceptar"]</div>
+  <div class="cs">Insertar captura del panel de gestion de pedidos mostrando un pedido en estado Pendiente</div>
+</div>
+<h3>Estados de un pedido</h3>
+<table>
+  <thead><tr><th>Estado</th><th>Descripcion</th><th>Quien lo asigna</th></tr></thead>
+  <tbody>
+    <tr><td>Pendiente</td><td>El cliente confirmo el pedido, aun no fue procesado por el admin.</td><td>Sistema automatico al crear el pedido.</td></tr>
+    <tr><td>Aceptado</td><td>El admin acepto el pedido. El comprobante se genera en este momento.</td><td>Administrador</td></tr>
+    <tr><td>Confirmado</td><td>Pedido confirmado por el local (preparacion avanzada).</td><td>Administrador</td></tr>
+    <tr><td>Preparando</td><td>El pedido esta siendo preparado en el local.</td><td>Administrador</td></tr>
+    <tr><td>Entregado</td><td>El pedido fue entregado o retirado por el cliente.</td><td>Administrador</td></tr>
+    <tr><td>Cancelado</td><td>Pedido cancelado. No se incluye en totales de ventas.</td><td>Administrador</td></tr>
+  </tbody>
+</table>
+<h3>Aceptar un pedido (flujo mas importante)</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">En el panel, ver los pedidos con estado <strong>"Pendiente"</strong> actualizados cada 5 segundos via SSE.</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Hacer clic en <strong>"Aceptar pedido"</strong>.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">El backend cambia el estado de "Pendiente" a <strong>"Aceptado"</strong> via transaccion.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">Se <strong>genera automaticamente el comprobante</strong> con todos los datos del pedido y del cliente.</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido">Si algun producto queda con stock menor o igual a 5, aparece una <strong>alerta de stock bajo</strong> inmediatamente.</div></div>
+<div class="paso"><div class="paso-num">6</div><div class="paso-contenido">El comprobante puede descargarse como <strong>PNG o PDF</strong> desde el modal que se abre automaticamente.</div></div>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span>El panel usa <strong>Server-Sent Events (SSE)</strong> para recibir actualizaciones automaticas. Cada 5 segundos el servidor envia la lista de pedidos activos. La conexion SSE se reconecta cada 60 segundos para evitar procesos zombie.</span></div>
+
+<h2 id="s3-6">3.6 Gestion de Usuarios y Clientes con Compras</h2>
+<p>El administrador puede ver informacion detallada de todos los clientes que han realizado compras, ordenados por monto total gastado.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Panel de clientes con compras: listado con nombre, monto total y compras expandibles]</div>
+  <div class="cs">Insertar captura de la seccion de clientes con compras en el dashboard</div>
+</div>
+<h3>Informacion visible de cada cliente</h3>
+<ul>
+  <li>Nombre completo, correo electronico, telefono, direccion y ciudad.</li>
+  <li>Total de compras realizadas (cantidad de pedidos no cancelados).</li>
+  <li>Total gastado acumulado en pesos.</li>
+  <li>Fecha de la ultima compra.</li>
+  <li>Detalle expandible de cada compra: fecha, total, estado, metodo de pago y lista de productos/sabores.</li>
+</ul>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span>Solo aparecen clientes con al menos un pedido en estado diferente a "Cancelado" o "Pendiente". Los pedidos cancelados no se contabilizan en las metricas.</span></div>
+
+<div class="salto"></div>
+
+<!-- SECCION 4 -->
+<h1 id="s4">4. Forma de Acceso y Gestion de Perfiles / Roles</h1>
+
+<h2 id="s4-1">4.1 Sistema de Autenticacion JWT</h2>
+<p>El sistema utiliza <strong>JSON Web Tokens (JWT)</strong> para gestionar las sesiones de forma segura y stateless. El token portado por el cliente contiene la identidad del usuario y su rol, verificados en cada peticion al backend.</p>
+<div class="flujo">FLUJO DE AUTENTICACION JWT
+================================
+
+[Cliente]          [Angular Frontend]      [Backend PHP]
+   |                      |                     |
+   |-- Ingresa credenciales ->                  |
+   |                      |-- POST /login ------>|
+   |                      |    Valida correo     |
+   |                      |    Bcrypt verify     |
+   |                      |<-- JWT + datos -------|
+   |                      |                     |
+   |                      | Guarda en           |
+   |                      | sessionStorage      |
+   |                      |                     |
+   |                      |-- Peticion + JWT --->|
+   |                      |   Bearer Token       |
+   |                      |<-- Datos si valido --|
+</div>
+<h3>Vida util del token JWT</h3>
+<ul>
+  <li>El token se guarda en <code>sessionStorage</code> del navegador.</li>
+  <li>Persiste mientras la pestana/navegador este abierto.</li>
+  <li>Se elimina al cerrar el navegador (el usuario debera iniciar sesion nuevamente).</li>
+  <li>No es accesible desde JavaScript de otros dominios (proteccion basica XSS).</li>
+</ul>
+
+<h2 id="s4-2">4.2 Comparativa de Permisos por Rol</h2>
+<table>
+  <thead><tr><th>Funcionalidad</th><th>Publico (sin sesion)</th><th>Cliente</th><th>Administrador</th></tr></thead>
+  <tbody>
+    <tr><td>Ver home y catalogo</td><td>Si</td><td>Si</td><td>Si</td></tr>
+    <tr><td>Ver precios</td><td>No</td><td>Si</td><td>Si</td></tr>
+    <tr><td>Registrarse</td><td>Si</td><td>N/A</td><td>N/A</td></tr>
+    <tr><td>Iniciar sesion</td><td>Si</td><td>N/A</td><td>N/A</td></tr>
+    <tr><td>Agregar al carrito</td><td>No</td><td>Si</td><td>No (rol incorrecto)</td></tr>
+    <tr><td>Realizar pedidos</td><td>No</td><td>Si</td><td>No</td></tr>
+    <tr><td>Ver historial de pedidos</td><td>No</td><td>Si (propios)</td><td>Si (todos)</td></tr>
+    <tr><td>Descargar comprobantes</td><td>No</td><td>Si (propios)</td><td>Si (todos)</td></tr>
+    <tr><td>Acceder a /admin</td><td>No</td><td>No (redirige al home)</td><td>Si</td></tr>
+    <tr><td>Crear/Editar productos</td><td>No</td><td>No</td><td>Si</td></tr>
+    <tr><td>Modificar stock</td><td>No</td><td>No</td><td>Si</td></tr>
+    <tr><td>Aceptar/cambiar estado pedidos</td><td>No</td><td>No</td><td>Si</td></tr>
+    <tr><td>Ver metricas y reportes</td><td>No</td><td>No</td><td>Si</td></tr>
+    <tr><td>Gestionar ofertas</td><td>No</td><td>No</td><td>Si</td></tr>
+    <tr><td>Ver datos de todos los clientes</td><td>No</td><td>No</td><td>Si</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s4-3">4.3 Guards de Angular y Proteccion de Rutas</h2>
+<p>El frontend Angular implementa tres guards que protegen el acceso a secciones restringidas:</p>
+<table>
+  <thead><tr><th>Guard</th><th>Aplica a rutas</th><th>Comportamiento</th></tr></thead>
+  <tbody>
+    <tr><td><code>adminGuard</code></td><td>/admin, /dashboard, /cargar-productos</td><td>Si el usuario no es Administrador autenticado → redirige al login.</td></tr>
+    <tr><td><code>authGuard</code></td><td>Rutas que requieren autenticacion general</td><td>Si el usuario no esta autenticado → redirige al login.</td></tr>
+    <tr><td><code>clienteGuard</code></td><td>Rutas exclusivas de clientes</td><td>Si el rol no es "Cliente" → redirige segun corresponda.</td></tr>
+  </tbody>
+</table>
+<div class="alerta alerta-aviso"><span class="alerta-icono">⚠️</span><span><strong>Doble capa de seguridad:</strong> Los guards de Angular son la primera capa (frontend). La segunda capa se implementa en cada endpoint del backend PHP, que valida el token JWT y el rol en la BD antes de ejecutar cualquier operacion sensible. Incluso si alguien accede directamente a la API, no puede operar sin permisos.</span></div>
+
+<h2 id="s4-4">4.4 Cambio de Rol — Procedimiento</h2>
+<p>El cambio de rol solo puede realizarse directamente en la base de datos via phpMyAdmin o cliente MySQL. No existe interfaz grafica para esta operacion.</p>
+<h3>Pasos para cambiar el rol de un usuario a Administrador</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">Abrir phpMyAdmin en <code>http://localhost/phpmyadmin</code></div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">Seleccionar la base de datos <strong>heladeriajera</strong>.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">Ir a la tabla <strong>usuarios</strong>.</div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido">Encontrar el usuario por correo y hacer clic en "Editar".</div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido">Cambiar el campo <code>rol</code> de "Cliente" a "Administrador" y guardar.</div></div>
+<div class="paso"><div class="paso-num">6</div><div class="paso-contenido">El usuario debe cerrar sesion y volver a iniciar para que el cambio tome efecto.</div></div>
+<pre>-- Consulta SQL para cambiar el rol de un usuario
+UPDATE usuarios
+SET rol = 'Administrador'
+WHERE correo = 'correo@ejemplo.com';
+
+-- Verificar el cambio
+SELECT id_usuario, nombre, apellido, correo, rol
+FROM usuarios
+WHERE correo = 'correo@ejemplo.com';</pre>
+
+<div class="salto"></div>
+<!-- SECCION 5 -->
+<h1 id="s5">5. Generacion de Facturas y Comprobantes</h1>
+
+<h2 id="s5-1">5.1 Flujo Completo de Generacion</h2>
+<p>El sistema genera comprobantes de tipo "X" (sin discriminacion de IVA) automaticamente cuando el administrador acepta un pedido. El proceso esta completamente automatizado y no requiere ninguna accion adicional del usuario.</p>
+<div class="flujo">FLUJO DE GENERACION DE COMPROBANTE
+====================================
+
+[Cliente confirma pedido]
+        |
+        v
+[Estado: PENDIENTE] — Admin ve el pedido en el panel (SSE)
+        |
+        v
+[Admin hace clic en "Aceptar pedido"]
+        |
+        v
+Backend PHP — pedidos.php?action=aceptar&id=N
+  1. BEGIN TRANSACTION
+  2. UPDATE pedidos SET estado = 'Aceptado' WHERE id_pedido = N AND estado = 'Pendiente'
+  3. COMMIT
+  4. Construye objeto factura:
+       - Datos del pedido (total, metodo_pago, alias_pago, fecha)
+       - Datos del cliente (nombre, apellido, correo, telefono, cuil, direccion, ciudad)
+       - Items del detalle (codigo, descripcion, cantidad, precio_unitario, descuento, importe)
+       - Calculos: subtotal, descuento_total, IVA=0, total
+  5. Verifica stock <= 5 en items del pedido → genera alertas
+  6. Devuelve JSON { status, factura, alertas_stock_bajo }
+        |
+        v
+Angular — recibe los datos de la factura
+  - Renderiza el componente <comprobante> en un modal
+  - Muestra alertas de stock si las hay
+  - Botones: Descargar PNG / Descargar PDF / Cerrar
+</div>
+
+<h2 id="s5-2">5.2 Estructura del Comprobante Imprimible</h2>
+<p>El comprobante sigue el formato estandar argentino tipo X, con diseno formal en blanco y negro apto para impresion en A4.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Comprobante tipo X generado por el sistema — Vista completa del modal]</div>
+  <div class="cs">Insertar captura del modal del comprobante tras aceptar un pedido real. Mostrar el comprobante completo con encabezado, datos del cliente, tabla de productos y totales</div>
+</div>
+<h3>Secciones del comprobante (formato tipo X argentino)</h3>
+<table>
+  <thead><tr><th>Seccion</th><th>Contenido</th><th>Ubicacion</th></tr></thead>
+  <tbody>
+    <tr><td>Encabezado izquierdo</td><td>Datos del emisor: nombre del negocio "Helados Jera", actividad, domicilio fiscal.</td><td>Superior izquierda</td></tr>
+    <tr><td>Letra del comprobante</td><td>Gran letra "X" (comprobante sin discriminar IVA, en recuadro negro de 100x100px).</td><td>Superior centro</td></tr>
+    <tr><td>Encabezado derecho</td><td>Numero de comprobante formateado a 8 digitos (ej: 00000042), fecha de emision, condicion de venta.</td><td>Superior derecha</td></tr>
+    <tr><td>Datos del cliente</td><td>Nombre y apellido, CUIL, correo, telefono, direccion y ciudad.</td><td>Franja central superior</td></tr>
+    <tr><td>Tabla de productos</td><td>Columnas: Cant | Codigo | Descripcion | Precio Unit. | Descuento | Importe</td><td>Cuerpo central</td></tr>
+    <tr><td>Totales</td><td>Subtotal, Descuento total, IVA (0,00), Total a pagar en negrita destacado.</td><td>Inferior derecha</td></tr>
+    <tr><td>Metodo de pago</td><td>"Efectivo" o "Alias: [alias ingresado]"</td><td>Inferior izquierda — Nota</td></tr>
+    <tr><td>Firmas</td><td>Dos espacios con linea: "Firma del vendedor" y "Firma del comprador/conformidad".</td><td>Pie del comprobante</td></tr>
+  </tbody>
+</table>
+<h3>Tipografia y estilos del comprobante</h3>
+<ul>
+  <li>Fuente principal: <strong>Inter</strong> (Google Fonts) — tipografia formal y moderna.</li>
+  <li>Fuente monoespaciada: <strong>Source Code Pro</strong> — para numeros, codigos y la letra X.</li>
+  <li>Fondo: blanco (#ffffff) — apto para impresion directa.</li>
+  <li>Bordes en negro (#222222) — formato formal tipo factura.</li>
+  <li>Ancho fijo: 900px — optimizado para impresion en A4.</li>
+</ul>
+
+<h2 id="s5-3">5.3 Descarga como PNG y PDF</h2>
+<h3>Descargar como PNG</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">En el modal del comprobante, hacer clic en el boton <strong>"Descargar PNG"</strong> (gradiente violeta-morado).</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">La libreria <strong>html2canvas</strong> captura el elemento HTML del comprobante como imagen de alta resolucion.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">El archivo se descarga automaticamente con nombre <code>comprobante-00000042.png</code></div></div>
+<h3>Descargar como PDF</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido">En el modal, hacer clic en el boton <strong>"Descargar PDF"</strong> (gradiente naranja-amarillo).</div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido">La libreria <strong>jsPDF</strong> convierte el comprobante renderizado a formato PDF estandar.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido">El archivo se descarga automaticamente con nombre <code>comprobante-00000042.pdf</code></div></div>
+<div class="alerta alerta-nota"><span class="alerta-icono">💡</span><span><strong>Consejo de impresion:</strong> Para mejor calidad, descargar en <strong>PDF</strong> e imprimir desde el visor PDF del sistema operativo con tamano A4 y margenes minimos. El PNG tiene la mas alta resolucion para archivado digital.</span></div>
+
+<h2 id="s5-4">5.4 Datos Incluidos en el Comprobante</h2>
+<p>El backend construye el comprobante consultando la base de datos en el momento de la aceptacion. Los datos nunca vienen del frontend para evitar manipulaciones.</p>
+<h3>Datos del pedido</h3>
+<ul>
+  <li><strong>Numero de comprobante:</strong> ID del pedido formateado a 8 digitos con ceros a la izquierda.</li>
+  <li><strong>Fecha:</strong> Fecha y hora de creacion del pedido registrada en la BD.</li>
+  <li><strong>Metodo de pago:</strong> "Efectivo" o "Alias" con el alias correspondiente.</li>
+  <li><strong>Items:</strong> Por cada linea: codigo de producto, descripcion (nombre), cantidad, precio unitario, descuento e importe.</li>
+  <li><strong>Subtotal:</strong> Suma de (precio_unitario x cantidad) por cada item.</li>
+  <li><strong>Descuento total:</strong> Suma de todos los descuentos aplicados.</li>
+  <li><strong>IVA:</strong> 0,00 (exento — comprobante tipo X).</li>
+  <li><strong>Total:</strong> Monto final del pedido segun la BD.</li>
+</ul>
+<h3>Datos del cliente incluidos</h3>
+<ul>
+  <li>Nombre y apellido completos (de la tabla usuarios).</li>
+  <li>Correo electronico registrado.</li>
+  <li>Telefono de contacto.</li>
+  <li>CUIL (si fue completado en el perfil, de lo contrario aparece "-").</li>
+  <li>Direccion y ciudad de entrega/facturacion.</li>
+</ul>
+
+<div class="salto"></div>
+
+<!-- SECCION 6 -->
+<h1 id="s6">6. Flujo de Inventario y Alertas de Stock</h1>
+
+<h2 id="s6-1">6.1 Ciclo de Vida del Stock</h2>
+<p>El sistema gestiona el inventario de forma completamente automatica y segura. El stock nunca puede quedar en valores negativos gracias a las validaciones en multiples capas.</p>
+<div class="flujo">CICLO DE VIDA DEL STOCK
+========================
+
+[Admin carga producto con stock inicial N]
+         |
+         v
+[Producto publicado en catalogo del cliente]
+         |
+         |-- Cliente agrega al carrito
+         |   -> NO descuenta stock (el carrito no reserva stock)
+         |   -> Valida que cantidad <= stock disponible
+         |
+         |-- Cliente confirma pedido
+         |   Backend - Transaccion atomica:
+         |   1. Pre-valida stock de cada item
+         |   2. INSERT INTO pedidos ...
+         |   3. INSERT INTO detallepedido ... (por cada item)
+         |   4. UPDATE productos SET stock = stock - :cantidad
+         |      WHERE id_producto = :id AND stock >= :cantidad
+         |      (Si rowCount = 0 -> ROLLBACK - race condition detectada)
+         |   5. DELETE FROM carrito WHERE id_usuario = ...
+         |   6. COMMIT
+         |
+         |-- Admin acepta pedido
+         |   -> Genera comprobante
+         |   -> Verifica si stock restante <= 5 -> ALERTA
+         |
+         |-- Admin actualiza stock manualmente
+             -> PUT /backend/productos.php con nuevo valor
+             -> Validaciones: entero >= 0, sin decimales
+</div>
+<h3>Puntos clave del manejo de stock</h3>
+<table>
+  <thead><tr><th>Punto del flujo</th><th>Comportamiento</th><th>Importancia</th></tr></thead>
+  <tbody>
+    <tr><td>Carrito</td><td>Agregar al carrito NO reserva ni descuenta stock en la BD.</td><td>El stock fisico solo se descuenta al confirmar el pedido.</td></tr>
+    <tr><td>Confirmacion</td><td>La transaccion verifica el stock en tiempo real antes de descontarlo.</td><td>Previene vender mas unidades de las disponibles.</td></tr>
+    <tr><td>Concurrencia</td><td>UPDATE usa AND stock >= cantidad para prevenir race conditions.</td><td>Funciona correctamente aunque dos clientes compren el mismo producto al mismo tiempo.</td></tr>
+    <tr><td>Validacion frontend</td><td>El componente del carrito valida contra el stock del item.</td><td>Primera capa de proteccion antes de llegar al backend.</td></tr>
+    <tr><td>Validacion backend</td><td>El endpoint re-valida stock al crear el pedido.</td><td>Segunda capa: impide que datos manipulados del frontend generen stock negativo.</td></tr>
+    <tr><td>Stock minimo</td><td>El stock nunca puede ser negativo (validado en frontend y backend).</td><td>Consistencia del inventario garantizada.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s6-2">6.2 Alertas Automaticas de Stock Bajo</h2>
+<p>Cuando el administrador acepta un pedido, el sistema verifica automaticamente el stock restante de cada producto involucrado. Si alguno queda con 5 o menos unidades, se genera una alerta inmediata.</p>
+<div class="cap">
+  <div class="ci">📸</div>
+  <div class="ct">[CAPTURA — Alerta de stock bajo apareciendo tras aceptar un pedido]</div>
+  <div class="cs">Insertar captura de la alerta de stock bajo mostrando nombre del producto y stock restante</div>
+</div>
+<h3>Niveles de stock y comportamiento</h3>
+<table>
+  <thead><tr><th>Nivel de Stock</th><th>Indicador en el Panel Admin</th><th>Indicador en el Catalogo</th><th>Accion Recomendada</th></tr></thead>
+  <tbody>
+    <tr><td>stock &gt; 5</td><td>Normal — sin alertas</td><td>Boton "Agregar al carrito" activo</td><td>Ninguna accion urgente.</td></tr>
+    <tr><td>1 &lt;= stock &lt;= 5</td><td>Alerta de stock bajo al aceptar pedido</td><td>Boton activo (mientras sea &gt; 0)</td><td>Reabastecer a la brevedad.</td></tr>
+    <tr><td>stock = 0</td><td>Marca "Sin stock" en lista de productos</td><td>Boton deshabilitado — "Sin stock"</td><td>Actualizar stock o despublicar.</td></tr>
+  </tbody>
+</table>
+<h3>Que hace el sistema cuando stock = 0</h3>
+<ul>
+  <li>El endpoint <code>GET /productos.php?publicados=1</code> excluye automaticamente productos con stock = 0 (filtro <code>AND p.stock &gt; 0</code>).</li>
+  <li>Los clientes no pueden ver ni agregar al carrito productos sin stock.</li>
+  <li>El administrador sigue viendo el producto en su panel con indicador de sin stock.</li>
+  <li>El boton "Agregar al carrito" aparece deshabilitado con leyenda "Sin stock".</li>
+</ul>
+
+<h2 id="s6-3">6.3 Transacciones Atomicas y Concurrencia</h2>
+<p>El sistema maneja correctamente situaciones donde multiples clientes intentan comprar el mismo producto al mismo tiempo.</p>
+<h3>Mecanismo anti-race-condition</h3>
+<pre>-- UPDATE atomico: solo descuenta si hay suficiente stock
+UPDATE productos
+SET stock = stock - :cantidad
+WHERE id_producto = :id_producto
+  AND stock >= :cantidad_check;
+
+-- Si rowCount() = 0:
+--   El stock fue insuficiente (otro cliente compro antes)
+--   Se hace ROLLBACK de TODA la transaccion
+--   El cliente recibe error 409: "Stock insuficiente al momento de confirmar"</pre>
+<p>Esto garantiza que aunque dos clientes confirmen el ultimo producto exactamente al mismo tiempo, solo uno recibira confirmacion. El otro recibira un mensaje de error claro informando el problema.</p>
+
+<h2 id="s6-4">6.4 Publicacion y Ocultado de Productos</h2>
+<p>El campo <code>publicado</code> controla si un producto aparece en el catalogo del cliente:</p>
+<table>
+  <thead><tr><th>publicado</th><th>stock</th><th>Visible para clientes</th><th>Visible para admins</th></tr></thead>
+  <tbody>
+    <tr><td>1 (publicado)</td><td>> 0</td><td>Si — con precio y boton activo</td><td>Si</td></tr>
+    <tr><td>1 (publicado)</td><td>= 0</td><td>No (filtrado: AND p.stock > 0)</td><td>Si (con marca "sin stock")</td></tr>
+    <tr><td>0 (no publicado)</td><td>cualquier valor</td><td>No</td><td>Si (con marca "no publicado")</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s6-5">6.5 Productos Destacados</h2>
+<p>El campo <code>es_destacado</code> controla si un producto aparece en la seccion especial del home:</p>
+<ul>
+  <li><strong>es_destacado = 1:</strong> Aparece en la seccion de destacados de la pantalla de inicio (home).</li>
+  <li><strong>es_destacado = 0:</strong> Solo aparece en el catalogo de productos, no en el home.</li>
+  <li>Ambos campos (<code>publicado</code> y <code>es_destacado</code>) se pueden cambiar con un solo clic desde el panel admin, sin editar el producto completo.</li>
+  <li>Un producto destacado tambien debe estar publicado y tener stock > 0 para aparecer en el home.</li>
+</ul>
+
+<div class="salto"></div>
+<!-- SECCION 7 -->
+<h1 id="s7">7. Arquitectura Tecnica del Sistema</h1>
+
+<h2 id="s7-1">7.1 Diagrama de Capas</h2>
+<div class="flujo">ARQUITECTURA DEL SISTEMA — TRES CAPAS
+========================================
+
+CAPA DE PRESENTACION (Angular 21 SPA — Puerto 4200)
+---------------------------------------------------
+Modulos:   Home | Productos | Login | Admin | Carrito | Comprobante
+Servicios: AuthService | CarritoService | PedidoService | ProductoService
+Guards:    adminGuard | authGuard | clienteGuard
+               |
+               |  HTTP REST + SSE
+               |  (Proxy Angular -> XAMPP en dev)
+               v
+CAPA DE NEGOCIO (PHP 8 — API REST pura)
+-----------------------------------------
+http://localhost/Jera/backend/
+  login.php         — Autenticacion JWT
+  registro.php      — Alta de nuevos usuarios
+  forgot-password.php — Recuperacion de contrasena (PHPMailer)
+  reset-password.php  — Cambio de contrasena con token
+  productos.php     — ABM de productos + control publicado/stock/destacado
+  carrito.php       — CRUD carrito del cliente
+  pedidos.php       — Crear pedidos + SSE tiempo real + aceptar + facturas
+  ofertas.php       — CRUD de ofertas/promociones
+  resumen-general.php — Metricas del dashboard
+  usuarios-compras.php — Clientes con historial de compras
+  auth_helper.php   — Generacion y validacion de tokens JWT
+  conexion.php      — Conexion PDO a MariaDB
+               |
+               |  PDO (PHP Data Objects)
+               |  Driver: pdo_mysql
+               v
+CAPA DE DATOS (MariaDB 10.4)
+------------------------------
+Base de datos: heladeriajera
+Tablas: usuarios | productos | categorias | pedidos
+        detallepedido | ofertas | facturas | carrito
+</div>
+
+<h2 id="s7-2">7.2 Esquema de Base de Datos</h2>
+<p>La base de datos <code>heladeriajera</code> esta compuesta por 8 tablas interrelacionadas:</p>
+
+<div class="db-h">Tabla: usuarios</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_usuario</td><td>INT PK AUTO_INCREMENT</td><td>Identificador unico del usuario</td></tr>
+    <tr><td>nombre</td><td>VARCHAR(60) NOT NULL</td><td>Nombre del usuario</td></tr>
+    <tr><td>apellido</td><td>VARCHAR(50) NOT NULL</td><td>Apellido del usuario</td></tr>
+    <tr><td>correo</td><td>VARCHAR(100) UNIQUE NOT NULL</td><td>Email — sirve como login, debe ser unico</td></tr>
+    <tr><td>contrasena</td><td>VARCHAR(255) NOT NULL</td><td>Hash Bcrypt de la contrasena</td></tr>
+    <tr><td>telefono</td><td>VARCHAR(20) NOT NULL</td><td>Telefono de contacto</td></tr>
+    <tr><td>cuil</td><td>VARCHAR(16) NOT NULL</td><td>CUIL del usuario</td></tr>
+    <tr><td>direccion</td><td>VARCHAR(100) NOT NULL</td><td>Direccion postal</td></tr>
+    <tr><td>ciudad</td><td>VARCHAR(60) NOT NULL</td><td>Ciudad de residencia</td></tr>
+    <tr><td>rol</td><td>ENUM('Administrador','Cliente') NOT NULL</td><td>Rol del usuario en el sistema</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: productos</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_producto</td><td>INT PK AUTO_INCREMENT</td><td>Identificador unico del producto</td></tr>
+    <tr><td>nombre</td><td>VARCHAR(100) UNIQUE NOT NULL</td><td>Nombre del producto (debe ser unico)</td></tr>
+    <tr><td>descripcion</td><td>VARCHAR(500)</td><td>Descripcion del producto</td></tr>
+    <tr><td>precio</td><td>DECIMAL(10,2) NOT NULL DEFAULT 0.00</td><td>Precio de venta en pesos argentinos</td></tr>
+    <tr><td>stock</td><td>INT NOT NULL DEFAULT 0</td><td>Unidades disponibles en inventario</td></tr>
+    <tr><td>publicado</td><td>TINYINT(1) DEFAULT 1</td><td>0=oculto al cliente, 1=visible en catalogo</td></tr>
+    <tr><td>es_destacado</td><td>TINYINT(1) DEFAULT 0</td><td>0=normal, 1=aparece en seccion destacada del home</td></tr>
+    <tr><td>id_categoria</td><td>INT FK -> categorias</td><td>Categoria a la que pertenece el producto</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: categorias</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_categoria</td><td>INT PK AUTO_INCREMENT</td><td>Identificador unico de la categoria</td></tr>
+    <tr><td>nombre</td><td>VARCHAR(100) UNIQUE NOT NULL</td><td>Nombre de la subcategoria (ej: "Palitos", "Potes")</td></tr>
+    <tr><td>descripcion</td><td>VARCHAR(500)</td><td>Descripcion de la categoria</td></tr>
+    <tr><td>categoria_padre</td><td>VARCHAR(100)</td><td>Categoria padre (ej: "Especialidades")</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: pedidos</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_pedido</td><td>INT PK AUTO_INCREMENT</td><td>Identificador unico del pedido</td></tr>
+    <tr><td>id_usuario</td><td>INT FK -> usuarios</td><td>Cliente que realizo el pedido</td></tr>
+    <tr><td>fecha</td><td>DATETIME DEFAULT current_timestamp()</td><td>Fecha y hora de creacion del pedido</td></tr>
+    <tr><td>total</td><td>DECIMAL(10,2) NOT NULL DEFAULT 0.00</td><td>Total del pedido en pesos</td></tr>
+    <tr><td>estado</td><td>ENUM('Pendiente','Aceptado','Confirmado','Preparando','Entregado','Cancelado')</td><td>Estado actual del pedido</td></tr>
+    <tr><td>metodo_pago</td><td>ENUM('Efectivo','Alias')</td><td>Forma de pago elegida por el cliente</td></tr>
+    <tr><td>alias_pago</td><td>VARCHAR(100) NULL</td><td>Alias de transferencia (solo si metodo_pago = 'Alias')</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: detallepedido</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_detalle_pedido</td><td>INT PK AUTO_INCREMENT</td><td>Identificador del detalle</td></tr>
+    <tr><td>id_pedido</td><td>INT FK -> pedidos</td><td>Pedido al que pertenece esta linea</td></tr>
+    <tr><td>id_producto</td><td>INT FK -> productos</td><td>Producto vendido en esta linea</td></tr>
+    <tr><td>cantidad</td><td>INT NOT NULL</td><td>Cantidad de unidades vendidas</td></tr>
+    <tr><td>precio_unitario</td><td>DECIMAL(10,2)</td><td>Precio del producto al momento de la venta</td></tr>
+    <tr><td>descuento</td><td>DECIMAL(10,2) DEFAULT 0.00</td><td>Descuento aplicado en esta linea</td></tr>
+    <tr><td>subtotal</td><td>DECIMAL(10,2)</td><td>precio_unitario x cantidad - descuento</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: ofertas</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_oferta</td><td>INT PK AUTO_INCREMENT</td><td>Identificador unico de la oferta</td></tr>
+    <tr><td>descripcion</td><td>VARCHAR(500)</td><td>Descripcion de la promocion</td></tr>
+    <tr><td>descuento</td><td>DECIMAL(5,2) NOT NULL</td><td>Porcentaje de descuento (ej: 15.00 = 15%)</td></tr>
+    <tr><td>fecha_inicio</td><td>DATETIME DEFAULT current_timestamp()</td><td>Fecha y hora de inicio de la oferta</td></tr>
+    <tr><td>fecha_final</td><td>DATETIME NOT NULL</td><td>Fecha y hora de vencimiento de la oferta</td></tr>
+    <tr><td>id_producto</td><td>INT FK -> productos (NULL)</td><td>Producto al que aplica (NULL = oferta general)</td></tr>
+  </tbody>
+</table>
+
+<div class="db-h">Tabla: carrito</div>
+<table>
+  <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td>id_carrito</td><td>INT PK AUTO_INCREMENT</td><td>Identificador del item del carrito</td></tr>
+    <tr><td>id_usuario</td><td>INT FK -> usuarios</td><td>Usuario propietario del carrito</td></tr>
+    <tr><td>id_producto</td><td>INT FK -> productos</td><td>Producto en el carrito</td></tr>
+    <tr><td>cantidad</td><td>INT NOT NULL</td><td>Cantidad deseada</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s7-3">7.3 Endpoints REST del Backend</h2>
+<table>
+  <thead><tr><th>Metodo</th><th>Endpoint</th><th>Rol Requerido</th><th>Descripcion</th></tr></thead>
+  <tbody>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/login.php</td><td>Publico</td><td>Iniciar sesion — devuelve token JWT y datos del usuario</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/registro.php</td><td>Publico</td><td>Registrar nuevo usuario con rol Cliente</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/forgot-password.php</td><td>Publico</td><td>Solicitar email de recuperacion de contrasena</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/reset-password.php</td><td>Publico</td><td>Establecer nueva contrasena con token de recuperacion</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/productos.php?publicados=1</td><td>Cliente</td><td>Lista de productos publicados con stock > 0 (con precios)</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/productos.php</td><td>Admin</td><td>Todos los productos incluyendo no publicados</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/productos.php?categorias=1</td><td>Admin</td><td>Lista de todas las categorias disponibles</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/productos.php</td><td>Admin</td><td>Crear nuevo producto con todas sus propiedades</td></tr>
+    <tr><td><span class="api-method put">PUT</span></td><td>/backend/productos.php</td><td>Admin</td><td>Actualizar stock / publicado / es_destacado de un producto</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/carrito.php?id_usuario=N</td><td>Cliente</td><td>Obtener todos los items del carrito del usuario N</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/carrito.php</td><td>Cliente</td><td>Agregar producto al carrito o acumular cantidad</td></tr>
+    <tr><td><span class="api-method put">PUT</span></td><td>/backend/carrito.php</td><td>Cliente</td><td>Actualizar cantidad de un item especifico del carrito</td></tr>
+    <tr><td><span class="api-method delete">DELETE</span></td><td>/backend/carrito.php</td><td>Cliente</td><td>Eliminar un item del carrito o vaciarlo completo</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/pedidos.php</td><td>Cliente</td><td>Crear nuevo pedido — descuenta stock atomicamente</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/pedidos.php?estado=X</td><td>Admin</td><td>Listar pedidos filtrados por estado o todos</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/pedidos.php?stream=1</td><td>Admin</td><td>SSE: stream de pedidos en tiempo real (reconecta cada 60s)</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/pedidos.php?action=aceptar&amp;id=N</td><td>Admin</td><td>Aceptar pedido y generar comprobante con datos completos</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/pedidos.php?action=factura&amp;id=N</td><td>Admin/Cliente</td><td>Consultar datos del comprobante de un pedido</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/ofertas.php</td><td>Publico</td><td>Listar todas las ofertas (precios solo si autenticado)</td></tr>
+    <tr><td><span class="api-method post">POST</span></td><td>/backend/ofertas.php</td><td>Admin</td><td>Crear nueva oferta con producto y fechas</td></tr>
+    <tr><td><span class="api-method put">PUT</span></td><td>/backend/ofertas.php</td><td>Admin</td><td>Editar oferta existente</td></tr>
+    <tr><td><span class="api-method delete">DELETE</span></td><td>/backend/ofertas.php</td><td>Admin</td><td>Eliminar oferta permanentemente</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/resumen-general.php?mes=M&amp;anio=A</td><td>Admin</td><td>Metricas del dashboard filtradas por mes y anio</td></tr>
+    <tr><td><span class="api-method get">GET</span></td><td>/backend/usuarios-compras.php</td><td>Admin</td><td>Clientes con historial de compras y metricas acumuladas</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s7-4">7.4 Instalacion y Configuracion del Entorno</h2>
+<h3>Requisitos previos</h3>
+<ul>
+  <li>XAMPP instalado con Apache y MySQL activos.</li>
+  <li>Node.js 18+ y npm instalados.</li>
+  <li>Angular CLI 21: <code>npm install -g @angular/cli</code></li>
+</ul>
+<h3>Pasos de instalacion paso a paso</h3>
+<div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Copiar el proyecto en XAMPP:</strong> Colocar la carpeta del proyecto en <code>C:\xampp\htdocs\Jera\</code></div></div>
+<div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Crear la base de datos:</strong> Abrir phpMyAdmin → Crear BD <code>heladeriajera</code> → Importar <code>backend/heladeriajera.sql</code>. Luego ejecutar los scripts de migracion adicionales: <code>stock_publicado_migration.sql</code>, <code>es_destacado_migration.sql</code>, <code>migration_pedidos_metodo_pago.sql</code>, <code>carrito_create_table.sql</code>.</div></div>
+<div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Configurar el entorno local:</strong> Copiar <code>.env.example</code> a <code>.env.local</code> y editar:
+<pre>BACKEND_TARGET=http://localhost/Jera
+BACKEND_PATH_PREFIX=/backend</pre></div></div>
+<div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Instalar dependencias de Node:</strong>
+<pre>cd d:\Descargas\Jera
+npm install</pre></div></div>
+<div class="paso"><div class="paso-num">5</div><div class="paso-contenido"><strong>Iniciar el servidor de desarrollo Angular:</strong>
+<pre>npm start
+# equivalente a:
+ng serve --open</pre></div></div>
+<div class="paso"><div class="paso-num">6</div><div class="paso-contenido"><strong>Verificar:</strong> Abrir <code>http://localhost:4200/</code> en el navegador. Verificar conexion al backend en <code>http://localhost/Jera/backend/test_conexion.php</code></div></div>
+<div class="alerta alerta-nota"><span class="alerta-icono">ℹ️</span><span><strong>Entorno de desarrollo vs produccion:</strong> En produccion, compilar con <code>ng build --configuration=production</code> y servir los archivos de la carpeta <code>dist/</code> con Apache. El backend PHP permanece igual.</span></div>
+
+<div class="salto"></div>
+<!-- SECCION 8 TROUBLESHOOTING -->
+<h1 id="s8">8. Resolucion de Problemas Frecuentes (FAQ / Troubleshooting)</h1>
+<p>Esta seccion documenta los problemas mas comunes con sus causas y soluciones detalladas. Usar el indice de la seccion para navegar rapidamente al problema especifico.</p>
+
+<h2 id="s8-1">8.1 Problemas de Acceso y Autenticacion</h2>
+
+<div class="prob">
+  <div class="prob-h">P-01: "Usuario no encontrado" al intentar iniciar sesion</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El correo electronico ingresado no esta registrado en el sistema, o fue escrito con un error tipografico (espacio extra, letra erronea, dominio incorrecto).</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Verificar que el correo este escrito correctamente, sin espacios ni caracteres extra.</li>
+      <li>Si no recuerda que correo uso, contactar al administrador para que revise la tabla <code>usuarios</code> en phpMyAdmin.</li>
+      <li>Si nunca se registro, usar el formulario de registro para crear una cuenta nueva.</li>
+      <li>Verificar que el correo no tenga mayusculas inesperadas (el sistema es insensible a mayusculas, pero un espacio puede causar fallas).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-02: "Contrasena incorrecta" aunque se ingrese la contrasena correcta</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable 1: Bloq Mayus activo. Causa probable 2: La contrasena almacenada en BD no es un hash Bcrypt valido (texto plano o MD5). Causa probable 3: Se cambio la contrasena y el usuario usa la anterior.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Verificar que el Bloq Mayus (Caps Lock) este desactivado.</li>
+      <li>Usar la funcion <strong>Recuperar contrasena</strong> para establecer una nueva contrasena valida.</li>
+      <li>Si es un problema de hash en la BD: el administrador debe generar un nuevo hash Bcrypt y actualizar la tabla usuarios. Ejecutar en phpMyAdmin: <code>UPDATE usuarios SET contrasena = password_hash('nueva_clave', PASSWORD_DEFAULT) WHERE correo = '...'</code></li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-03: Al acceder a /admin el sistema redirige al home sin mostrar error</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El usuario tiene rol "Cliente" en la BD, no "Administrador". El adminGuard de Angular rechaza el acceso silenciosamente y redirige.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>Abrir phpMyAdmin → tabla <code>usuarios</code>.</li>
+      <li>Encontrar el usuario por correo y cambiar el campo <code>rol</code> a <code>Administrador</code>.</li>
+      <li>El usuario debe cerrar sesion y volver a iniciarla para que el token JWT se regenere con el rol correcto.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-04: La sesion se cierra sola al recargar la pagina</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El token JWT se guarda en sessionStorage, que se borra cuando se cierra la pestana del navegador. Este es el comportamiento esperado por diseno de seguridad.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>Este comportamiento es intencional. El usuario debe iniciar sesion nuevamente despues de cerrar el navegador.</li>
+      <li>Para mayor persistencia: no cerrar el navegador entre usos (mantener la pestana abierta).</li>
+      <li>Si se requiere persistencia entre sesiones del navegador, el equipo de desarrollo puede modificar AuthService para usar <code>localStorage</code> en lugar de <code>sessionStorage</code>, entendiendo que reduce la seguridad.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-05: No llega el correo de recuperacion de contrasena</div>
+  <div class="prob-b">
+    <p class="prob-c">Causas probables: El correo cayo en Spam. PHPMailer no esta configurado correctamente. El servidor SMTP esta bloqueado o las credenciales son incorrectas.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Revisar la carpeta de <strong>Correo no deseado / Spam</strong> en el cliente de email.</li>
+      <li>Esperar hasta 5 minutos (puede haber demora en el servidor SMTP).</li>
+      <li>El administrador debe revisar la configuracion SMTP en <code>forgot-password.php</code>: verificar servidor, puerto, usuario y contrasena del servidor de correo.</li>
+      <li>Si el entorno es de desarrollo local (XAMPP), SMTP puede estar bloqueado. Probar con un relay SMTP como Gmail o SendGrid.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="s8-2">8.2 Problemas con el Carrito y Pedidos</h2>
+
+<div class="prob">
+  <div class="prob-h">P-06: "Stock insuficiente" al agregar al carrito o confirmar pedido</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El producto tiene menos stock del que el cliente quiere comprar. Puede que el stock haya cambiado desde que el cliente cargo la pagina.</p>
+    <p><strong>Soluciones para el cliente:</strong></p>
+    <ol>
+      <li>Reducir la cantidad del producto en el carrito.</li>
+      <li>Refrescar la pagina de productos (F5) para ver el stock actualizado.</li>
+      <li>Contactar al local para consultar disponibilidad real.</li>
+    </ol>
+    <p><strong>Soluciones para el administrador:</strong></p>
+    <ol>
+      <li>Actualizar el stock del producto desde el panel de gestion de productos.</li>
+      <li>Verificar en phpMyAdmin que el stock de la tabla <code>productos</code> sea correcto.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-07: El carrito aparece vacio despues de recargar la pagina</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El carrito se carga desde la BD al autenticarse. Si la sesion expiro y el usuario volvio a iniciar sesion, el carrito deberia recuperarse automaticamente.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Verificar que el usuario este correctamente autenticado (nombre visible en la barra de navegacion).</li>
+      <li>Verificar en phpMyAdmin que los items existan en la tabla <code>carrito</code> para ese <code>id_usuario</code>.</li>
+      <li>Verificar que Apache y MySQL esten activos en XAMPP y que el endpoint <code>carrito.php</code> responda.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-08: El pedido queda en "Pendiente" y nunca cambia de estado</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El administrador no ha aceptado el pedido desde el panel de administracion.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>El administrador debe acceder a <code>/admin</code> y hacer clic en "Aceptar pedido".</li>
+      <li>Verificar que el panel del admin este abierto y recibiendo actualizaciones SSE (ver si la lista de pedidos se actualiza automaticamente).</li>
+      <li>Si la notificacion SSE no funciona, recargar manualmente la pagina del panel de pedidos (F5).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-09: Error "Solo los clientes pueden realizar pedidos"</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El usuario logueado tiene rol "Administrador". Los administradores no pueden realizar pedidos desde el catalogo (validacion en el backend).</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>Cerrar sesion con la cuenta de administrador.</li>
+      <li>Iniciar sesion con una cuenta de cliente para realizar el pedido.</li>
+      <li>Si el administrador tambien necesita hacer pedidos, crear una cuenta adicional con rol "Cliente".</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-10: Error 409 "Stock insuficiente al momento de confirmar" (race condition)</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: Otro cliente confirmo el mismo producto exactamente al mismo tiempo, agotando el stock disponible antes que este pedido.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>Intentar el pedido nuevamente despues de refrescar el catalogo para ver el stock actualizado.</li>
+      <li>Si el stock ya es 0, elegir menor cantidad o contactar al local para consultar disponibilidad.</li>
+      <li>Este es un comportamiento de seguridad correcto: el sistema previene stock negativo en situaciones de concurrencia.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="s8-3">8.3 Problemas con Productos e Inventario</h2>
+
+<div class="prob">
+  <div class="prob-h">P-11: "Ya existe un producto con ese nombre" al crear un producto nuevo</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: Ya existe un producto con exactamente ese nombre en la BD. El campo nombre es UNIQUE en la tabla productos.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Usar un nombre ligeramente diferente (ej: agregar el sabor, tamano o formato al nombre).</li>
+      <li>Si el producto existe pero esta inactivo, buscarlo en el panel y reactivarlo en lugar de crear uno nuevo.</li>
+      <li>Verificar en phpMyAdmin la tabla <code>productos</code> buscando por nombre similar.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-12: Un producto actualizado no aparece en el catalogo del cliente</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: Cache del navegador del cliente, o el cliente tiene la pagina abierta sin recargar.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>El cliente debe recargar la pagina de productos (F5 o Ctrl+R).</li>
+      <li>Si persiste, hacer recarga forzada (Ctrl+Shift+R) para limpiar cache.</li>
+      <li>Los cambios de stock y publicacion son instantaneos en la BD; la demora es solo visual en el cliente.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="s8-4">8.4 Problemas con Comprobantes</h2>
+
+<div class="prob">
+  <div class="prob-h">P-13: La descarga del PDF o PNG del comprobante falla o el archivo esta en blanco</div>
+  <div class="prob-b">
+    <p class="prob-c">Causas probables: Las librerias html2canvas o jsPDF no pudieron renderizar el componente. Puede interferir un bloqueador de publicidad o extension del navegador.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Asegurarse de que el comprobante este completamente visible en pantalla antes de hacer clic en descargar.</li>
+      <li>Deshabilitar extensiones del navegador (bloqueadores de anuncios, etc.) que puedan interferir.</li>
+      <li>Probar en Google Chrome (mejor compatibilidad con html2canvas).</li>
+      <li>Como alternativa, usar Ctrl+P del navegador con el comprobante visible para imprimir como PDF.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-14: El comprobante muestra campos vacios (telefono, CUIL, direccion)</div>
+  <div class="prob-b">
+    <p class="prob-c">Causa probable: El cliente no completo los campos opcionales del perfil al registrarse.</p>
+    <p><strong>Solucion:</strong></p>
+    <ol>
+      <li>El cliente debe acceder a su perfil y completar los datos faltantes.</li>
+      <li>Para pedidos anteriores: el administrador puede editar manualmente los datos en phpMyAdmin en la tabla <code>usuarios</code>.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="s8-5">8.5 Problemas Tecnicos de Instalacion</h2>
+
+<div class="prob">
+  <div class="prob-h">P-15: La aplicacion Angular no inicia (error en npm start)</div>
+  <div class="prob-b">
+    <p class="prob-c">Causas probables: No se instalaron las dependencias, version de Node.js incompatible, o falta el archivo .env.local.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Ejecutar <code>npm install</code> en la carpeta raiz del proyecto antes de <code>npm start</code>.</li>
+      <li>Verificar version de Node: <code>node --version</code> (debe ser 18 o superior).</li>
+      <li>Verificar que existe el archivo <code>.env.local</code> (copiarlo de <code>.env.example</code>).</li>
+      <li>Si hay errores de node_modules corrompidos: eliminar la carpeta y ejecutar <code>npm install</code> nuevamente.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-16: Error de proxy — El frontend no puede conectarse al backend PHP</div>
+  <div class="prob-b">
+    <p class="prob-c">Causas probables: XAMPP no esta corriendo, o la configuracion de BACKEND_TARGET en .env.local es incorrecta.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Verificar que XAMPP este activo con Apache Y MySQL corriendo (ambos en verde en el panel de XAMPP).</li>
+      <li>Verificar que los archivos PHP esten en la carpeta correcta dentro de <code>htdocs</code>.</li>
+      <li>Revisar <code>.env.local</code>: <code>BACKEND_TARGET=http://localhost/Jera</code></li>
+      <li>Probar acceso directo al backend: abrir <code>http://localhost/Jera/backend/test_conexion.php</code> en el navegador. Si responde, el backend funciona correctamente.</li>
+      <li>Reiniciar el servidor Angular despues de cambiar <code>.env.local</code>.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="prob-h">P-17: Error de conexion a la base de datos (SQLSTATE error en PHP)</div>
+  <div class="prob-b">
+    <p class="prob-c">Causas probables: MySQL no esta corriendo en XAMPP, credenciales incorrectas en conexion.php, o la BD no fue creada.</p>
+    <p><strong>Soluciones:</strong></p>
+    <ol>
+      <li>Verificar que el servicio MySQL este activo en el panel de XAMPP.</li>
+      <li>Abrir <code>backend/conexion.php</code> y verificar: host (localhost), usuario (root), contrasena ('') y nombre de BD (heladeriajera).</li>
+      <li>Verificar en phpMyAdmin que la base de datos <code>heladeriajera</code> exista y tenga todas las tablas importadas.</li>
+      <li>Si la BD no existe: crearla y ejecutar el script <code>backend/heladeriajera.sql</code> desde phpMyAdmin (seccion Importar).</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="s8-6">8.6 Errores Comunes del Backend (Codigos HTTP)</h2>
+<table>
+  <thead><tr><th>Codigo HTTP</th><th>Nombre</th><th>Causa Comun</th><th>Accion Recomendada</th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td>Bad Request</td><td>Datos incompletos o invalidos en el cuerpo del request.</td><td>Verificar que todos los campos obligatorios esten presentes y con formato correcto.</td></tr>
+    <tr><td>401</td><td>Unauthorized</td><td>Token JWT ausente, expirado o invalido.</td><td>Iniciar sesion nuevamente para obtener un token valido.</td></tr>
+    <tr><td>403</td><td>Forbidden</td><td>El rol del usuario no tiene permisos para esta operacion.</td><td>Verificar el rol del usuario. Solo admin puede hacer operaciones sensibles.</td></tr>
+    <tr><td>404</td><td>Not Found</td><td>El ID de producto, pedido o usuario referenciado no existe en la BD.</td><td>Verificar que el ID exista en la base de datos.</td></tr>
+    <tr><td>405</td><td>Method Not Allowed</td><td>Se uso un metodo HTTP incorrecto para el endpoint.</td><td>Verificar el metodo HTTP correcto (GET/POST/PUT/DELETE) para cada endpoint.</td></tr>
+    <tr><td>409</td><td>Conflict</td><td>Stock insuficiente al confirmar pedido, o nombre de producto duplicado.</td><td>Verificar disponibilidad de stock o usar un nombre diferente para el producto.</td></tr>
+    <tr><td>422</td><td>Unprocessable Entity</td><td>Los datos enviados no cumplen las reglas de validacion del negocio.</td><td>Leer el campo "mensaje" en la respuesta JSON para identificar el campo invalido.</td></tr>
+    <tr><td>500</td><td>Internal Server Error</td><td>Error inesperado en el servidor: BD caida, PHP mal configurado, error de sintaxis.</td><td>Revisar los logs de Apache (error.log) y verificar conexion a MySQL.</td></tr>
+  </tbody>
+</table>
+<div class="alerta alerta-exito"><span class="alerta-icono">💡</span><span><strong>Tip de diagnostico:</strong> Para cualquier error del backend, abrir las Herramientas del Desarrollador del navegador (F12) → pestana "Red" (Network) → seleccionar la peticion fallida → pestana "Respuesta". El JSON siempre incluye un campo <code>"mensaje"</code> con la descripcion detallada del error.</span></div>
+
+<div class="salto"></div>
+<!-- SECCION 9 GLOSARIO -->
+<h1 id="s9">9. Glosario de Terminos</h1>
+<p>Referencia alfabetica de los principales terminos tecnicos y de negocio utilizados en este documento y en el sistema.</p>
+<table>
+  <thead><tr><th>Termino</th><th>Definicion</th></tr></thead>
+  <tbody>
+    <tr><td><strong>ABM</strong></td><td>Alta, Baja y Modificacion. Operaciones CRUD basicas sobre un conjunto de datos (crear, ver, editar, eliminar). En el sistema: ABM de productos, categorias y usuarios.</td></tr>
+    <tr><td><strong>Angular</strong></td><td>Framework de desarrollo frontend basado en TypeScript, mantenido por Google. Permite crear aplicaciones web de pagina unica (SPA). El sistema Jera usa Angular 21.</td></tr>
+    <tr><td><strong>API REST</strong></td><td>Application Programming Interface con estilo arquitectonico REST (Representational State Transfer). Protocolo de comunicacion entre el frontend Angular y el backend PHP via HTTP.</td></tr>
+    <tr><td><strong>Apache</strong></td><td>Servidor web de codigo abierto que sirve los archivos PHP del backend. Se ejecuta dentro de XAMPP en el entorno de desarrollo.</td></tr>
+    <tr><td><strong>Bcrypt</strong></td><td>Algoritmo de hash criptografico para almacenamiento seguro de contrasenas. PHP lo implementa con la funcion <code>password_hash()</code>. Es resistente a ataques de diccionario y fuerza bruta.</td></tr>
+    <tr><td><strong>Bearer Token</strong></td><td>Tipo de autenticacion HTTP donde el cliente incluye el token JWT en el encabezado de la peticion: <code>Authorization: Bearer &lt;token&gt;</code>. El backend lo valida antes de procesar cada request.</td></tr>
+    <tr><td><strong>Carrito de compras</strong></td><td>Estructura de datos (tabla <code>carrito</code> en la BD) que almacena los productos seleccionados por un cliente antes de confirmar el pedido. Persistente entre sesiones.</td></tr>
+    <tr><td><strong>CORS</strong></td><td>Cross-Origin Resource Sharing. Politica del navegador que controla que dominios pueden hacer peticiones HTTP a un servidor. El backend PHP configura los headers CORS para permitir peticiones del frontend en localhost:4200.</td></tr>
+    <tr><td><strong>CRUD</strong></td><td>Create, Read, Update, Delete. Las cuatro operaciones basicas de persistencia de datos. Equivale a ABM mas la consulta (Read).</td></tr>
+    <tr><td><strong>CUIL</strong></td><td>Codigo Unico de Identificacion Laboral (Argentina). Dato opcional del perfil del cliente usado en el comprobante fiscal tipo X.</td></tr>
+    <tr><td><strong>Guard (Angular)</strong></td><td>Clase de Angular que actua como interceptor de rutas. Antes de navegar a una ruta protegida, evalua si el usuario tiene los permisos necesarios. Si no los tiene, redirige a otra ruta.</td></tr>
+    <tr><td><strong>Hash / Hashing</strong></td><td>Proceso de convertir datos (como una contrasena) en una cadena de caracteres de longitud fija mediante una funcion matematica unidireccional. No es posible revertir el hash para obtener la contrasena original.</td></tr>
+    <tr><td><strong>html2canvas</strong></td><td>Libreria JavaScript que captura un elemento HTML y lo convierte en una imagen Canvas (PNG). Usada para generar la descarga del comprobante en formato imagen.</td></tr>
+    <tr><td><strong>JWT</strong></td><td>JSON Web Token. Estandar abierto (RFC 7519) para transmitir informacion de forma segura entre partes como un objeto JSON firmado digitalmente. Contiene: Header.Payload.Signature. El payload del sistema incluye id_usuario, correo y rol.</td></tr>
+    <tr><td><strong>jsPDF</strong></td><td>Libreria JavaScript para generar archivos PDF directamente en el navegador, sin necesidad de servidor. Usada para generar la descarga del comprobante en formato PDF.</td></tr>
+    <tr><td><strong>MariaDB</strong></td><td>Sistema gestor de base de datos relacional, fork de MySQL. 100% compatible con MySQL. El sistema usa la base de datos <code>heladeriajera</code> en MariaDB 10.4.</td></tr>
+    <tr><td><strong>Modal</strong></td><td>Ventana emergente superpuesta al contenido principal que requiere interaccion del usuario antes de continuar. Usada para mostrar comprobantes, confirmaciones de pedido y alertas.</td></tr>
+    <tr><td><strong>PDO</strong></td><td>PHP Data Objects. Extension de PHP que provee una interfaz de acceso a bases de datos de forma orientada a objetos. Permite prepared statements que previenen inyeccion SQL.</td></tr>
+    <tr><td><strong>Pedido</strong></td><td>Registro en la tabla <code>pedidos</code> que representa una compra confirmada por un cliente. Tiene un estado que evoluciona desde Pendiente hasta Entregado o Cancelado.</td></tr>
+    <tr><td><strong>PHPMailer</strong></td><td>Libreria PHP popular para envio de correos electronicos via SMTP. Usada en el sistema para enviar emails de recuperacion de contrasena.</td></tr>
+    <tr><td><strong>Proxy (Angular)</strong></td><td>Configuracion del servidor de desarrollo Angular que redirige peticiones HTTP a la API del backend en XAMPP, evitando errores CORS en el entorno de desarrollo.</td></tr>
+    <tr><td><strong>Race Condition</strong></td><td>Situacion de concurrencia donde dos procesos intentan modificar el mismo recurso simultaneamente, causando resultados inesperados. El sistema lo previene con updates atomicos con condicion AND stock >= cantidad.</td></tr>
+    <tr><td><strong>Rollback</strong></td><td>Operacion de base de datos que deshace todos los cambios de una transaccion en curso, dejando los datos en el estado anterior. Garantiza la atomicidad de las operaciones.</td></tr>
+    <tr><td><strong>Rol</strong></td><td>Nivel de acceso asignado a un usuario. El sistema tiene dos roles: "Cliente" (acceso al catalogo y pedidos propios) y "Administrador" (acceso completo incluyendo el panel admin).</td></tr>
+    <tr><td><strong>SessionStorage</strong></td><td>Mecanismo de almacenamiento del navegador similar a localStorage, pero que se borra cuando se cierra la pestana o el navegador. Usado para guardar el JWT del usuario autenticado.</td></tr>
+    <tr><td><strong>SMTP</strong></td><td>Simple Mail Transfer Protocol. Protocolo estandar para envio de correos electronicos. El sistema usa PHPMailer con SMTP para enviar emails de recuperacion de contrasena.</td></tr>
+    <tr><td><strong>SPA</strong></td><td>Single Page Application. Aplicacion web que carga una unica pagina HTML y actualiza el contenido dinamicamente sin recargar la pagina completa. Angular es un framework SPA.</td></tr>
+    <tr><td><strong>SQL / SQL Injection</strong></td><td>Lenguaje de consulta estructurado para bases de datos. La inyeccion SQL es un ataque donde se insertan comandos SQL maliciosos en los inputs del usuario. El sistema usa PDO con prepared statements para prevenirlo.</td></tr>
+    <tr><td><strong>SSE</strong></td><td>Server-Sent Events. Tecnologia web que permite al servidor enviar actualizaciones al navegador a traves de una conexion HTTP persistente, sin polling repetido. Usada para el panel de pedidos en tiempo real.</td></tr>
+    <tr><td><strong>Stock</strong></td><td>Cantidad de unidades disponibles de un producto en el inventario. Se descuenta automaticamente al confirmar un pedido y puede actualizarse manualmente por el administrador.</td></tr>
+    <tr><td><strong>Transaccion Atomica</strong></td><td>Conjunto de operaciones de BD que se ejecutan como una sola unidad indivisible. Si alguna falla, se revierten todas (rollback). Si todas tienen exito, se confirman juntas (commit).</td></tr>
+    <tr><td><strong>TypeScript</strong></td><td>Superset tipado de JavaScript desarrollado por Microsoft. Angular esta escrito en TypeScript, lo que permite deteccion de errores en tiempo de compilacion y mejor soporte del editor.</td></tr>
+    <tr><td><strong>XAMPP</strong></td><td>Paquete de software que incluye Apache, MySQL/MariaDB, PHP y Perl. Permite ejecutar un servidor web local para desarrollo. En el sistema Jera, sirve el backend PHP y la base de datos.</td></tr>
+    <tr><td><strong>YAML / .env</strong></td><td>Formato de archivo de configuracion plano utilizado para variables de entorno. El sistema usa archivos .env.local para configurar la URL del backend y otras variables de entorno del frontend.</td></tr>
+  </tbody>
+</table>
+
+<div class="salto"></div>
+
+<!-- SECCION 10 -->
+<h1 id="s10">10. Historial de Versiones</h1>
+<table>
+  <thead><tr><th>Version</th><th>Fecha</th><th>Descripcion de Cambios</th><th>Responsable</th></tr></thead>
+  <tbody>
+    <tr><td>0.1</td><td>2026-07-01</td><td>Version inicial del sistema: catalogo basico de productos, login y carrito.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.2</td><td>2026-08-01</td><td>Incorporacion del panel de administracion basico con ABM de productos. Inicio de la gestion de pedidos.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.3</td><td>2026-08-15</td><td>Implementacion del sistema de roles JWT. Guards de Angular. Validacion doble capa (frontend + backend).</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.4</td><td>2026-09-01</td><td>Modulo de comprobantes tipo X con html2canvas y jsPDF. Descarga en PNG y PDF.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.5</td><td>2026-09-15</td><td>Transacciones atomicas PDO para el descuento de stock. Prevencion de race conditions. Alertas de stock bajo.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.6</td><td>2026-09-20</td><td>Migracion de campos: publicado, es_destacado. Panel de productos destacados en el home. Modulo de ofertas.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.7</td><td>2026-10-01</td><td>Implementacion SSE para pedidos en tiempo real. Reconexion automatica cada 60 segundos. Dashboard de metricas con filtro por mes.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.8</td><td>2026-10-10</td><td>Modulo de recuperacion de contrasena via email (PHPMailer + SMTP). Carrito persistente en BD.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>0.9</td><td>2026-10-20</td><td>Panel de clientes con compras y metricas acumuladas. Confirmacion de pedido por WhatsApp. Mejoras UI/UX.</td><td>Equipo de Desarrollo</td></tr>
+    <tr><td>1.0</td><td>2026-10-23</td><td>Version estable para produccion. Validaciones completas en backend. Documentacion completa. Pruebas de integracion.</td><td>Equipo de Desarrollo</td></tr>
+  </tbody>
+</table>
+
+<!-- NOTAS FINALES -->
+<h2>Notas Finales y Soporte</h2>
+<p>Para consultas tecnicas o reportes de problemas no contemplados en este documento, contactar al equipo de desarrollo con la siguiente informacion:</p>
+<ul>
+  <li>Descripcion detallada del problema encontrado.</li>
+  <li>Pasos para reproducirlo (que hizo el usuario antes del error).</li>
+  <li>Captura de pantalla del error o mensaje de error completo.</li>
+  <li>Version del navegador utilizado (F12 → Consola → navigator.userAgent).</li>
+  <li>Codigo de error HTTP si aplica (visible en las Herramientas del Desarrollador → Red).</li>
+</ul>
+<div class="alerta alerta-exito"><span class="alerta-icono">✅</span><span><strong>Sistema listo para produccion:</strong> El Sistema Helados Jera version 1.0 ha sido desarrollado, probado y documentado completamente. Todos los modulos descritos en este manual estan implementados y funcionando correctamente en el entorno de referencia (XAMPP local + Angular CLI).</span></div>
+
+<br><br>
+<div style="text-align:center;padding:20px;border-top:2px solid #4f46e5;margin-top:1cm;color:#888;font-size:9.5pt;">
+  <p><strong style="color:#4f46e5">Sistema Helados Jera</strong> — Manual de Usuario y Administrador v1.0</p>
+  <p>Documento generado en Octubre 2026 &mdash; Todos los derechos reservados</p>
+  <p>Para ser abierto y editado en Microsoft Word o LibreOffice Writer</p>
+</div>
+
+</body>
+</html>

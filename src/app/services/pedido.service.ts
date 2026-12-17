@@ -58,7 +58,8 @@ export class PedidoService implements OnDestroy {
       return;
     }
 
-    const url = `${this.apiUrl}?stream=1&id_usuario=${session.id_usuario}`;
+    const tokenParam = session.token ? `&token=${encodeURIComponent(session.token)}` : '';
+    const url = `${this.apiUrl}?stream=1&id_usuario=${session.id_usuario}${tokenParam}`;
     this.eventSource = new EventSource(url);
 
     this.eventSource.addEventListener('pedidos', (event: MessageEvent) => {

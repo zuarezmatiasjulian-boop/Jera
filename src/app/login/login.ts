@@ -250,14 +250,11 @@ export class LoginComponent implements OnInit {
     const email = this.forgotCorreo.trim();
     const payload = { email, correo: email };
 
-    // Lista de URLs prioritarias coincidentes con la ubicación en XAMPP y el proxy
+    // Rutas relativas a través del proxy de Angular (/backend y /api)
     const endpoints = [
       '/backend/forgot-password.php',
-      'http://localhost/jera/backend/forgot-password.php',
       '/backend/api/forgot-password.php',
-      'http://localhost/jera/backend/api/forgot-password.php',
-      '/api/forgot-password.php',
-      'http://localhost/jera/api/forgot-password.php'
+      '/api/forgot-password.php'
     ];
 
     let response: Response | null = null;
